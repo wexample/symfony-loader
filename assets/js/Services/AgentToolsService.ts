@@ -99,6 +99,9 @@ export default class AgentToolsService extends AppService {
 
   private entries: AgentToolEntry[] = [];
 
+  // What a model may write before a tool's name: the namespace of its own.
+  private static readonly MODEL_NAMESPACE: RegExp = /^functions\./;
+
   private listeners: Set<() => void> = new Set();
 
   private callsRun: Set<string> = new Set();
@@ -377,6 +380,20 @@ export default class AgentToolsService extends AppService {
     return await tool.execute(args, context);
   }
 
+  // A call taken by this page, once: false when it already was here — the
+  // same message published again, two components listening —, or by another
+  // page the conversation is open in (AgentCallClaims). Taken to be run
+  // (`run`), or to be answered without running it — a call made after one
+  // that left the page —, no other page then running it.
+  async take(callId: string): Promise<boolean> {
+    if (this.callsRun.has(callId)) {
+      return false;
+    }
+    this.callsRun.add(callId);
+
+    return this.claims.claim(callId);
+  }
+
   // A call an agent made, run once whatever reaches the page twice — the same
   // message published again, two components listening — and by one page of
   // those the conversation is open in (AgentCallClaims): what it returned
@@ -388,13 +405,7 @@ export default class AgentToolsService extends AppService {
   // that reads and changes nothing says so (`readOnly`): nothing of the page
   // is worth waiting for after it.
   async run(callId: string, name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<{ value?: any; error?: string; navigation?: AgentNavigation; readOnly?: boolean } | null> {
-    if (this.callsRun.has(callId)) {
-      return null;
-    }
-    this.callsRun.add(callId);
-
-    // The conversation open in another tab too: one of them runs it.
-    if (!(await this.claims.claim(callId))) {
+    if (!(await this.take(callId))) {
       return null;
     }
 
@@ -577,6 +588,10 @@ export default class AgentToolsService extends AppService {
   }
 
   private find(name: string): AgentToolInterface | null {
+    // As some models write it — `functions.find_nodes`, the namespace their
+    // own tools stand in —: the tool it names.
+    name = String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
+
     if (!this.isAllowed(name)) {
       return null;
     }
