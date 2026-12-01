@@ -178,18 +178,20 @@ export default class AgentPage {
       });
   }
 
-  // The exposed nodes whose kind, label or description holds the text, each
-  // with the way to it.
-  find(query: string, type?: string): AgentPageNode[] {
-    const needle = query.toLowerCase();
+  // The exposed nodes whose kind, label or description holds one of the
+  // texts — the same thing said in several languages: a label left
+  // untranslated is found all the same —, each with the way to it.
+  find(queries: string[], type?: string): AgentPageNode[] {
+    const needles = queries.map((query) => query.trim().toLowerCase()).filter(Boolean);
 
     return this.nodes
       .filter((node) => {
         const described = this.describe(node);
+        const text = described ? `${described.type} ${described.label ?? ''} ${described.description ?? ''}`.toLowerCase() : '';
 
         return described
           && (!type || described.type === type)
-          && `${described.type} ${described.label ?? ''} ${described.description ?? ''}`.toLowerCase().includes(needle);
+          && needles.some((needle) => text.includes(needle));
       })
       .map((node) => ({ ...this.toPageNode(node), path: this.path(node) }));
   }

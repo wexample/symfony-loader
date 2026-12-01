@@ -202,22 +202,31 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_FIND,
-      description: `Finds the pieces of the page whose kind, label or description holds a text — "signature", "theme" —, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). Cheaper than ${TOOL_INSPECT} when looking for one thing.`,
+      description: `Finds the pieces of the page whose kind, label or description holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing.`,
       inputSchema: {
         type: 'object',
         properties: {
-          query: { type: 'string' },
+          queries: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'The texts looked for, any of them finding a piece: the same thing in the user\'s words, the page\'s language and English.',
+          },
           type: { type: 'string', description: 'Only pieces of this kind: "menu-item", "switch"…' },
         },
-        required: ['query'],
+        required: ['queries'],
       },
       annotations: { readOnlyHint: true },
       execute: (args) => {
-        if (!String(args.query ?? '').trim()) {
-          throw new Error('find_nodes needs a query: the text looked for in the pieces\' kind, label or description.');
+        // One text alone, as the tool took it before: one of the texts.
+        const queries = [...(Array.isArray(args.queries) ? args.queries : []), ...(args.query !== undefined ? [args.query] : [])]
+          .map((query) => String(query ?? '').trim())
+          .filter(Boolean);
+
+        if (!queries.length) {
+          throw new Error('find_nodes needs queries: the texts looked for in the pieces\' kind, label or description.');
         }
 
-        return this.page().find(String(args.query), args.type);
+        return this.page().find(queries, args.type);
       },
     });
 
