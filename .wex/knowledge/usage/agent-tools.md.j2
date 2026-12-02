@@ -4,19 +4,15 @@ An agent talking to the user from a chat of the page — Syrtis, Claude through 
 
 ## The tools of the page
 
-`AgentToolsService` registers seven tools of its own, and whatever tools the components of the page add while they are mounted (`getAgentTools()` on a render node). An agent's scenario declares only the first two: the rest it finds.
+`AgentToolsService` registers five tools of its own, and whatever tools the components of the page add while they are mounted (`getAgentTools()` on a render node). `list()` is what the page can do: the chat sends it to the server with each message and each answer, and the agent's model is given those tools as functions, beside the server's (symfony-ai, `AgentToolCatalogService`). The model calls them by their name; some write their own namespace before it (`functions.inspect_page`), which `toolName()` takes off.
 
 | Tool | What it does |
 |---|---|
-| `list_tools({scope?, filter?})` | The tools available right now, with their schema. |
-| `call_tool({name, arguments})` | Runs one of them. |
 | `inspect_page({component?, depth?})` | The page as a tree: `{locale, components}`, each component with its id, kind, label, description, state and actions. |
 | `act({component, action, arguments})` | Runs an action of a component. |
 | `find_components({queries, type?})` | Among the components the user sees, those whose kind, label or description holds one of the texts, each with the way to it from the top of the page. Nothing found may be folded away: the description sends the agent to `inspect_page` (`hidden`) to open what holds it. |
 | `focus({components})` | Shows the user components of the page: unfolds what hides them, scrolls to the first, frames them all. |
 | `navigate({url})` | Off where an application says so (`disabled: [navigate]`). Opens a page of the application by its address — a link's, a menu item's, or as the server's `list_pages` gives it, its `{parameters}` filled in —, answered from the page reached. An address elsewhere, or with a parameter left unfilled, is refused. |
-
-Arguments given flat beside the name — `{name: 'act', component, action, value}` — are taken as the tool's, and a component and an action given with no name at all as `act`'s: agents do it, and nothing is gained by refusing. A call with neither is told what `call_tool` takes, not that a tool named "undefined" is missing.
 
 A call reaches the page as a message of the conversation; `AgentToolsService.run(callId, name, args, context)` runs it once whatever publishes it twice, and the chat sends the answer back. `context.caller` names the conversation, so that what a tool leaves in the page — a frame — is that agent's beside another's.
 
@@ -104,7 +100,7 @@ The develop toolbar's *User events* tab shows the log as it stands.
 
 ## Tools of the server, and what the application allows
 
-The tools an application runs for the agent on its server, the pages it opens to it, the regrouping of a turn's answers and what it lets the agents use are `wexample/symfony-ai`'s (*What an application offers to an agent*). The page reads one setting of it with the layout's render data, `agentTools` — `{enabled, disabled}` —, and lists nothing the application turned off; `list_tools({scope: 'back'})` is answered by the application, not here.
+The tools an application runs for the agent on its server, the pages it opens to it, the regrouping of a turn's answers and what it lets the agents use are `wexample/symfony-ai`'s (*What an application offers to an agent*). The page reads one setting of it with the layout's render data, `agentTools` — `{enabled, disabled}` —, and lists nothing the application turned off.
 
 ## Seeing it
 

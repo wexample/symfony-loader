@@ -12,17 +12,11 @@ import LocaleService from './LocaleService';
 import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
 import AgentToolInterface, { type AgentCallContext, type AgentToolDefinition } from '../Interfaces/AgentToolInterface';
 
-export const TOOL_LIST = 'list_tools';
-export const TOOL_CALL = 'call_tool';
 export const TOOL_INSPECT = 'inspect_page';
 export const TOOL_ACT = 'act';
 export const TOOL_FIND = 'find_components';
 export const TOOL_FOCUS = 'focus';
 export const TOOL_NAVIGATE = 'navigate';
-export const SCOPE_FRONT = 'front';
-// The tools the application runs on its server: listed by it, not by the
-// page — it completes the page's answer to list_tools on its way to the agent.
-export const SCOPE_BACK = 'back';
 
 // Said on the document when the user stops the agent (AgentToolsService.stop()).
 export const EVENT_AGENT_STOP = 'agent:stop';
@@ -117,55 +111,6 @@ export default class AgentToolsService extends AppService {
 
     document.addEventListener(EVENT_AGENT, this.onAgentEvent);
     this.recordNavigation();
-
-    // What the agent is told of in advance — whatever the page holds, these
-    // two —: the others come and go with the page, so it finds them by asking
-    // for the list, and runs them through the second.
-    this.register(this, {
-      name: TOOL_LIST,
-      description: 'Lists the tools available right now, with what each does and the arguments it takes. Call it before calling any tool.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          scope: {
-            type: 'string',
-            enum: [SCOPE_FRONT, SCOPE_BACK],
-            description: 'Where the tools run: "front" for the page the user is looking at, "back" for the application\'s server. Both when left out.',
-          },
-          filter: {
-            type: 'string',
-            description: 'Only the tools whose name or description contains this text.',
-          },
-        },
-      },
-      annotations: { readOnlyHint: true },
-      execute: (args) => this.listFor(args.scope, args.filter),
-    });
-
-    this.register(this, {
-      name: TOOL_CALL,
-      description: `Calls one of the tools ${TOOL_LIST} returned, by its name, with the arguments its schema describes — {name: "${TOOL_ACT}", arguments: {component, action, arguments}}: the tool's arguments go in "arguments", never beside the name.`,
-      inputSchema: {
-        type: 'object',
-        properties: {
-          name: { type: 'string' },
-          arguments: { type: 'object' },
-        },
-        required: ['name'],
-      },
-      // Arguments given flat beside the name — `{name, query}` — are taken
-      // as the tool's, as they were meant; a component and an action given with
-      // no name at all are what `act` takes.
-      execute: ({ name, arguments: given, ...flat }, context) => {
-        const args = given ?? flat;
-
-        if (!name && (args.component || flat.component) && (args.action || flat.action)) {
-          return this.call(TOOL_ACT, { ...flat, ...args }, context);
-        }
-
-        return this.call(name, args, context);
-      },
-    });
 
     // The page as a tree of what it shows the agent, each component with its state
     // and what may be done to it — where a component sits is read from the tree.
@@ -343,6 +288,10 @@ export default class AgentToolsService extends AppService {
     }
   }
 
+  // What the page can do for an agent, as it is told: the tools of the page
+  // and of its components, sent with each message and each answer to the
+  // server, which declares them to the model with its own
+  // (symfony-ai-conversation).
   list(): AgentToolDefinition[] {
     const definitions = new Map<string, AgentToolDefinition>();
 
@@ -358,22 +307,6 @@ export default class AgentToolsService extends AppService {
     return [...definitions.values()];
   }
 
-  // The list the agent reads: the page's own tools, not the two it reads them
-  // through.
-  // The server's tools are added by the server, to this very answer.
-  private listFor(scope: string | undefined, filter?: string): AgentToolDefinition[] {
-    if (scope === SCOPE_BACK) {
-      return [];
-    }
-
-    // A text, or nothing: arguments come as the model wrote them.
-    const needle = typeof filter === 'string' ? filter.toLowerCase() : null;
-
-    return this.list().filter((tool) => tool.name !== TOOL_LIST
-      && tool.name !== TOOL_CALL
-      && (!needle || `${tool.name} ${tool.description}`.toLowerCase().includes(needle)));
-  }
-
   has(name: string): boolean {
     return this.find(name) !== null;
   }
@@ -382,11 +315,11 @@ export default class AgentToolsService extends AppService {
     const tool = this.find(name);
 
     if (!name) {
-      throw new Error(`${TOOL_CALL} needs the name of the tool to run, as ${TOOL_LIST} returned it, and its arguments beside: {name: "${TOOL_ACT}", arguments: {component, action, arguments}}.`);
+      throw new Error('A call names the tool it runs.');
     }
 
     if (!tool) {
-      throw new Error(`No agent tool "${name}" in the page: ${TOOL_LIST} returns the ones there are.`);
+      throw new Error(`No tool "${name}" in this page: the tools you are given are the ones there are.`);
     }
 
     return await tool.execute(args, context);
@@ -502,15 +435,9 @@ export default class AgentToolsService extends AppService {
     });
   }
 
-  // Whether a call only reads, as its tool says — or, through `call_tool`
-  // and `act`, as the tool or the action it reaches says.
+  // Whether a call only reads, as its tool says — or, through `act`, as the
+  // action it reaches says.
   private isReadOnly(name: string, args: Record<string, any>): boolean {
-    if (name === TOOL_CALL) {
-      const { name: target, arguments: given, ...flat } = args;
-
-      return this.isReadOnly(target, given ?? flat);
-    }
-
     if (name === TOOL_ACT) {
       const page = this.page();
       const component = args.component ? page.get(args.component) : null;
@@ -604,33 +531,14 @@ export default class AgentToolsService extends AppService {
     return settings.enabled !== false && !(settings.disabled ?? []).includes(name);
   }
 
-  // The tool a call runs in the end, by its own name: the one call_tool
-  // reaches through — `act` for a component and an action given with no
-  // name —, the model's namespace taken off. What its result is told as:
-  // what reads it back knows which tool it was, not that it went through
-  // call_tool.
-  toolRunBy(name: string, args: Record<string, any> = {}): string {
-    const own = String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
-
-    if (own !== TOOL_CALL) {
-      return own;
-    }
-
-    const { name: inner, arguments: given, ...flat } = args ?? {};
-
-    // As call_tool's own execute reads it: a component and an action given
-    // with no name — beside, or inside `arguments` — are what `act` takes.
-    if (!inner) {
-      return (flat.component ?? given?.component) && (flat.action ?? given?.action) ? TOOL_ACT : own;
-    }
-
-    return this.toolRunBy(inner, given ?? flat);
+  // A tool by its own name, as some models write it otherwise —
+  // `functions.inspect_page`, the namespace their own tools stand in.
+  toolName(name: string): string {
+    return String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
   }
 
   private find(name: string): AgentToolInterface | null {
-    // As some models write it — `functions.find_components`, the namespace their
-    // own tools stand in —: the tool it names.
-    name = String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
+    name = this.toolName(name);
 
     if (!this.isAllowed(name)) {
       return null;
