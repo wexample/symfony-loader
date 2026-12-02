@@ -518,6 +518,23 @@ export default class AgentToolsService extends AppService {
     };
   }
 
+  // An action asked of a component that has none of the name: its own,
+  // and — the action often being its parts' — the components inside it
+  // the user sees that offer it, for the agent to call it on the right one.
+  private missingActionMessage(page: AgentPage, component: AgentComponentProviderInterface, componentId: string, actionName: string, own: string[]): string {
+    const inside = page.all()
+      .filter((candidate) => candidate !== component
+        && page.ancestors(candidate).includes(component)
+        && page.isShown(candidate)
+        && page.describe(candidate)?.actions.some((offered) => offered.name === actionName))
+      .map((candidate) => page.idOf(candidate))
+      .slice(0, 12);
+
+    return `No action "${actionName}" on "${componentId}"`
+      + (own.length ? `: its actions are ${own.join(', ')}.` : ': it has none of its own.')
+      + (inside.length ? ` Inside it, "${actionName}" is offered by: ${inside.join(', ')}.` : '');
+  }
+
   private async act(componentId: string, actionName: string, args: Record<string, any>, context: AgentCallContext = {}, label: string | null = null): Promise<any> {
     const page = this.page();
     const component = page.get(componentId);
@@ -530,7 +547,7 @@ export default class AgentToolsService extends AppService {
     const action = described.actions.find((candidate) => candidate.name === actionName);
 
     if (!action) {
-      throw new Error(`No action "${actionName}" on "${componentId}": ${described.actions.map((candidate) => candidate.name).join(', ')}.`);
+      throw new Error(this.missingActionMessage(page, component, componentId, actionName, described.actions.map((candidate) => candidate.name)));
     }
 
     // The hand goes there first — to the action's handle, a button, a
