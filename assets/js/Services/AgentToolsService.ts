@@ -202,7 +202,7 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_FIND,
-      description: `Finds the pieces of the page whose kind, label or description holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing.`,
+      description: `Finds, among the pieces the user sees now, those whose kind, label or description holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). The page is a tree folded as the user sees it: what is inside a closed menu, a tab not shown, a folded part is not found until what holds it is opened. Nothing found does not mean it is not in the page, and asking again finds nothing again: read the page with ${TOOL_INSPECT} — the pieces holding others not seen say how many (\`hidden\`) —, open the one that should hold it, then look again. Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing in sight.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -248,11 +248,12 @@ export default class AgentToolsService extends AppService {
       execute: (args, context) => this.focus(args.nodes ?? [], context),
     });
 
-    // Straight to a page, its address found by whatever lists them — the
-    // server's `list_pages` —: answered from the page reached, as a link is.
+    // Straight to a page, its address read on the page — a link, a menu
+    // item — or given by whatever lists them: answered from the page reached,
+    // as a link is.
     this.register(this, {
       name: TOOL_NAVIGATE,
-      description: 'Opens a page of the application, by its address — as list_pages gives it, its parameters filled in: "/models/12/edit". Answered from the page reached, with where it arrived. Only addresses of this application.',
+      description: 'Opens a page of the application, by its address — a link's or a menu item's, its parameters filled in: "/models/12/edit". Answered from the page reached, with where it arrived. Only addresses of this application.',
       inputSchema: {
         type: 'object',
         properties: {

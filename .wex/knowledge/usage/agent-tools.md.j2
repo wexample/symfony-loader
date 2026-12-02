@@ -12,9 +12,9 @@ An agent talking to the user from a chat of the page — Syrtis, Claude through 
 | `call_tool({name, arguments})` | Runs one of them. |
 | `inspect_page({node?, depth?})` | The page as a tree: `{locale, nodes}`, each node with its id, kind, label, description, state and actions. |
 | `act({node, action, arguments})` | Runs an action of a node. |
-| `find_nodes({query, type?})` | The nodes whose kind, label or description holds a text, each with the way to it from the top of the page. |
+| `find_nodes({queries, type?})` | Among the nodes the user sees, those whose kind, label or description holds one of the texts, each with the way to it from the top of the page. Nothing found may be folded away: the description sends the agent to `inspect_page` (`hidden`) to open what holds it. |
 | `focus({nodes})` | Shows the user pieces of the page: unfolds what hides them, scrolls to the first, frames them all. |
-| `navigate({url})` | Off where an application says so (`disabled: [navigate]`, the manager and portfolio today: it opens any address, a 404 as well). Opens a page of the application by its address — as the server's `list_pages` gives it, its `{parameters}` filled in —, answered from the page reached. An address elsewhere, or with a parameter left unfilled, is refused. |
+| `navigate({url})` | Off where an application says so (`disabled: [navigate]`). Opens a page of the application by its address — a link's, a menu item's, or as the server's `list_pages` gives it, its `{parameters}` filled in —, answered from the page reached. An address elsewhere, or with a parameter left unfilled, is refused. |
 
 Arguments given flat beside the name — `{name: 'act', node, action, value}` — are taken as the tool's, and a piece and an action given with no name at all as `act`'s: agents do it, and nothing is gained by refusing. A call with neither is told what `call_tool` takes, not that a tool named "undefined" is missing.
 
