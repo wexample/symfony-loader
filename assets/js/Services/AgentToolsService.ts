@@ -510,7 +510,7 @@ export default class AgentToolsService extends AppService {
     const from = componentId ? page.get(componentId) : null;
 
     if (componentId && !from) {
-      throw new Error(`No component "${componentId}" in the page: it is not shown any more, or not shown yet — read the page again to find it.`);
+      throw new Error(this.missingComponentMessage(page, componentId));
     }
 
     const hidden = page.hiddenUnder(from);
@@ -522,6 +522,22 @@ export default class AgentToolsService extends AppService {
       components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
       ...(hidden ? { hidden } : {}),
     };
+  }
+
+  // A component asked for that the page does not show: the ones of its kind
+  // it shows now — the id of what a view shows changes with it, a slot
+  // editor's with the slot opened —, or else the page to read again.
+  private missingComponentMessage(page: AgentPage, componentId: string): string {
+    const type = componentId.split(/[:#]/)[0];
+    const alike = page.all()
+      .filter((candidate) => candidate.getAgentContract()?.type === type && page.isShown(candidate))
+      .map((candidate) => page.idOf(candidate))
+      .slice(0, 12);
+
+    return `No component "${componentId}" in the page: it is not shown any more, or not shown yet.`
+      + (alike.length
+        ? ` Of its kind, the page shows: ${alike.join(', ')}.`
+        : ' Read the page again to find what you are after.');
   }
 
   // An action asked of a component that has none of the name: its own,
@@ -547,7 +563,7 @@ export default class AgentToolsService extends AppService {
     const described = component ? page.describe(component) : null;
 
     if (!described) {
-      throw new Error(`No component "${componentId}" in the page: it is not shown any more, or not shown yet — read the page again to find it.`);
+      throw new Error(this.missingComponentMessage(page, componentId));
     }
 
     const action = described.actions.find((candidate) => candidate.name === actionName);
@@ -576,7 +592,7 @@ export default class AgentToolsService extends AppService {
       const component = page.get(componentId);
 
       if (!component || !page.describe(component)) {
-        throw new Error(`No component "${componentId}" in the page: it is not shown any more, or not shown yet — read the page again to find it.`);
+        throw new Error(this.missingComponentMessage(page, componentId));
       }
 
       return component;
