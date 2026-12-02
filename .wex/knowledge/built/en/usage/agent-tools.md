@@ -53,8 +53,11 @@ The script runs the actions and says the rest, through the same hooks whatever d
 | The state, read at each inspection | `getAgentState()` | `getAgentState()` |
 | The label, as the user reads it | `getAgentLabel()` | `getAgentLabel()` |
 | The element a frame goes round | `getAgentFrameElement()` | `getAgentFrameElement()` |
+| Where the agent's hand goes to run an action | `getAgentActionElement(action)` | `getAgentActionElement(action)` |
 | Whether a component it holds is shown to the user now | `isAgentChildShown(child): boolean` | `isAgentChildShown(child)` |
 | Making a component it holds visible before an agent points at it | `revealAgentChild(child)` | `revealAgentChild(child)` |
+
+Before an action that changes the page, the agent's hand goes where the user would press: the handle of the action (`AgentPage.actionHandle()`). The component says it (`getAgentActionElement`: the side menu's open button, which stands outside it), or its template marks it — `data-agent-action="expand collapse"` on the chevron, a component held inside keeping its own marks —, or the hand goes to the frame. Where the hand goes changes nothing of how the action runs. The develop panel says, for each action, where its hand comes from (`hand: said | marked | frame`) and frames the handle while the action is hovered.
 
 Both kinds implement `AgentComponentProviderInterface` — a vue through `VueAgentComponent` — and register with the service as they mount, a render node in `activateTools()`, a vue from the global mixin. The contracts of the vues drawn in a page travel once per view (`vueContracts` of the layout's render data); a vue finds its own by its `viewPath`, or by the id of its template when it was imported rather than registered by name.
 

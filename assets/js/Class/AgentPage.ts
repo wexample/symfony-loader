@@ -15,6 +15,13 @@ export type AgentPageComponent = Omit<AgentComponentInterface, 'actions'> & {
   hidden?: number;
 };
 
+// Where the agent's hand goes to run an action, and who said so: the
+// component itself, an element marked for it inside, or — neither — its frame.
+export type AgentActionHandle = {
+  el: HTMLElement | null;
+  from: 'said' | 'marked' | 'frame';
+};
+
 // The page as an agent reads it, taken at one moment: every component registered
 // (AgentToolsService) and standing in the document, nested as its element is
 // — not as any render tree holds it, where an item of the side menu is the
@@ -225,6 +232,24 @@ export default class AgentPage {
       .map((component) => ({ ...this.toPageComponent(component), path: this.path(component) }));
   }
 
+  // Where the agent's hand goes to run an action of a component: where the
+  // component says (`getAgentActionElement`), else the element marked for it
+  // inside — `data-agent-action="expand"`, several names apart by spaces —,
+  // else its frame. The action runs the same wherever the hand goes: the
+  // hand shows the user what is about to change.
+  actionHandle(component: AgentComponentProviderInterface, action: string): AgentActionHandle {
+    const said = component.getAgentActionElement(action);
+
+    if (said) {
+      return { el: said, from: 'said' };
+    }
+
+    const marked = [...(component.el?.querySelectorAll<HTMLElement>('[data-agent-action]') ?? [])]
+      .find((el) => el.dataset.agentAction.split(/\s+/).includes(action) && this.isOwnPart(component, el));
+
+    return marked ? { el: marked, from: 'marked' } : { el: component.getAgentFrameElement(), from: 'frame' };
+  }
+
   toPageComponent(component: AgentComponentProviderInterface): AgentPageComponent {
     const { actions, ...described } = this.describe(component);
 
@@ -233,6 +258,20 @@ export default class AgentPage {
       ...described,
       actions: actions.map(({ execute, ...action }) => action),
     };
+  }
+
+  // Whether an element inside a component belongs to it and not to a
+  // component it holds: a mark is the template's that wrote it — one on the
+  // root of a component held is the holder's, the held one's own marks are
+  // further in.
+  private isOwnPart(component: AgentComponentProviderInterface, el: HTMLElement): boolean {
+    for (let at = el.parentElement; at && at !== component.el; at = at.parentElement) {
+      if (this.byEl.has(at)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   private nearestExposedAncestor(component: AgentComponentProviderInterface): AgentComponentProviderInterface | null {

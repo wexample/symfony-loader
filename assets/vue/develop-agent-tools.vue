@@ -30,6 +30,9 @@ export default {
       exposedOnly: false,
       selectedId: null,
       hoveredId: null,
+      // The action under the pointer in the panel, its handle framed on the page.
+      hoveredAction: null,
+      handle: null,
       picking: false,
       framesShown: true,
       visible: false,
@@ -102,6 +105,10 @@ export default {
     },
 
     framesShown() {
+      this.placeBoxes();
+    },
+
+    hoveredAction() {
       this.placeBoxes();
     },
 
@@ -180,7 +187,8 @@ export default {
             label: described?.label ?? component.getAgentLabel?.() ?? null,
             description: described?.description ?? component.getAgentContract()?.description ?? null,
             state: described?.state ?? null,
-            actions: (described?.actions ?? []).map(({ execute, ...action }) => action),
+            // Each with where the agent's hand goes to run it, and who said.
+            actions: (described?.actions ?? []).map(({ execute, ...action }) => ({ ...action, hand: page.actionHandle(component, action.name).from })),
             path: page.path(component),
             ancestors: page.ancestors(component).filter((ancestor) => page.statusOf(ancestor)).map((ancestor) => ancestor.id),
             view: component.view,
@@ -209,13 +217,22 @@ export default {
     placeBoxes() {
       const tools = this.agentTools();
 
-      if (!tools || !this.visible || !this.framesShown) {
+      if (!tools || !this.visible) {
         this.boxes = [];
+        this.handle = null;
 
         return;
       }
 
       const page = tools.page();
+      this.handle = this.placeHandle(page);
+
+      if (!this.framesShown) {
+        this.boxes = [];
+
+        return;
+      }
+
       const boxes = [];
 
       for (const component of page.all()) {
@@ -241,6 +258,18 @@ export default {
       }
 
       this.boxes = boxes;
+    },
+
+    // Where the agent's hand would go to run the action hovered in the panel.
+    placeHandle(page) {
+      const component = this.hoveredAction ? page.get(this.hoveredAction.id) : null;
+      const rect = component ? page.actionHandle(component, this.hoveredAction.name).el?.getBoundingClientRect() : null;
+
+      if (!rect || !(rect.width || rect.height)) {
+        return null;
+      }
+
+      return { style: { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` } };
     },
 
     // The picker: the next click on the page selects instead of pressing.

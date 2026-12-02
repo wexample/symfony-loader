@@ -367,6 +367,14 @@
     }
   }
 
+  // The handle of the action hovered in the panel: where the agent's hand goes.
+  &--handle {
+    border: 2px solid d.$warning;
+    border-radius: 3px;
+    background: rgba(d.$warning, 0.15);
+    z-index: 2;
+  }
+
   &--available &__tag {
     color: d.$text-muted;
   }

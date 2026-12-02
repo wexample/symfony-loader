@@ -553,11 +553,12 @@ export default class AgentToolsService extends AppService {
       throw new Error(`No action "${actionName}" on "${componentId}": ${described.actions.map((candidate) => candidate.name).join(', ')}.`);
     }
 
-    // The hand goes there first, for an action that changes the page: the
+    // The hand goes there first — to the action's handle, a button, a
+    // chevron (AgentPage.actionHandle) —, for an action that changes the page: the
     // user sees what is about to change. One that only reads or shows —
     // `rows`, `point` — moves no hand: the hand means the agent acts.
     if (!action.annotations?.readOnlyHint) {
-      await this.cursor.moveTo(component.getAgentFrameElement(), { label });
+      await this.cursor.moveTo(page.actionHandle(component, actionName).el, { label });
     }
 
     return await action.execute(args, context);

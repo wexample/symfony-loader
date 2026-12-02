@@ -34,6 +34,8 @@
         >
             <span class="develop-agent-tools-frame__tag" :title="box.exposed ? 'Shown to the agent' : 'Has a contract, not shown: draw it with the option agent'" @click.stop="select(box.id)">{{ 'box.tag' | vue_key }}</span>
         </div>
+        {#- Where the agent's hand goes for the action hovered in the panel. -#}
+        <div v-if="handle" class="develop-agent-tools-frame develop-agent-tools-frame--handle" :style="handle.style"></div>
         </div>
     </teleport>
 
@@ -116,10 +118,21 @@
                         <div class="develop-agent-tools__title">Actions</div>
                         <div v-if="!selected.exposed" class="develop-agent-tools__empty">Not shown to the agent: draw it with the option <code>agent</code> to offer its actions.</div>
                         <div v-else-if="!selected.actions.length" class="develop-agent-tools__empty">No action: read only.</div>
-                        <div v-for="action in selected.actions" :key="action.name" class="develop-agent-tools__action">
+                        <div
+                            v-for="action in selected.actions"
+                            :key="action.name"
+                            class="develop-agent-tools__action"
+                            @mouseenter="hoveredAction = { id: selected.id, name: action.name }"
+                            @mouseleave="hoveredAction = null"
+                        >
                             <div class="develop-agent-tools__head">
                                 <span class="develop-agent-tools__name">{{ 'action.name' | vue_key }}</span>
                                 <span v-for="hint in hints(action)" :key="hint" class="develop-agent-tools__hint">{{ 'hint' | vue_key }}</span>
+                                <span
+                                    class="develop-agent-tools__chip"
+                                    :class="action.hand === 'frame' ? '' : 'develop-agent-tools__chip--on'"
+                                    title="Where the agent's hand goes to run it — said by the component (getAgentActionElement), marked in its template (data-agent-action), or its whole frame. Framed on the page while hovered."
+                                >hand: {{ 'action.hand' | vue_key }}</span>
                             </div>
                             <div v-if="action.description" class="develop-agent-tools__description">{{ 'action.description' | vue_key }}</div>
                             {{ panel.arguments_form('`${selected.id}:${action.name}`', 'action.inputSchema') }}
