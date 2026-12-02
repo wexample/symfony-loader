@@ -53,6 +53,7 @@ The script runs the actions and says the rest, through the same hooks whatever d
 | The state, read at each inspection | `getAgentState()` | `getAgentState()` |
 | The label, as the user reads it | `getAgentLabel()` | `getAgentLabel()` |
 | The element a frame goes round | `getAgentFrameElement()` | `getAgentFrameElement()` |
+| Whether a node it holds is shown to the user now | `isAgentChildShown(child): boolean` | `isAgentChildShown(child)` |
 | Making a node it holds visible before an agent points at it | `revealAgentChild(child)` | `revealAgentChild(child)` |
 
 Both kinds implement `AgentNodeProviderInterface` — a vue through `VueAgentNode` — and register with the service as they mount, a render node in `activateTools()`, a vue from the global mixin. The contracts of the vues drawn in a page travel once per view (`vueContracts` of the layout's render data); a vue finds its own by its `viewPath`, or by the id of its template when it was imported rather than registered by name.
@@ -60,6 +61,8 @@ Both kinds implement `AgentNodeProviderInterface` — a vue through `VueAgentNod
 ## What the page is to the agent
 
 `AgentPage` is the page taken at one moment: every registered node standing in the document, nested as its element is — not as any render tree holds it, where an item of the side menu is the layout's and not the menu's. A node not shown is skipped and what it holds raised to its place.
+
+The agent is given what the user sees. A container that folds or closes over what it holds says so (`isAgentChildShown`, yes by default): while it says no, the nodes it holds are left out of `inspect_page` and `find_nodes`, and the nearest node still seen says how many there are (`hidden`) — the agent opens it as the user would, with its own action, then reads again. This is said by the components, never read from the document: a container knows whether it is open, where styles only hint at it. The develop panel lists these nodes all the same, marked `hidden`, and the container `hides n`.
 
 A node is shown when it says so, or, saying nothing, when what holds it is:
 

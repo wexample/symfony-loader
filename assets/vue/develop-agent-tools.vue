@@ -81,8 +81,9 @@ export default {
     };
     window.addEventListener('scroll', this.onViewportChange, true);
     window.addEventListener('resize', this.onViewportChange);
-    // What moves without scrolling — a menu opening, a list growing.
-    this.framesTimer = window.setInterval(() => this.placeBoxes(), FRAMES_REFRESH_MS);
+    // What changes without any tool coming or going — a menu folded, a
+    // piece's state, a list growing —: followed while the panel is seen.
+    this.framesTimer = window.setInterval(() => this.followPage(), FRAMES_REFRESH_MS);
   },
 
   beforeUnmount() {
@@ -137,6 +138,24 @@ export default {
       this.placeBoxes();
     },
 
+    // The page read again as it stands: the tree when something of it
+    // changed, the frames where the pieces are now.
+    followPage() {
+      const tools = this.agentTools();
+
+      if (!tools || !this.visible) {
+        return;
+      }
+
+      const rows = this.readRows(tools.page());
+
+      if (JSON.stringify(rows) !== JSON.stringify(this.rows)) {
+        this.rows = rows;
+      }
+
+      this.placeBoxes();
+    },
+
     // Every piece with a contract, nested by the nearest one holding it,
     // each with what the agent reads of it — nothing for one not shown.
     readRows(page) {
@@ -153,8 +172,10 @@ export default {
             id: node.id,
             depth,
             exposed: status.exposed,
-            // Seen by the user now: what is not, the agent is not given.
+            // Seen by the user now, as what holds it says: what is not, the
+            // agent is not given — and how many this one hides.
             seen: page.isSeen(node),
+            hides: page.hiddenUnder(node),
             type: status.type,
             label: described?.label ?? node.getAgentLabel?.() ?? null,
             description: described?.description ?? node.getAgentContract()?.description ?? null,
@@ -199,7 +220,8 @@ export default {
 
       for (const node of page.all()) {
         const status = page.statusOf(node);
-        const el = status ? (node.getAgentFrameElement?.() ?? node.el) : null;
+        // What holds it closed, it is not on the screen: no frame.
+        const el = status && page.isSeen(node) ? (node.getAgentFrameElement?.() ?? node.el) : null;
         const rect = el?.getBoundingClientRect();
 
         if (!rect || !(rect.width || rect.height)) {

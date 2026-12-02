@@ -185,54 +185,19 @@ export default class AgentPage {
   }
 
   // Shown to the agent, and seen by the user now: the agent is given what the
-  // user sees. What a closed menu, a tab not shown, a folded part hold is
-  // not given, and the piece holding it says how many there are (`hidden`);
-  // opened as the user would open it, they are.
+  // user sees. What a closed menu, a folded part hold is not given, and the
+  // piece holding it says how many there are (`hidden`); opened as the user
+  // would open it, they are.
   isShown(node: AgentNodeProviderInterface): boolean {
     return Boolean(this.describe(node)) && this.isSeen(node);
   }
 
-  // Whether the user sees a node now: drawn, with a size, not hidden by its
-  // style or one of what holds it. Out of the scrolled view is still seen:
-  // the user scrolls to it.
+  // Whether the user sees a node now, as what holds it says
+  // (`isAgentChildShown`): each of them, up to the page's top. Said by the
+  // components, not read from the document — a container knows whether it
+  // is open, where styles only hint at it.
   isSeen(node: AgentNodeProviderInterface): boolean {
-    const el = node.getAgentFrameElement() ?? node.el;
-
-    if (!el?.isConnected) {
-      return false;
-    }
-
-    const visible = typeof el.checkVisibility === 'function'
-      ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-      : el.getClientRects().length > 0;
-    const rect = el.getBoundingClientRect();
-
-    return visible && (rect.width > 0 || rect.height > 0) && !this.isClipped(el, rect);
-  }
-
-  // Cut away whole by what holds it and does not scroll: a part folded to
-  // nothing (`overflow: hidden`, no room), a piece slid out of a frame that
-  // hides what overflows. What a scrolling frame holds is seen: the user
-  // scrolls to it.
-  private isClipped(el: HTMLElement, rect: DOMRect): boolean {
-    for (let holder = el.parentElement; holder && holder !== document.body; holder = holder.parentElement) {
-      const style = getComputedStyle(holder);
-      const clipsX = style.overflowX === 'hidden' || style.overflowX === 'clip';
-      const clipsY = style.overflowY === 'hidden' || style.overflowY === 'clip';
-
-      if (!clipsX && !clipsY) {
-        continue;
-      }
-
-      const box = holder.getBoundingClientRect();
-
-      if ((clipsX && (rect.right <= box.left || rect.left >= box.right))
-        || (clipsY && (rect.bottom <= box.top || rect.top >= box.bottom))) {
-        return true;
-      }
-    }
-
-    return false;
+    return this.ancestors(node).every((ancestor) => ancestor.isAgentChildShown(node));
   }
 
   // The pieces shown to the agent the user does not see now, counted on the

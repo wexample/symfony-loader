@@ -30,6 +30,10 @@ export interface AgentNodeProviderInterface {
   getAgentActions(): AgentActionsImplementation;
   getAgentState(): Record<string, any> | undefined;
   getAgentLabel(): string | undefined;
+  // Whether a node it holds is shown to the user now: a folded container, a
+  // closed menu say no — what they hold is then not given to the agent, who
+  // is told how many pieces there are and opens it as the user would.
+  isAgentChildShown(child: AgentNodeProviderInterface): boolean;
   // Makes a node it holds visible, before an agent points at it: a folded
   // container unfolds.
   revealAgentChild(child: AgentNodeProviderInterface): Promise<void>;

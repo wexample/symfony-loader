@@ -362,6 +362,13 @@ abstract class RenderNode extends AppChild implements AgentNodeProviderInterface
     return undefined;
   }
 
+  // Whether a node it holds is shown to the user now: yes by default. What
+  // folds or closes over what it holds says no while it does — the agent is
+  // given what the user sees.
+  public isAgentChildShown(child: AgentNodeProviderInterface): boolean {
+    return true;
+  }
+
   // Makes a node it holds visible, before an agent points at it: a folded
   // container unfolds. Nothing by default.
   public async revealAgentChild(child: AgentNodeProviderInterface): Promise<void> {
