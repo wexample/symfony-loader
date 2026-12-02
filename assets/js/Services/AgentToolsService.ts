@@ -601,6 +601,28 @@ export default class AgentToolsService extends AppService {
     return settings.enabled !== false && !(settings.disabled ?? []).includes(name);
   }
 
+  // The tool a call runs in the end, by its own name: the one call_tool
+  // reaches through — `act` for a component and an action given with no
+  // name —, the model's namespace taken off. What its result is told as:
+  // what reads it back knows which tool it was, not that it went through
+  // call_tool.
+  toolRunBy(name: string, args: Record<string, any> = {}): string {
+    const own = String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
+
+    if (own !== TOOL_CALL) {
+      return own;
+    }
+
+    const { name: inner, arguments: given, ...flat } = args ?? {};
+    const innerArgs = given ?? flat;
+
+    if (!inner) {
+      return innerArgs.component && innerArgs.action ? TOOL_ACT : own;
+    }
+
+    return this.toolRunBy(inner, innerArgs);
+  }
+
   private find(name: string): AgentToolInterface | null {
     // As some models write it — `functions.find_components`, the namespace their
     // own tools stand in —: the tool it names.
