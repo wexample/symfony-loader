@@ -4,52 +4,100 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
 
-  &__section {
+  // The tabs, and what acts on the page as a whole.
+  &__bar {
     @include d.row(d.$space-sm);
+    flex: none;
     align-items: center;
-    padding: d.$space-sm;
+    padding: d.$space-xs d.$space-sm;
     background: d.$bg-alt;
     border-bottom: 1px solid d.$border;
   }
 
-  &__title {
-    @include d.label;
+  &__spacer {
     flex: 1;
   }
 
-  &__raw {
-    margin: 0;
-    padding: d.$space-sm;
-    color: d.$text;
-    font-family: d.$font;
-    font-size: d.$size-sm;
-    white-space: pre-wrap;
+  // The tree on the left, the piece picked on the right, each scrolled apart.
+  &__split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(16rem, 2fr) 3fr;
   }
 
-  &__empty {
-    padding: d.$space-sm;
-    color: d.$text-muted;
-    font-size: d.$size-sm;
+  &__side,
+  &__main {
+    min-height: 0;
+    overflow-y: auto;
   }
 
-  &__item {
+  &__side {
+    border-right: 1px solid d.$border;
+  }
+
+  &__main {
     display: flex;
     flex-direction: column;
-    gap: d.$space-xs;
+    gap: d.$space-sm;
     padding: d.$space-sm;
+  }
+
+  &__filters {
+    @include d.row(d.$space-sm);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    align-items: center;
+    padding: d.$space-xs d.$space-sm;
+    background: d.$bg;
     border-bottom: 1px solid d.$border;
+  }
+
+  &__check {
+    display: inline-flex;
+    gap: d.$space-xs;
+    align-items: center;
+    color: d.$text-muted;
+    font-size: d.$size-sm;
+    white-space: nowrap;
+  }
+
+  // A piece in the tree: its kind, its label, its state in chips.
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: d.$space-xs d.$space-sm;
+    align-items: baseline;
+    padding: 3px d.$space-sm;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+
+    &:hover,
+    &--hovered {
+      background: d.$bg-alt;
+    }
 
     &--selected {
       background: d.$bg-alt;
-      box-shadow: inset 2px 0 0 d.$accent;
+      border-left-color: d.$accent;
+    }
+
+    // Has a contract, not shown to the agent.
+    &--available {
+      opacity: 0.55;
     }
   }
 
-  &__head {
-    @include d.row(d.$space-sm);
-    align-items: center;
+  &__type {
+    @include d.label;
+  }
+
+  &__label {
+    color: d.$text;
+    font-size: d.$size-base;
   }
 
   &__name {
@@ -57,8 +105,58 @@
     font-size: d.$size-base;
   }
 
+  &__chip {
+    padding: 0 d.$space-xs;
+    border: 1px solid d.$border;
+    border-radius: 3px;
+    color: d.$text-muted;
+    font-size: d.$size-xs;
+
+    &--on {
+      border-color: d.$accent;
+      color: d.$accent;
+    }
+  }
+
+  &__path {
+    flex-basis: 100%;
+    color: d.$text-dim;
+    font-size: d.$size-xs;
+  }
+
+  &__head,
+  &__line {
+    @include d.row(d.$space-sm);
+    align-items: center;
+  }
+
+  &__id {
+    color: d.$text-muted;
+    font-family: d.$font;
+    font-size: d.$size-xs;
+  }
+
+  &__link {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: d.$accent;
+    font-family: inherit;
+    font-size: d.$size-sm;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   &__hint {
     @include d.label;
+  }
+
+  &__title {
+    @include d.label;
+    margin-bottom: d.$space-xs;
   }
 
   &__description {
@@ -66,21 +164,63 @@
     font-size: d.$size-sm;
   }
 
-  &__parameters {
-    @include d.row(d.$space-sm);
+  &__block {
+    padding-top: d.$space-sm;
+    border-top: 1px solid d.$border;
   }
 
-  &__parameter {
+  &__table {
+    border-collapse: collapse;
+    font-size: d.$size-sm;
+
+    th,
+    td {
+      padding: 2px d.$space-sm 2px 0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: d.$text-muted;
+      font-weight: normal;
+    }
+
+    td {
+      color: d.$text;
+      font-family: d.$font;
+    }
+  }
+
+  &__action {
+    display: flex;
+    flex-direction: column;
+    gap: d.$space-xs;
+    padding: d.$space-sm 0;
+
+    & + & {
+      border-top: 1px dashed d.$border;
+    }
+  }
+
+  // An action's or a tool's arguments, a field each.
+  &__form {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: d.$space-xs d.$space-sm;
+    align-items: center;
+  }
+
+  &__field {
+    display: contents;
+  }
+
+  &__field-name {
     color: d.$text-muted;
     font-size: d.$size-sm;
   }
 
-  &__call {
-    @include d.row(d.$space-sm);
-    align-items: center;
-  }
-
-  &__args {
+  &__input {
+    min-width: 0;
     background: d.$bg-alt;
     border: 1px solid d.$border;
     border-radius: 3px;
@@ -88,7 +228,6 @@
     font-family: d.$font;
     font-size: d.$size-sm;
     padding: d.$space-xs d.$space-sm;
-    min-width: 16rem;
     outline: none;
 
     &:focus {
@@ -113,52 +252,91 @@
     }
   }
 
+  &__raw,
   &__result {
+    margin: 0;
+    padding: d.$space-sm;
+    background: d.$bg-alt;
+    color: d.$text;
+    font-family: d.$font;
+    font-size: d.$size-sm;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &__raw {
+    flex: 1;
+    overflow: auto;
+  }
+
+  &__result--error {
+    color: d.$warning;
+  }
+
+  &__empty {
+    padding: d.$space-sm;
     color: d.$text-muted;
     font-size: d.$size-sm;
-
-    &--error {
-      color: d.$warning;
-    }
   }
 }
 
-// The piece of the page the row under the pointer stands for.
-.develop-agent-tools--highlight {
-  outline: 2px dashed d.$accent;
-  outline-offset: 2px;
-}
-
-// A component of the page that has a contract for agents: solid when the agent
-// is shown it, dashed when it could be. Only the badge takes the pointer.
+// A piece with a contract, on the screen: solid when the agent is shown it,
+// dashed when it could be; its tag the only part taking the pointer.
 .develop-agent-tools-frame {
   position: fixed;
   z-index: 2147483000;
   box-sizing: border-box;
   pointer-events: none;
-  border: 2px solid d.$accent;
+  border: 1px solid rgba(d.$accent, 0.55);
 
   &--available {
     border-style: dashed;
-    border-color: d.$text-muted;
+    border-color: rgba(d.$text-muted, 0.5);
   }
 
-  &__badge {
+  // Under the pointer, in the tree or on the screen.
+  &--hovered {
+    border-width: 2px;
+    border-color: d.$accent;
+    background: rgba(d.$accent, 0.06);
+  }
+
+  &--selected {
+    border-width: 2px;
+    border-color: d.$accent;
+    background: rgba(d.$accent, 0.1);
+    z-index: 2147483001;
+  }
+
+  &__tag {
     position: absolute;
     bottom: 100%;
-    left: -2px;
-    padding: 1px d.$space-xs;
+    left: -1px;
+    max-width: 16rem;
+    overflow: hidden;
+    padding: 0 d.$space-xs;
     background: d.$bg;
     color: d.$accent;
     font-family: d.$font;
     font-size: d.$size-xs;
+    line-height: 1.5;
     white-space: nowrap;
+    text-overflow: ellipsis;
     pointer-events: auto;
     cursor: pointer;
+    opacity: 0.8;
+
+    &:hover {
+      opacity: 1;
+    }
   }
 
-  &--available &__badge {
+  &--available &__tag {
     color: d.$text-muted;
-    cursor: default;
+  }
+
+  &--hovered &__tag,
+  &--selected &__tag {
+    opacity: 1;
   }
 }

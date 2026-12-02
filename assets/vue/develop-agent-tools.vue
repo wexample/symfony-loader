@@ -1,172 +1,356 @@
 <script>
-// What an agent is given of the page as it stands. First the page itself, as
-// `inspect_page` returns it — each piece found in the page on hover, each
-// action runnable from here —, then the tools, read from the registry and kept
-// in step with it, each runnable with arguments written as JSON: the way to
-// see what is shown, and try it, before any agent is wired.
+// The page as an agent is given it, and the tools it may call — for whoever
+// builds a page an agent works in.
 //
-// The page itself can be marked too: a frame on each component that has a
-// contract, solid when the agent is shown it, dashed when it could be.
+// Two views of one thing, the selection shared. On the screen, while the
+// panel is open, a frame round each piece that has a contract — solid when
+// the agent is shown it, dashed when it could be —, a short tag on each and
+// no more. In the panel, the pieces as a tree on the left — searched as
+// find_nodes searches —, the one picked in detail on the right: what the
+// agent reads of it, its actions each with a form built from its schema.
+//
+// The page stays usable: frames let clicks through, but their tags. To pick
+// a piece by pointing at it, the picker: the next click on the page selects
+// what is under it instead of pressing it (Escape leaves it).
+const FRAMES_REFRESH_MS = 600;
+
 export default {
   data() {
     return {
-      tools: [],
-      args: {},
-      results: {},
+      tab: 'page',
+      // The pieces with a contract, as rows of a tree.
+      rows: [],
       inspection: null,
-      page: [],
       pageRaw: false,
-      actionArgs: {},
-      actionResults: {},
-      overlay: false,
-      boxes: [],
+      nodeRaw: false,
+      query: '',
+      exposedOnly: false,
       selectedId: null,
+      hoveredId: null,
+      picking: false,
+      framesShown: true,
+      visible: false,
+      boxes: [],
+      forms: {},
+      results: {},
+      tools: [],
+      selectedTool: null,
     };
+  },
+
+  computed: {
+    shownRows() {
+      const rows = this.exposedOnly ? this.rows.filter((row) => row.exposed) : this.rows;
+      const needles = this.query.split(',').map((text) => text.trim().toLowerCase()).filter(Boolean);
+
+      if (!needles.length) {
+        return rows;
+      }
+
+      // Found as find_nodes finds: any of the texts, in its kind, label or description.
+      return rows
+        .filter((row) => needles.some((needle) => `${row.type} ${row.label ?? ''} ${row.description ?? ''}`.toLowerCase().includes(needle)))
+        .map((row) => ({ ...row, depth: 0, found: true }));
+    },
+
+    selected() {
+      return this.rows.find((row) => row.id === this.selectedId) ?? null;
+    },
+
+    tool() {
+      return this.tools.find((tool) => tool.name === this.selectedTool) ?? null;
+    },
   },
 
   mounted() {
     this.refresh();
     this.stopListening = this.app?.services?.agentTools?.onChange(() => this.refresh());
+
+    // Framed while the panel is seen: another tab, the toolbar folded, none.
+    this.visibility = new IntersectionObserver((entries) => {
+      this.visible = entries.some((entry) => entry.isIntersecting);
+    });
+    this.visibility.observe(this.$el);
+
+    this.onViewportChange = () => {
+      cancelAnimationFrame(this.viewportFrame);
+      this.viewportFrame = requestAnimationFrame(() => this.placeBoxes());
+    };
+    window.addEventListener('scroll', this.onViewportChange, true);
+    window.addEventListener('resize', this.onViewportChange);
+    // What moves without scrolling — a menu opening, a list growing.
+    this.framesTimer = window.setInterval(() => this.placeBoxes(), FRAMES_REFRESH_MS);
   },
 
   beforeUnmount() {
     this.stopListening?.();
-    this.unlistenViewport();
+    this.visibility?.disconnect();
+    this.stopPicking();
+    cancelAnimationFrame(this.viewportFrame);
+    window.removeEventListener('scroll', this.onViewportChange, true);
+    window.removeEventListener('resize', this.onViewportChange);
+    window.clearInterval(this.framesTimer);
+  },
+
+  watch: {
+    visible() {
+      this.placeBoxes();
+    },
+
+    framesShown() {
+      this.placeBoxes();
+    },
+
+    selectedId(id) {
+      this.nodeRaw = false;
+      this.$nextTick(() => {
+        this.$el.querySelector(`[data-row-id="${CSS.escape(id ?? '')}"]`)?.scrollIntoView({ block: 'nearest' });
+      });
+    },
   },
 
   methods: {
-    refresh() {
-      this.tools = this.app?.services?.agentTools?.list() ?? [];
-      this.refreshPage();
+    agentTools() {
+      return this.app?.services?.agentTools ?? null;
+    },
+
+    async refresh() {
+      this.tools = (this.agentTools()?.list() ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
+      this.selectedTool = this.selectedTool ?? this.tools[0]?.name ?? null;
+      await this.refreshPage();
     },
 
     // Read again by hand too: a piece's state changes without any tool
     // coming or going.
     async refreshPage() {
-      this.inspection = (await this.app?.services?.agentTools?.call('inspect_page', {})) ?? null;
-      this.page = this.inspection?.nodes ?? [];
-    },
+      const tools = this.agentTools();
 
-    // The tree laid flat, each piece with its depth, for one list to draw.
-    pageRows(nodes = this.page, depth = 0) {
-      return nodes.flatMap((node) => [{ node, depth }, ...this.pageRows(node.children ?? [], depth + 1)]);
-    },
-
-    toggleOverlay() {
-      this.overlay = !this.overlay;
-
-      if (this.overlay) {
-        this.listenViewport();
-        this.placeBoxes();
-      } else {
-        this.unlistenViewport();
-        this.boxes = [];
-      }
-    },
-
-    // The frames follow their components through scrolling and resizing,
-    // once a frame.
-    listenViewport() {
-      this.onViewportChange = () => {
-        cancelAnimationFrame(this.viewportFrame);
-        this.viewportFrame = requestAnimationFrame(() => this.placeBoxes());
-      };
-      window.addEventListener('scroll', this.onViewportChange, true);
-      window.addEventListener('resize', this.onViewportChange);
-    },
-
-    unlistenViewport() {
-      if (!this.onViewportChange) {
+      if (!tools) {
         return;
       }
 
-      cancelAnimationFrame(this.viewportFrame);
-      window.removeEventListener('scroll', this.onViewportChange, true);
-      window.removeEventListener('resize', this.onViewportChange);
-      this.onViewportChange = null;
+      this.inspection = (await tools.call('inspect_page', {})) ?? null;
+      this.rows = this.readRows(tools.page());
+      this.placeBoxes();
     },
 
-    // Every component of the page that has a contract, where it stands on
-    // the screen; one with no size is not drawn.
-    placeBoxes() {
-      const boxes = [];
-      const page = this.app.services.agentTools.page();
+    // Every piece with a contract, nested by the nearest one holding it,
+    // each with what the agent reads of it — nothing for one not shown.
+    readRows(page) {
+      const withContract = page.all().filter((node) => page.statusOf(node));
+      const holder = new Map(withContract.map((node) => [node, page.ancestors(node).find((ancestor) => page.statusOf(ancestor)) ?? null]));
+      const rows = [];
 
-      for (const renderNode of page.all()) {
-        const status = page.statusOf(renderNode);
-        const rect = status && renderNode.el.getBoundingClientRect();
+      const walk = (parent, depth) => {
+        for (const node of withContract.filter((candidate) => holder.get(candidate) === parent)) {
+          const status = page.statusOf(node);
+          const described = status.exposed ? page.describe(node) : null;
+
+          rows.push({
+            id: node.id,
+            depth,
+            exposed: status.exposed,
+            type: status.type,
+            label: described?.label ?? node.getAgentLabel?.() ?? null,
+            description: described?.description ?? node.getAgentContract()?.description ?? null,
+            state: described?.state ?? null,
+            actions: (described?.actions ?? []).map(({ execute, ...action }) => action),
+            path: page.path(node),
+            ancestors: page.ancestors(node).filter((ancestor) => page.statusOf(ancestor)).map((ancestor) => ancestor.id),
+            view: node.view,
+            agentNode: described ? page.toPageNode(node) : null,
+          });
+          walk(node, depth + 1);
+        }
+      };
+      walk(null, 0);
+
+      return rows;
+    },
+
+    rowLabel(id) {
+      const row = this.rows.find((candidate) => candidate.id === id);
+
+      return row ? [row.type, row.label].filter(Boolean).join(' · ') : id;
+    },
+
+    select(id) {
+      this.tab = 'page';
+      this.selectedId = id;
+    },
+
+    // Where each piece stands on the screen, while frames are shown.
+    placeBoxes() {
+      const tools = this.agentTools();
+
+      if (!tools || !this.visible || !this.framesShown) {
+        this.boxes = [];
+
+        return;
+      }
+
+      const page = tools.page();
+      const boxes = [];
+
+      for (const node of page.all()) {
+        const status = page.statusOf(node);
+        const el = status ? (node.getAgentFrameElement?.() ?? node.el) : null;
+        const rect = el?.getBoundingClientRect();
 
         if (!rect || !(rect.width || rect.height)) {
           continue;
         }
 
-        const node = status.exposed ? page.describe(renderNode) : null;
+        const label = node.getAgentLabel?.();
 
         boxes.push({
-          id: renderNode.id,
+          id: node.id,
           exposed: status.exposed,
-          label: node?.label ? `${status.type} · ${node.label}` : status.type,
-          detail: node
-            ? node.actions.map((action) => action.name).join(', ') || 'no action'
-            : 'not exposed',
-          style: {
-            top: `${rect.top}px`,
-            left: `${rect.left}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`,
-          },
+          tag: label ? `${status.type} · ${label}` : status.type,
+          style: { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` },
         });
       }
 
       this.boxes = boxes;
     },
 
-    // A frame of the page points at its row in the list.
-    select(box) {
-      if (!box.exposed) {
+    // The picker: the next click on the page selects instead of pressing.
+    togglePicking() {
+      if (this.picking) {
+        this.stopPicking();
+
         return;
       }
 
-      this.selectedId = box.id;
-      this.$nextTick(() => {
-        this.$el.querySelector(`[data-node-id="${CSS.escape(box.id)}"]`)?.scrollIntoView({ block: 'nearest' });
-      });
+      this.picking = true;
+      this.onPickMove = (event) => {
+        this.hoveredId = this.pieceAt(event.target)?.id ?? null;
+      };
+      this.onPickClick = (event) => {
+        if (this.$el.contains(event.target)) {
+          return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        const piece = this.pieceAt(event.target);
+        if (piece) {
+          this.select(piece.id);
+        }
+        this.stopPicking();
+      };
+      this.onPickKey = (event) => {
+        if (event.key === 'Escape') {
+          this.stopPicking();
+        }
+      };
+      document.addEventListener('mousemove', this.onPickMove, true);
+      document.addEventListener('click', this.onPickClick, true);
+      document.addEventListener('keydown', this.onPickKey, true);
     },
 
-    highlight(node, on) {
-      this.app.services.agentTools.page().get(node.id)?.el?.classList.toggle('develop-agent-tools--highlight', on);
+    stopPicking() {
+      this.picking = false;
+      this.hoveredId = null;
+      document.removeEventListener('mousemove', this.onPickMove, true);
+      document.removeEventListener('click', this.onPickClick, true);
+      document.removeEventListener('keydown', this.onPickKey, true);
     },
 
-    async act(node, action) {
-      const key = `${node.id}:${action.name}`;
-      let args;
+    // The nearest piece with a contract holding an element of the page.
+    pieceAt(target) {
+      const tools = this.agentTools();
+      const page = tools?.page();
 
-      try {
-        args = JSON.parse(this.actionArgs[node.id] || '{}');
-      } catch (error) {
-        this.actionResults = { ...this.actionResults, [node.id]: { error: `Invalid JSON: ${error.message}` } };
-        return;
+      if (!page || !(target instanceof Element) || this.$el.contains(target)) {
+        return null;
       }
 
+      const byEl = new Map(page.all().filter((node) => page.statusOf(node)).map((node) => [node.el, node]));
+
+      for (let el = target; el; el = el.parentElement) {
+        if (byEl.has(el)) {
+          return byEl.get(el);
+        }
+      }
+
+      return null;
+    },
+
+    // An action's or a tool's arguments, as its schema lays them out.
+    fieldsOf(schema) {
+      const required = schema?.required ?? [];
+
+      return Object.entries(schema?.properties ?? {}).map(([name, property]) => ({
+        name,
+        required: required.includes(name),
+        description: property.description ?? null,
+        kind: property.enum ? 'enum' : ['boolean', 'integer', 'number', 'array', 'string'].includes(property.type) ? property.type : 'json',
+        options: property.enum ?? [],
+      }));
+    },
+
+    formOf(key) {
+      if (!this.forms[key]) {
+        this.forms = { ...this.forms, [key]: {} };
+      }
+
+      return this.forms[key];
+    },
+
+    // What the form holds, as the schema takes it: a list split on commas,
+    // a number read, JSON parsed where the schema says no more.
+    argumentsOf(key, schema) {
+      const form = this.formOf(key);
+      const args = {};
+
+      for (const field of this.fieldsOf(schema)) {
+        const value = form[field.name];
+
+        if (value === undefined || value === '' || value === null) {
+          continue;
+        }
+
+        if (field.kind === 'boolean') {
+          args[field.name] = Boolean(value);
+        } else if (field.kind === 'integer' || field.kind === 'number') {
+          args[field.name] = Number(value);
+        } else if (field.kind === 'array') {
+          args[field.name] = String(value).split(',').map((item) => item.trim()).filter(Boolean);
+        } else if (field.kind === 'json') {
+          args[field.name] = JSON.parse(value);
+        } else {
+          args[field.name] = value;
+        }
+      }
+
+      return args;
+    },
+
+    async act(row, action) {
+      const key = `${row.id}:${action.name}`;
+
       try {
-        const value = await this.app.services.agentTools.call('act', { node: node.id, action: action.name, arguments: args });
-        this.actionResults = { ...this.actionResults, [node.id]: { value: `${action.name} → ${JSON.stringify(value ?? null)}` } };
+        const value = await this.agentTools().call('act', { node: row.id, action: action.name, arguments: this.argumentsOf(key, action.inputSchema) });
+        this.results = { ...this.results, [key]: { value: JSON.stringify(value ?? null, null, 2) } };
       } catch (error) {
-        this.actionResults = { ...this.actionResults, [node.id]: { error: error.message } };
+        this.results = { ...this.results, [key]: { error: error.message } };
       }
 
       await this.refreshPage();
     },
 
-    parameters(tool) {
-      const properties = tool.inputSchema?.properties ?? {};
-      const required = tool.inputSchema?.required ?? [];
+    async run(tool) {
+      const key = `tool:${tool.name}`;
 
-      return Object.entries(properties).map(([name, schema]) => ({
-        name,
-        type: schema.enum ? schema.enum.join(' | ') : schema.type ?? 'any',
-        required: required.includes(name),
-      }));
+      try {
+        const value = await this.agentTools().call(tool.name, this.argumentsOf(key, tool.inputSchema));
+        this.results = { ...this.results, [key]: { value: JSON.stringify(value ?? null, null, 2) } };
+      } catch (error) {
+        this.results = { ...this.results, [key]: { error: error.message } };
+      }
+
+      await this.refreshPage();
     },
 
     hints(tool) {
@@ -175,24 +359,16 @@ export default {
         .map(([name]) => name.replace(/Hint$/, ''));
     },
 
-    async run(tool) {
-      let args;
+    stateEntries(state) {
+      return Object.entries(state ?? {}).map(([key, value]) => ({ key, value: typeof value === 'string' ? value : JSON.stringify(value) }));
+    },
 
-      try {
-        args = JSON.parse(this.args[tool.name] || '{}');
-      } catch (error) {
-        this.results = { ...this.results, [tool.name]: { error: `Invalid JSON: ${error.message}` } };
-        return;
-      }
+    async copy(text) {
+      await navigator.clipboard?.writeText(text);
+    },
 
-      try {
-        const value = await this.app.services.agentTools.call(tool.name, args);
-        this.results = { ...this.results, [tool.name]: { value: JSON.stringify(value ?? null) } };
-      } catch (error) {
-        this.results = { ...this.results, [tool.name]: { error: error.message } };
-      }
-
-      await this.refreshPage();
+    asJson(value) {
+      return JSON.stringify(value, null, 2);
     },
   },
 };

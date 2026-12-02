@@ -1,96 +1,187 @@
 {% block component %}
+{%- import _self as panel -%}
 <div class="develop-agent-tools">
-    <div class="develop-agent-tools__section">
-        <span class="develop-agent-tools__title">Page<template v-if="inspection"> · {{ 'inspection.locale' | vue_key }}</template></span>
-        <button class="develop-agent-tools__run" @click="refreshPage()">Refresh</button>
-        <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" @click="pageRaw = !pageRaw">JSON</button>
-        <button class="develop-agent-tools__run" :class="overlay ? 'develop-agent-tools__run--active' : ''" @click="toggleOverlay()">Show on page</button>
+    {#- What the panel shows, and what acts on the page as a whole. -#}
+    <div class="develop-agent-tools__bar">
+        <button class="develop-agent-tools__run" :class="tab === 'page' ? 'develop-agent-tools__run--active' : ''" @click="tab = 'page'">Page · {{ 'rows.length' | vue_key }}</button>
+        <button class="develop-agent-tools__run" :class="tab === 'tools' ? 'develop-agent-tools__run--active' : ''" @click="tab = 'tools'">Tools · {{ 'tools.length' | vue_key }}</button>
+        <span class="develop-agent-tools__spacer"></span>
+        <template v-if="tab === 'page'">
+            <span v-if="inspection" class="develop-agent-tools__hint">{{ 'inspection.locale' | vue_key }}</span>
+            <button class="develop-agent-tools__run" :class="picking ? 'develop-agent-tools__run--active' : ''" title="Pick a piece on the page: the next click selects it (Escape leaves)" @click="togglePicking()">Pick</button>
+            <button class="develop-agent-tools__run" :class="framesShown ? 'develop-agent-tools__run--active' : ''" @click="framesShown = !framesShown">Frames</button>
+            <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" title="The page as inspect_page gives it" @click="pageRaw = !pageRaw">JSON</button>
+        </template>
+        <button class="develop-agent-tools__run" @click="refresh()">Refresh</button>
     </div>
+
+    {#- On the screen: a frame and a short tag for each piece, the tag alone
+        taking the pointer — it selects the piece. -#}
     <teleport to="body">
         <div
             v-for="box in boxes"
             :key="box.id"
             class="develop-agent-tools-frame"
-            :class="box.exposed ? 'develop-agent-tools-frame--exposed' : 'develop-agent-tools-frame--available'"
+            :class="[
+                box.exposed ? 'develop-agent-tools-frame--exposed' : 'develop-agent-tools-frame--available',
+                box.id === selectedId ? 'develop-agent-tools-frame--selected' : '',
+                box.id === hoveredId ? 'develop-agent-tools-frame--hovered' : '',
+            ]"
             :style="box.style"
         >
-            <span class="develop-agent-tools-frame__badge" :title="box.exposed ? 'Shown to the agent' : 'Has a contract, not shown: draw it with the option agent'" @click="select(box)">
-                {{ 'box.label' | vue_key }} — {{ 'box.detail' | vue_key }}
-            </span>
+            <span class="develop-agent-tools-frame__tag" :title="box.exposed ? 'Shown to the agent' : 'Has a contract, not shown: draw it with the option agent'" @click.stop="select(box.id)">{{ 'box.tag' | vue_key }}</span>
         </div>
     </teleport>
-    <div v-if="!page.length" class="develop-agent-tools__empty">No piece of the page shown to the agent: a component is, drawn with the option <code>agent</code>.</div>
-    <pre v-else-if="pageRaw" class="develop-agent-tools__raw">{{ 'JSON.stringify(inspection, null, 2)' | vue_key }}</pre>
-    <template v-else>
-        <div
-            v-for="row in pageRows()"
-            :key="row.node.id"
-            :data-node-id="row.node.id"
-            class="develop-agent-tools__item"
-            :class="selectedId === row.node.id ? 'develop-agent-tools__item--selected' : ''"
-            :style="{ paddingLeft: `calc(8px + ${row.depth * 16}px)` }"
-            @mouseenter="highlight(row.node, true)"
-            @mouseleave="highlight(row.node, false)"
-        >
-            <div class="develop-agent-tools__head">
-                <span class="develop-agent-tools__hint">{{ 'row.node.type' | vue_key }}</span>
-                <span class="develop-agent-tools__name">{{ 'row.node.label || row.node.id' | vue_key }}</span>
-                <span v-if="row.node.state" class="develop-agent-tools__parameter">{{ 'JSON.stringify(row.node.state)' | vue_key }}</span>
-            </div>
-            <div v-if="row.node.description" class="develop-agent-tools__description">{{ 'row.node.description' | vue_key }}</div>
-            <div class="develop-agent-tools__call">
-                <input
-                    class="develop-agent-tools__args"
-                    type="text"
-                    v-model="actionArgs[row.node.id]"
-                    placeholder="{}"
-                />
-                <button
-                    v-for="action in row.node.actions"
-                    :key="action.name"
-                    class="develop-agent-tools__run"
-                    :title="action.description"
-                    @click="act(row.node, action)"
-                >{{ 'action.name' | vue_key }}</button>
-                <span
-                    v-if="actionResults[row.node.id]"
-                    class="develop-agent-tools__result"
-                    :class="actionResults[row.node.id].error ? 'develop-agent-tools__result--error' : ''"
-                >{{ 'actionResults[row.node.id].error || actionResults[row.node.id].value' | vue_key }}</span>
-            </div>
-        </div>
-    </template>
 
-    <div class="develop-agent-tools__section">
-        <span class="develop-agent-tools__title">Tools</span>
+    <pre v-if="tab === 'page' && pageRaw" class="develop-agent-tools__raw">{{ 'asJson(inspection)' | vue_key }}</pre>
+
+    <div v-else-if="tab === 'page'" class="develop-agent-tools__split">
+        {#- The pieces, nested as the page holds them; searched as find_nodes
+            searches — several texts, comma between. -#}
+        <div class="develop-agent-tools__side">
+            <div class="develop-agent-tools__filters">
+                <input class="develop-agent-tools__input" type="search" v-model="query" placeholder="Find, as find_nodes: compte, account" />
+                <label class="develop-agent-tools__check"><input type="checkbox" v-model="exposedOnly" /> shown only</label>
+            </div>
+            <div v-if="!shownRows.length" class="develop-agent-tools__empty">No piece. A component is shown to the agent when drawn with the option <code>agent</code>.</div>
+            <div
+                v-for="row in shownRows"
+                :key="row.id"
+                :data-row-id="row.id"
+                class="develop-agent-tools__row"
+                :class="[
+                    row.id === selectedId ? 'develop-agent-tools__row--selected' : '',
+                    row.id === hoveredId ? 'develop-agent-tools__row--hovered' : '',
+                    row.exposed ? '' : 'develop-agent-tools__row--available',
+                ]"
+                :style="{ paddingLeft: `calc(8px + ${row.depth * 14}px)` }"
+                @click="select(row.id)"
+                @mouseenter="hoveredId = row.id"
+                @mouseleave="hoveredId = null"
+            >
+                <span class="develop-agent-tools__type">{{ 'row.type' | vue_key }}</span>
+                <span class="develop-agent-tools__label">{{ 'row.label || ""' | vue_key }}</span>
+                <span v-for="entry in stateEntries(row.state)" :key="entry.key" class="develop-agent-tools__chip">{{ 'entry.key' | vue_key }}: {{ 'entry.value' | vue_key }}</span>
+                <span v-if="row.found && row.path.length" class="develop-agent-tools__path">{{ 'row.path.join(" › ")' | vue_key }}</span>
+            </div>
+        </div>
+
+        {#- The piece picked: what the agent reads of it, what it may do. -#}
+        <div class="develop-agent-tools__main">
+            <div v-if="!selected" class="develop-agent-tools__empty">Pick a piece in the tree, by its tag on the screen, or with Pick.</div>
+            <template v-else>
+                <div class="develop-agent-tools__head">
+                    <span class="develop-agent-tools__type">{{ 'selected.type' | vue_key }}</span>
+                    <span class="develop-agent-tools__name">{{ 'selected.label || "(no label)"' | vue_key }}</span>
+                    <span class="develop-agent-tools__chip" :class="selected.exposed ? 'develop-agent-tools__chip--on' : ''">{{ 'selected.exposed ? "shown to the agent" : "not shown"' | vue_key }}</span>
+                    <span class="develop-agent-tools__spacer"></span>
+                    <button v-if="selected.agentNode" class="develop-agent-tools__run" :class="nodeRaw ? 'develop-agent-tools__run--active' : ''" title="As the agent is given it" @click="nodeRaw = !nodeRaw">JSON</button>
+                </div>
+                <div class="develop-agent-tools__line">
+                    <code class="develop-agent-tools__id">{{ 'selected.id' | vue_key }}</code>
+                    <button class="develop-agent-tools__link" @click="copy(selected.id)">copy</button>
+                    <span class="develop-agent-tools__hint">{{ 'selected.view' | vue_key }}</span>
+                </div>
+                <div v-if="selected.ancestors.length" class="develop-agent-tools__line">
+                    <template v-for="(id, index) in selected.ancestors.slice().reverse()" :key="id">
+                        <span v-if="index" class="develop-agent-tools__hint">›</span>
+                        <button class="develop-agent-tools__link" @click="select(id)">{{ 'rowLabel(id)' | vue_key }}</button>
+                    </template>
+                </div>
+
+                <pre v-if="nodeRaw" class="develop-agent-tools__raw">{{ 'asJson(selected.agentNode)' | vue_key }}</pre>
+                <template v-else>
+                    <div v-if="selected.description" class="develop-agent-tools__description">{{ 'selected.description' | vue_key }}</div>
+
+                    <div v-if="stateEntries(selected.state).length" class="develop-agent-tools__block">
+                        <div class="develop-agent-tools__title">State</div>
+                        <table class="develop-agent-tools__table">
+                            <tr v-for="entry in stateEntries(selected.state)" :key="entry.key">
+                                <th>{{ 'entry.key' | vue_key }}</th>
+                                <td>{{ 'entry.value' | vue_key }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="develop-agent-tools__block">
+                        <div class="develop-agent-tools__title">Actions</div>
+                        <div v-if="!selected.exposed" class="develop-agent-tools__empty">Not shown to the agent: draw it with the option <code>agent</code> to offer its actions.</div>
+                        <div v-else-if="!selected.actions.length" class="develop-agent-tools__empty">No action: read only.</div>
+                        <div v-for="action in selected.actions" :key="action.name" class="develop-agent-tools__action">
+                            <div class="develop-agent-tools__head">
+                                <span class="develop-agent-tools__name">{{ 'action.name' | vue_key }}</span>
+                                <span v-for="hint in hints(action)" :key="hint" class="develop-agent-tools__hint">{{ 'hint' | vue_key }}</span>
+                            </div>
+                            <div v-if="action.description" class="develop-agent-tools__description">{{ 'action.description' | vue_key }}</div>
+                            {{ panel.arguments_form('`${selected.id}:${action.name}`', 'action.inputSchema') }}
+                            <div class="develop-agent-tools__line">
+                                <button class="develop-agent-tools__run" @click="act(selected, action)">Run</button>
+                            </div>
+                            <pre
+                                v-if="results[`${selected.id}:${action.name}`]"
+                                class="develop-agent-tools__result"
+                                :class="results[`${selected.id}:${action.name}`].error ? 'develop-agent-tools__result--error' : ''"
+                            >{{ 'results[`${selected.id}:${action.name}`].error || results[`${selected.id}:${action.name}`].value' | vue_key }}</pre>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </div>
     </div>
-    <div v-if="!tools.length" class="develop-agent-tools__empty">No agent tool in the page.</div>
-    <div v-for="tool in tools" :key="tool.name" class="develop-agent-tools__item">
-        <div class="develop-agent-tools__head">
-            <span class="develop-agent-tools__name">{{ 'tool.name' | vue_key }}</span>
-            <span v-for="hint in hints(tool)" :key="hint" class="develop-agent-tools__hint">{{ 'hint' | vue_key }}</span>
+
+    {#- The tools: the list on the left, the one picked on the right. -#}
+    <div v-else class="develop-agent-tools__split">
+        <div class="develop-agent-tools__side">
+            <div v-if="!tools.length" class="develop-agent-tools__empty">No agent tool in the page.</div>
+            <div
+                v-for="candidate in tools"
+                :key="candidate.name"
+                class="develop-agent-tools__row"
+                :class="candidate.name === selectedTool ? 'develop-agent-tools__row--selected' : ''"
+                @click="selectedTool = candidate.name"
+            >
+                <span class="develop-agent-tools__label">{{ 'candidate.name' | vue_key }}</span>
+                <span v-for="hint in hints(candidate)" :key="hint" class="develop-agent-tools__chip">{{ 'hint' | vue_key }}</span>
+            </div>
         </div>
-        <div class="develop-agent-tools__description">{{ 'tool.description' | vue_key }}</div>
-        <div class="develop-agent-tools__parameters">
-            <span v-for="parameter in parameters(tool)" :key="parameter.name" class="develop-agent-tools__parameter">
-                {{ 'parameter.name' | vue_key }}<template v-if="parameter.required">*</template>: {{ 'parameter.type' | vue_key }}
-            </span>
-        </div>
-        <div class="develop-agent-tools__call">
-            <input
-                class="develop-agent-tools__args"
-                type="text"
-                v-model="args[tool.name]"
-                placeholder="{}"
-                @keydown.enter="run(tool)"
-            />
-            <button class="develop-agent-tools__run" @click="run(tool)">Run</button>
-            <span
-                v-if="results[tool.name]"
-                class="develop-agent-tools__result"
-                :class="results[tool.name].error ? 'develop-agent-tools__result--error' : ''"
-            >{{ 'results[tool.name].error || results[tool.name].value' | vue_key }}</span>
+        <div class="develop-agent-tools__main">
+            <div v-if="!tool" class="develop-agent-tools__empty">Pick a tool.</div>
+            <template v-else>
+                <div class="develop-agent-tools__head">
+                    <span class="develop-agent-tools__name">{{ 'tool.name' | vue_key }}</span>
+                    <span v-for="hint in hints(tool)" :key="hint" class="develop-agent-tools__hint">{{ 'hint' | vue_key }}</span>
+                </div>
+                <div class="develop-agent-tools__description">{{ 'tool.description' | vue_key }}</div>
+                {{ panel.arguments_form('`tool:${tool.name}`', 'tool.inputSchema') }}
+                <div class="develop-agent-tools__line">
+                    <button class="develop-agent-tools__run" @click="run(tool)">Run</button>
+                </div>
+                <pre
+                    v-if="results[`tool:${tool.name}`]"
+                    class="develop-agent-tools__result"
+                    :class="results[`tool:${tool.name}`].error ? 'develop-agent-tools__result--error' : ''"
+                >{{ 'results[`tool:${tool.name}`].error || results[`tool:${tool.name}`].value' | vue_key }}</pre>
+            </template>
         </div>
     </div>
 </div>
 {% endblock %}
+
+{#- The arguments of an action or a tool, a field each as its schema says:
+    a choice, a switch, a number, a list (commas between), text, or JSON. -#}
+{% macro arguments_form(form_key, form_schema) %}
+<div v-if="fieldsOf({{ form_schema }}).length" class="develop-agent-tools__form">
+    <label v-for="field in fieldsOf({{ form_schema }})" :key="field.name" class="develop-agent-tools__field" :title="field.description || ''">
+        <span class="develop-agent-tools__field-name">{{ 'field.name' | vue_key }}<template v-if="field.required">*</template></span>
+        <select v-if="field.kind === 'enum'" class="develop-agent-tools__input" v-model="formOf({{ form_key }})[field.name]">
+            <option value=""></option>
+            <option v-for="option in field.options" :key="option" :value="option">{{ 'option' | vue_key }}</option>
+        </select>
+        <input v-else-if="field.kind === 'boolean'" type="checkbox" v-model="formOf({{ form_key }})[field.name]" />
+        <input v-else-if="field.kind === 'integer' || field.kind === 'number'" class="develop-agent-tools__input" type="number" v-model="formOf({{ form_key }})[field.name]" />
+        <input v-else-if="field.kind === 'array'" class="develop-agent-tools__input" type="text" placeholder="a, b, c" v-model="formOf({{ form_key }})[field.name]" />
+        <input v-else-if="field.kind === 'string'" class="develop-agent-tools__input" type="text" :placeholder="field.description || ''" v-model="formOf({{ form_key }})[field.name]" />
+        <input v-else class="develop-agent-tools__input" type="text" placeholder="{}" v-model="formOf({{ form_key }})[field.name]" />
+    </label>
+</div>
+{% endmacro %}
