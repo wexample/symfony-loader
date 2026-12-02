@@ -43,6 +43,7 @@ actions:
 
 - Written in english and never translated: a description is an instruction, as a schema is, and one wording is what gets tested. What the agent finds in the user's language is what the user sees — the labels.
 - `extends: '@Bundle/components/switch/switch'` makes a contract another's, with its own `description`: `color-scheme-switch` is a switch, and only says what it is for.
+- `knowledge: [scenario/job]` names what the application knows of it, by keys of its knowledge base (symfony-knowledge): `inspect_page` gives them with the component, and the agent reads them with `read_knowledge` (symfony-ai) when the description is not enough. Inherited through `extends` unless the contract names its own.
 - One contract serves every twin of the component's directory — `switch.ts` and `switch.vue` alike — and each has to run every action it declares; one that does not is left out of the page, and said in the console.
 
 The script runs the actions and says the rest, through the same hooks whatever draws the component:

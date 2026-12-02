@@ -171,7 +171,7 @@ export default class AgentToolsService extends AppService {
     // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      description: `Describes the page the user is looking at: the language it is shown in, and the components it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them.`,
+      description: `Describes the page the user is looking at: the language it is shown in, and the components it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them. A component may name what the application knows of it (\`knowledge\`): keys to read with read_knowledge, when it is offered, before acting on what you do not know well.`,
       inputSchema: {
         type: 'object',
         properties: {

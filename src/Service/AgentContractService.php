@@ -19,7 +19,9 @@ use Wexample\SymfonyTemplate\Helper\TemplateHelper;
  * the inventory, the server, another language.
  *
  * A contract may extend another component's (`extends`): a switch for the
- * colour scheme is a switch, and only says what it is for.
+ * colour scheme is a switch, and only says what it is for. It may name what
+ * the application knows of it (`knowledge`, keys of its knowledge base), for
+ * the agent to read when the description is not enough.
  *
  * Written in english and never translated: a description is an instruction, as
  * a schema is, and one wording is what gets tested. What the agent finds in the
@@ -111,9 +113,15 @@ class AgentContractService
             $actions[$name] = $this->buildAction($name, $action ?? []);
         }
 
+        // What the application knows of it, by the keys of its knowledge base
+        // (symfony-knowledge): read by the agent when it needs more than the
+        // description — its own keys, else the contract it extends.
+        $knowledge = array_values(array_filter(array_map(strval(...), (array) ($declaration['knowledge'] ?? $parent['knowledge'] ?? []))));
+
         return [
             'type' => $declaration['type'] ?? $parent['type'] ?? null,
             'description' => $declaration['description'] ?? $parent['description'] ?? null,
+            ...($knowledge ? ['knowledge' => $knowledge] : []),
             'actions' => $actions,
         ];
     }

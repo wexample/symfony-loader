@@ -7,6 +7,9 @@ import type { AgentCallContext, AgentToolDefinition } from './AgentToolInterface
 export interface AgentContractInterface {
   type: string;
   description?: string;
+  // What the application knows of it: keys of its knowledge base, read with
+  // the server's `read_knowledge`.
+  knowledge?: string[];
   actions?: Record<string, AgentToolDefinition>;
 }
 
@@ -57,6 +60,7 @@ export default interface AgentComponentInterface {
   type: string;
   label?: string;
   description?: string;
+  knowledge?: string[];
   state?: Record<string, any>;
   actions: AgentToolInterface[];
 }
