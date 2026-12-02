@@ -9,6 +9,10 @@ export type AgentPageNode = Omit<AgentNodeInterface, 'actions'> & {
   actions: AgentToolDefinition[];
   children?: AgentPageNode[];
   path?: string[];
+  // How many pieces it holds that the user does not see now — a menu
+  // closed, a tab not shown, a part folded —: opened as the user would, they
+  // are read.
+  hidden?: number;
 };
 
 // The page as an agent reads it, taken at one moment: every node registered
@@ -167,15 +171,74 @@ export default class AgentPage {
     }
 
     return this.nodes
-      .filter((node) => this.describe(node) && this.nearestExposedAncestor(node) === from)
+      .filter((node) => this.isShown(node) && this.nearestShownAncestor(node) === from)
       .map((node) => {
         const children = this.tree(node, depth - 1);
+        const hidden = this.hiddenUnder(node);
 
         return {
           ...this.toPageNode(node),
           ...(children.length ? { children } : {}),
+          ...(hidden ? { hidden } : {}),
         };
       });
+  }
+
+  // Shown to the agent, and seen by the user now: the agent is given what the
+  // user sees. What a closed menu, a tab not shown, a folded part hold is
+  // not given, and the piece holding it says how many there are (`hidden`);
+  // opened as the user would open it, they are.
+  isShown(node: AgentNodeProviderInterface): boolean {
+    return Boolean(this.describe(node)) && this.isSeen(node);
+  }
+
+  // Whether the user sees a node now: drawn, with a size, not hidden by its
+  // style or one of what holds it. Out of the scrolled view is still seen:
+  // the user scrolls to it.
+  isSeen(node: AgentNodeProviderInterface): boolean {
+    const el = node.getAgentFrameElement() ?? node.el;
+
+    if (!el?.isConnected) {
+      return false;
+    }
+
+    const visible = typeof el.checkVisibility === 'function'
+      ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+      : el.getClientRects().length > 0;
+    const rect = el.getBoundingClientRect();
+
+    return visible && (rect.width > 0 || rect.height > 0) && !this.isClipped(el, rect);
+  }
+
+  // Cut away whole by what holds it and does not scroll: a part folded to
+  // nothing (`overflow: hidden`, no room), a piece slid out of a frame that
+  // hides what overflows. What a scrolling frame holds is seen: the user
+  // scrolls to it.
+  private isClipped(el: HTMLElement, rect: DOMRect): boolean {
+    for (let holder = el.parentElement; holder && holder !== document.body; holder = holder.parentElement) {
+      const style = getComputedStyle(holder);
+      const clipsX = style.overflowX === 'hidden' || style.overflowX === 'clip';
+      const clipsY = style.overflowY === 'hidden' || style.overflowY === 'clip';
+
+      if (!clipsX && !clipsY) {
+        continue;
+      }
+
+      const box = holder.getBoundingClientRect();
+
+      if ((clipsX && (rect.right <= box.left || rect.left >= box.right))
+        || (clipsY && (rect.bottom <= box.top || rect.top >= box.bottom))) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  // The pieces shown to the agent the user does not see now, counted on the
+  // nearest piece they do see holding them — the page's top for none.
+  hiddenUnder(from: AgentNodeProviderInterface | null): number {
+    return this.nodes.filter((node) => this.describe(node) && !this.isSeen(node) && this.nearestShownAncestor(node) === from).length;
   }
 
   // The exposed nodes whose kind, label or description holds one of the
@@ -190,6 +253,7 @@ export default class AgentPage {
         const text = described ? `${described.type} ${described.label ?? ''} ${described.description ?? ''}`.toLowerCase() : '';
 
         return described
+          && this.isSeen(node)
           && (!type || described.type === type)
           && needles.some((needle) => text.includes(needle));
       })
@@ -208,5 +272,9 @@ export default class AgentPage {
 
   private nearestExposedAncestor(node: AgentNodeProviderInterface): AgentNodeProviderInterface | null {
     return this.ancestors(node).find((ancestor) => this.describe(ancestor)) ?? null;
+  }
+
+  private nearestShownAncestor(node: AgentNodeProviderInterface): AgentNodeProviderInterface | null {
+    return this.ancestors(node).find((ancestor) => this.isShown(ancestor)) ?? null;
   }
 }

@@ -170,7 +170,7 @@ export default class AgentToolsService extends AppService {
     // and what may be done to it — where a piece sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      description: `Describes the page the user is looking at: the language it is shown in, and the pieces it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Labels are in the page's language, as the user reads them.`,
+      description: `Describes the page the user is looking at: the language it is shown in, and the pieces it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Only what the user sees now: a piece holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -520,7 +520,7 @@ export default class AgentToolsService extends AppService {
 
   // The pieces, and the language they are labelled in: the contracts are in
   // english, what the user reads is not.
-  private inspect(nodeId: string | undefined, depth: number): { locale: string; nodes: AgentPageNode[] } {
+  private inspect(nodeId: string | undefined, depth: number): { locale: string; nodes: AgentPageNode[]; hidden?: number } {
     const page = this.page();
     const from = nodeId ? page.get(nodeId) : null;
 
@@ -528,9 +528,12 @@ export default class AgentToolsService extends AppService {
       throw new Error(`No piece "${nodeId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
     }
 
+    const hidden = page.hiddenUnder(from);
+
     return {
       locale: document.documentElement.lang,
       nodes: page.tree(from, depth),
+      ...(hidden ? { hidden } : {}),
     };
   }
 

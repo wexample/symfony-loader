@@ -153,6 +153,8 @@ export default {
             id: node.id,
             depth,
             exposed: status.exposed,
+            // Seen by the user now: what is not, the agent is not given.
+            seen: page.isSeen(node),
             type: status.type,
             label: described?.label ?? node.getAgentLabel?.() ?? null,
             description: described?.description ?? node.getAgentContract()?.description ?? null,

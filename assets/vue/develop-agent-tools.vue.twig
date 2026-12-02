@@ -57,6 +57,7 @@
                     row.id === selectedId ? 'develop-agent-tools__row--selected' : '',
                     row.id === hoveredId ? 'develop-agent-tools__row--hovered' : '',
                     row.exposed ? '' : 'develop-agent-tools__row--available',
+                    row.seen ? '' : 'develop-agent-tools__row--unseen',
                 ]"
                 :style="{ paddingLeft: `calc(8px + ${row.depth * 14}px)` }"
                 @click="select(row.id)"
@@ -65,6 +66,7 @@
             >
                 <span class="develop-agent-tools__type">{{ 'row.type' | vue_key }}</span>
                 <span class="develop-agent-tools__label">{{ 'row.label || ""' | vue_key }}</span>
+                <span v-if="!row.seen" class="develop-agent-tools__chip" title="Not seen by the user now: not given to the agent">hidden</span>
                 <span v-for="entry in stateEntries(row.state)" :key="entry.key" class="develop-agent-tools__chip">{{ 'entry.key' | vue_key }}: {{ 'entry.value' | vue_key }}</span>
                 <span v-if="row.found && row.path.length" class="develop-agent-tools__path">{{ 'row.path.join(" › ")' | vue_key }}</span>
             </div>

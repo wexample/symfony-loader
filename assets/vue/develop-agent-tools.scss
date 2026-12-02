@@ -102,6 +102,13 @@
     &--available {
       opacity: 0.55;
     }
+
+    // Not seen by the user now — in a closed menu, a tab not shown —: not
+    // given to the agent either.
+    &--unseen {
+      opacity: 0.4;
+      font-style: italic;
+    }
   }
 
   &__type {
