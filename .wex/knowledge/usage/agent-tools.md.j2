@@ -87,6 +87,10 @@ this.app.services.agentTools?.pointer.point([element], context);
 
 An action that leaves the page — a link followed, a form sent — returns an `AgentNavigation` (an address, or a press that will leave) rather than acting at once. The chat holds the answer in the tab for its conversation (`AgentHeldResults`, in `sessionStorage`, two minutes), lets the page go, and the chat of the page reached sends it, with where it arrived (`arrived`) and what the page said in toasts (`notifications`). A press that ends up not leaving — a form sent in the background — is answered from where it was made after two seconds.
 
+## Several tabs
+
+A conversation open in several tabs hears each call in each of them; one runs it. The tab is named by an id of its own (`AgentTab`, kept in the tab's `sessionStorage`: it holds across the pages the tab goes through, and a duplicated tab takes a new one). The tab the person writes from becomes the conversation's (`agent-conversation/pilot`, symfony-ai-conversation), and each call the agent makes is written with it (`tab`): `take(callId, tab)` runs it there alone, the other tabs only show it. A call naming no tab is run by the page hearing it.
+
 ## What the user did meanwhile
 
 Between two of its turns the agent is blind: the user opens a panel, searches a table, changes page, and the agent reads the difference without its cause. So the page writes down what the user does (`AgentUserEvents`, in `sessionStorage`, the last ten), and the chat sends it with whatever goes to the agent next — a message, a tool's answer — through `takeUserEvents()`, given to `postMessage(content, userEvents)` and `postToolResult(call, callId, results, userEvents)`. An event is `{at, kind, summary, count, component?, detail?}`, the summary a sentence in english: `Switched "Theme" on`. The same thing done again is counted, not written again: a switch flipped forty times is one line.

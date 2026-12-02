@@ -1,5 +1,5 @@
 import AgentHeldResults from '../Class/AgentHeldResults';
-import AgentCallClaims from '../Class/AgentCallClaims';
+import AgentTab from '../Class/AgentTab';
 import AgentNavigation from '../Class/AgentNavigation';
 import AgentPointer from '../Class/AgentPointer';
 import AgentCursor from '../Class/AgentCursor';
@@ -106,8 +106,9 @@ export default class AgentToolsService extends AppService {
 
   private callsRun: Set<string> = new Set();
 
-  // Which page runs a call heard by several.
-  private claims: AgentCallClaims = new AgentCallClaims();
+  // The tab this page stands in: a call is run in the tab its conversation
+  // names (`tab`, the one the person last wrote from), only shown in the others.
+  public readonly tab: AgentTab = new AgentTab();
 
   private components: Set<AgentComponentProviderInterface> = new Set();
 
@@ -391,22 +392,23 @@ export default class AgentToolsService extends AppService {
   }
 
   // A call taken by this page, once: false when it already was here — the
-  // same message published again, two components listening —, or by another
-  // page the conversation is open in (AgentCallClaims). Taken to be run
-  // (`run`), or to be answered without running it — a call made after one
-  // that left the page —, no other page then running it.
-  async take(callId: string): Promise<boolean> {
+  // same message published again, two components listening —, or when it is
+  // another tab's (`tab`, the one its conversation acts in): that one runs
+  // it, this one only shows it. A call naming no tab is the page's that hears
+  // it. Taken to be run (`run`), or to be answered without running it — a
+  // call made after one that left the page.
+  async take(callId: string, tab: string | null = null): Promise<boolean> {
     if (this.callsRun.has(callId)) {
       return false;
     }
     this.callsRun.add(callId);
 
-    return this.claims.claim(callId);
+    return !tab || tab === this.tab.id;
   }
 
   // A call an agent made, run once whatever reaches the page twice — the same
-  // message published again, two components listening — and by one page of
-  // those the conversation is open in (AgentCallClaims): what it returned
+  // message published again, two components listening — and in the tab it
+  // names alone (`context.tab`, see `take`): what it returned
   // (`value`), or the error it ended on; null when this call already ran,
   // here or in another page.
   //
@@ -415,7 +417,7 @@ export default class AgentToolsService extends AppService {
   // that reads and changes nothing says so (`readOnly`): nothing of the page
   // is worth waiting for after it.
   async run(callId: string, name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<{ value?: any; error?: string; navigation?: AgentNavigation; readOnly?: boolean } | null> {
-    if (!(await this.take(callId))) {
+    if (!(await this.take(callId, context.tab ?? null))) {
       return null;
     }
 

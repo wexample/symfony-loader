@@ -16,6 +16,8 @@ export interface AgentToolAnnotationsInterface {
 // Absent for a call made by hand (the develop toolbar).
 export type AgentCallContext = {
   caller?: string;
+  // The tab the call is to be run in (AgentTab), as its conversation names it.
+  tab?: string | null;
 };
 
 export default interface AgentToolInterface {
