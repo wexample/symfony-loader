@@ -1,12 +1,13 @@
-# What an agent is told about a form (Class/Form.ts runs the actions): its
-# fields are components of their own, inside it, each with the contract of its
-# kind; the form fills them in order, and sends them. In english, never
-# translated: see AgentContractService.
+# What an agent is told about a form — drawn by the server (Class/Form.ts) or
+# by the design system's vue (its abstract form): one contract, one answer
+# (AgentFormHelper). Its fields are components of their own, inside it, each
+# with the contract of its kind. In english, never translated: see
+# AgentContractService.
 type: form
-description: "A form: its fields stand inside it, each a component of its own. `fill` writes several at once, in order; nothing written is saved until `submit` sends it as its button does — its state says `unsaved` while so."
+description: "A form: its fields stand inside it, each a component of its own. Its state names its fields, says `unsaved` while something written is not sent, `readonly` when it cannot be sent, and the errors of its last sending. `fill` writes several fields at once; nothing is saved until `submit` sends it as its button does."
 actions:
   fill:
-    description: "Writes values in the fields named, one after the other, as a person would: `values` maps field names (as the fields' state says them) to what to write — a text, a choice's value or label, true or false for a box. Writing saves nothing: `submit` does."
+    description: "Writes values in the fields named, one after the other, as a person would: `values` maps field names — as the fields' state says them, or their labels — to what to write, each as its field takes it: a text, a choice's value or label, true or false for a box, a list of words for tags. Writing saves nothing: `submit` does."
     input_schema:
       properties:
         values:
@@ -14,7 +15,7 @@ actions:
           additionalProperties: true
       required: [values]
   submit:
-    description: "Sends the form, as its submit button does. A form that asks for confirmation asks the user first. One answered in place reports its errors (`errors`); one leaving the page is answered from the page reached."
+    description: "Sends the form, as its submit button does. A form asking for confirmation asks the user first (`refused` when they declined). Answered in place, it says whether it was saved (`saved`), the errors when it was not — for the form and for each field —, what the page told the user (`notification`) and where it sends them (`redirect`). Leaving the page, the answer comes from the page reached."
   errors:
     description: What the form was told of its last sending, for the form and for each field.
     annotations:

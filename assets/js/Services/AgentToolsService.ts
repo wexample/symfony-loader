@@ -10,7 +10,7 @@ import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
 import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
-import AgentToolInterface, { type AgentCallContext, type AgentToolDefinition } from '../Interfaces/AgentToolInterface';
+import AgentToolInterface, { type AgentCallContext, type AgentCallRecord, type AgentToolDefinition } from '../Interfaces/AgentToolInterface';
 
 export const TOOL_INSPECT = 'inspect_page';
 export const TOOL_ACT = 'act';
@@ -97,6 +97,16 @@ export default class AgentToolsService extends AppService {
   private static readonly MODEL_NAMESPACE: RegExp = /^functions\./;
 
   private listeners: Set<() => void> = new Set();
+
+  // The calls run in this page, the last ones first kept: what was called,
+  // what came of it — for whoever follows the agent (the develop panel).
+  public readonly calls: AgentCallRecord[] = [];
+
+  private static readonly CALLS_KEPT = 200;
+
+  private callListeners: Set<() => void> = new Set();
+
+  private callCount: number = 0;
 
   private callsRun: Set<string> = new Set();
 
@@ -282,6 +292,18 @@ export default class AgentToolsService extends AppService {
     return () => this.listeners.delete(listener);
   }
 
+  // Told each time the calls' log changes: a call starting, ending.
+  onCall(listener: () => void): () => void {
+    this.callListeners.add(listener);
+
+    return () => this.callListeners.delete(listener);
+  }
+
+  clearCalls(): void {
+    this.calls.splice(0);
+    this.callListeners.forEach((listener) => listener());
+  }
+
   private changed(): void {
     for (const listener of this.listeners) {
       listener();
@@ -322,7 +344,35 @@ export default class AgentToolsService extends AppService {
       throw new Error(`No tool "${name}" in this page: the tools you are given are the ones there are.`);
     }
 
-    return await tool.execute(args, context);
+    if (context.quiet) {
+      return await tool.execute(args, context);
+    }
+
+    // Written in the log as it starts, and again as it ends.
+    const record: AgentCallRecord = {
+      id: ++this.callCount,
+      at: Date.now(),
+      name: tool.name,
+      args,
+      caller: context.caller ?? null,
+      pending: true,
+    };
+    this.calls.unshift(record);
+    this.calls.splice(AgentToolsService.CALLS_KEPT);
+    this.callListeners.forEach((listener) => listener());
+
+    try {
+      const value = await tool.execute(args, context);
+      Object.assign(record, { pending: false, ms: Date.now() - record.at, value });
+
+      return value;
+    } catch (error) {
+      Object.assign(record, { pending: false, ms: Date.now() - record.at, error: (error as Error)?.message ?? String(error) });
+
+      throw error;
+    } finally {
+      this.callListeners.forEach((listener) => listener());
+    }
   }
 
   // A call taken by this page, once: false when it already was here — the

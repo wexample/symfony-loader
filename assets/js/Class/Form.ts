@@ -2,6 +2,7 @@ import AgentNavigation from './AgentNavigation';
 import Component from './Component';
 import type { AgentActionsImplementation } from '../Interfaces/AgentComponentInterface';
 import type { AgentCallContext } from '../Interfaces/AgentToolInterface';
+import { agentFormErrors, agentFormFill, agentFormOutcome, agentFormState, type AgentFormAnswer, type AgentFormFacts } from '../Helper/AgentFormHelper';
 import AdaptiveService from '../Services/AdaptiveService';
 import LocaleService from '../Services/LocaleService';
 import ToastService from '../Services/ToastService';
@@ -39,6 +40,10 @@ export default class Form extends Component implements FieldRegistryInterface {
   private isDirty = false;
   // Sent and accepted, or handed to the browser to send: not abandoned.
   private isSent = false;
+  // What the server answered the last sending answered in place, as the
+  // agent is told it (agentFormOutcome): taken or refused, what the page
+  // said, where it leads.
+  private agentAnswer: AgentFormAnswer | null = null;
   private onDirtyProxy?: EventListener;
 
   protected async activateListeners(): Promise<void> {
@@ -272,6 +277,7 @@ export default class Form extends Component implements FieldRegistryInterface {
       method: 'POST',
       body: formData,
     })) as FormResponsePayloadInterface;
+    this.agentAnswer = this.agentAnswerOf(data);
 
     if (!data || data.ok === false) {
       this.applyPayloadErrors(data);
@@ -328,6 +334,7 @@ export default class Form extends Component implements FieldRegistryInterface {
     }
 
     const payload = data as FormResponsePayloadInterface;
+    this.agentAnswer = this.agentAnswerOf(payload);
 
     this.showPayloadNotification(payload);
     await this.triggerSuccess(payload);
@@ -472,66 +479,57 @@ export default class Form extends Component implements FieldRegistryInterface {
       || undefined;
   }
 
-  public getAgentState(): Record<string, any> {
-    const errors = this.readFormErrors();
-
+  // What the form is, as the agent reads it — the same facts the vue's
+  // drawing gives (AgentFormHelper).
+  private agentFormFacts(): AgentFormFacts {
     return {
       name: this.formName,
       fields: [...this.fields.keys()],
       // Changed and not sent: what is written is not saved until `submit`.
       unsaved: this.isDirty && !this.isSent,
-      ...(errors.length ? { errors } : {}),
+      submitting: this.isSubmitting,
+      formErrors: this.readFormErrors(),
+      fieldErrors: Object.fromEntries([...this.fields.keys()].map((name) => [name, this.readFieldErrors(name)])),
     };
+  }
+
+  public getAgentState(): Record<string, any> {
+    return agentFormState(this.agentFormFacts());
+  }
+
+  // The hand goes to its button to send it, as the vue's form does.
+  public getAgentActionElement(action: string): HTMLElement | null {
+    return action === 'submit' ? this.el.querySelector<HTMLElement>('[type="submit"]') : null;
   }
 
   public getAgentActions(): AgentActionsImplementation {
     return {
-      fill: async ({ values }) => {
-        const filled: string[] = [];
-        const unknown: string[] = [];
+      // Each field written by its own contract (its `set`): a select by a
+      // choice's label, a box by true or false, as the vue's form does.
+      fill: async ({ values }) => agentFormFill(values ?? {}, [...this.fields.values()].map((field) => ({
+        name: field.fieldName,
+        label: (field as any).getAgentLabel?.() ?? null,
+        set: async (value) => {
+          const set = (field as any).getAgentActions?.().set;
 
-        for (const [name, value] of Object.entries(values ?? {})) {
-          const field = this.getField(name) ?? this.findFieldByLabel(name);
-
-          if (!field) {
-            unknown.push(name);
-            continue;
-          }
-
-          // One after the other, as a person fills a form.
-          await field.setValueAssisted(value);
-          filled.push(field.fieldName);
-        }
-
-        if (unknown.length) {
-          throw new Error(`No field ${unknown.map((name) => `"${name}"`).join(', ')} in the form: ${[...this.fields.keys()].join(', ')}.`);
-        }
-
-        return { filled, saved: false };
-      },
+          return set ? set({ value }) : field.setValueAssisted(value);
+        },
+      }))),
       submit: (_args, context) => this.submitForAgent(context),
-      errors: () => ({
-        form: this.readFormErrors(),
-        fields: Object.fromEntries([...this.fields.values()]
-          .map((field) => [field.fieldName, this.readFieldErrors(field.fieldName)])
-          .filter(([, errors]) => errors.length)),
-      }),
+      errors: () => agentFormErrors(this.agentFormFacts()),
     };
   }
 
-  // A field named by what the reader sees — its label — as well as by name.
-  private findFieldByLabel(label: string): FieldControllerInterface | null {
-    const wanted = String(label).toLowerCase();
+  // What a server's answer tells the agent: taken or refused, the
+  // notification in the user's words, the page it sends to.
+  private agentAnswerOf(payload: FormResponsePayloadInterface | null | undefined): AgentFormAnswer {
+    const action: any = payload?.action;
 
-    for (const field of this.fields.values()) {
-      const named = (field as any).getAgentLabel?.();
-
-      if (typeof named === 'string' && named.toLowerCase() === wanted) {
-        return field;
-      }
-    }
-
-    return null;
+    return {
+      ok: payload?.ok,
+      notification: payload?.notification?.message ? { type: payload.notification.type, message: this.trans(payload.notification.message) } : null,
+      redirect: [ACTION_REDIRECT, ACTION_EMBED_REDIRECT].includes(action?.type) ? action?.url ?? null : null,
+    };
   }
 
   // Sent as its button sends it — pressed as the agent presses a button,
@@ -555,13 +553,12 @@ export default class Form extends Component implements FieldRegistryInterface {
       return new AgentNavigation(send, { submitted: this.formName });
     }
 
+    this.agentAnswer = null;
+
     return new Promise((resolve) => {
       const done = () => {
         this.el.removeEventListener('loading:end', done);
-        resolve({
-          submitted: this.formName,
-          ...(this.readFormErrors().length || this.hasFieldErrors() ? { errors: (this.getAgentActions().errors as () => any)() } : {}),
-        });
+        resolve(agentFormOutcome(this.formName, this.agentAnswer, this.agentFormFacts()));
       };
 
       this.el.addEventListener('loading:end', done);
@@ -598,10 +595,6 @@ export default class Form extends Component implements FieldRegistryInterface {
     return Array.from(group?.querySelectorAll('.form--field-errors li') ?? [])
       .map((item) => item.textContent?.trim() ?? '')
       .filter(Boolean);
-  }
-
-  private hasFieldErrors(): boolean {
-    return [...this.fields.keys()].some((name) => this.readFieldErrors(name).length > 0);
   }
 
   private tell(eventName: string, detail: Record<string, unknown> = {}): void {

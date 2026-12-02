@@ -41,6 +41,10 @@ export default {
       results: {},
       tools: [],
       selectedTool: null,
+      // The calls run in the page, the last first (AgentToolsService.calls),
+      // the one opened by its id.
+      calls: [],
+      openedCall: null,
     };
   },
 
@@ -71,6 +75,8 @@ export default {
   mounted() {
     this.refresh();
     this.stopListening = this.app?.services?.agentTools?.onChange(() => this.refresh());
+    this.readCalls();
+    this.stopCalls = this.app?.services?.agentTools?.onCall(() => this.readCalls());
 
     // Framed while the panel is seen: another tab, the toolbar folded, none.
     this.visibility = new IntersectionObserver((entries) => {
@@ -91,6 +97,7 @@ export default {
 
   beforeUnmount() {
     this.stopListening?.();
+    this.stopCalls?.();
     this.visibility?.disconnect();
     this.stopPicking();
     cancelAnimationFrame(this.viewportFrame);
@@ -140,7 +147,8 @@ export default {
         return;
       }
 
-      this.inspection = (await tools.call('inspect_page', {})) ?? null;
+      // A reading of the panel's own: not written in the calls' log.
+      this.inspection = (await tools.call('inspect_page', {}, { quiet: true })) ?? null;
       this.rows = this.readRows(tools.page());
       this.placeBoxes();
     },
@@ -200,6 +208,31 @@ export default {
       walk(null, 0);
 
       return rows;
+    },
+
+    // The log read again: each call as a line — when, what, with what, how
+    // it ended, how long it took, who called it.
+    readCalls() {
+      this.calls = (this.agentTools()?.calls ?? []).map((call) => ({
+        ...call,
+        time: new Date(call.at).toLocaleTimeString(),
+        said: this.callSaid(call.args),
+        status: call.pending ? 'running' : call.error !== undefined ? 'error' : 'done',
+        by: call.caller ? 'agent' : 'panel',
+      }));
+    },
+
+    callSaid(args) {
+      return Object.entries(args ?? {})
+        .filter(([key]) => key !== 'label')
+        .map(([key, value]) => `${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+        .join(' · ')
+        .slice(0, 160);
+    },
+
+    clearCalls() {
+      this.agentTools()?.clearCalls();
+      this.openedCall = null;
     },
 
     rowLabel(id) {

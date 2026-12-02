@@ -5,6 +5,11 @@
     <div class="develop-agent-tools__bar">
         <button class="develop-agent-tools__run" :class="tab === 'page' ? 'develop-agent-tools__run--active' : ''" @click="tab = 'page'">Page · {{ 'rows.length' | vue_key }}</button>
         <button class="develop-agent-tools__run" :class="tab === 'tools' ? 'develop-agent-tools__run--active' : ''" @click="tab = 'tools'">Tools · {{ 'tools.length' | vue_key }}</button>
+        <button class="develop-agent-tools__run" :class="tab === 'calls' ? 'develop-agent-tools__run--active' : ''" title="The calls run in this page — the agent's and the panel's —, what came of each" @click="tab = 'calls'">Calls · {{ 'calls.length' | vue_key }}</button>
+        <template v-if="tab === 'calls'">
+            <span class="develop-agent-tools__spacer"></span>
+            <button class="develop-agent-tools__run" title="Forget the calls logged" @click="clearCalls()">Clear</button>
+        </template>
         <span class="develop-agent-tools__spacer"></span>
         <template v-if="tab === 'page'">
             <span v-if="inspection" class="develop-agent-tools__hint">{{ 'inspection.locale' | vue_key }}</span>
@@ -147,6 +152,25 @@
                         </div>
                     </div>
                 </template>
+            </template>
+        </div>
+    </div>
+
+    {#- The calls run in the page, the last first: a line each, opened on
+        what it was given and what came of it. -#}
+    <div v-else-if="tab === 'calls'" class="develop-agent-tools__calls">
+        <div v-if="!calls.length" class="develop-agent-tools__empty">No call yet: the agent's calls, and those run from this panel, are logged here.</div>
+        <div v-for="call in calls" :key="call.id" class="develop-agent-tools__call">
+            <div class="develop-agent-tools__row" :class="openedCall === call.id ? 'develop-agent-tools__row--selected' : ''" @click="openedCall = openedCall === call.id ? null : call.id">
+                <span class="develop-agent-tools__id">{{ 'call.time' | vue_key }}</span>
+                <span class="develop-agent-tools__name">{{ 'call.name' | vue_key }}</span>
+                <span class="develop-agent-tools__chip" :class="call.status === 'error' ? 'develop-agent-tools__chip--error' : call.status === 'running' ? 'develop-agent-tools__chip--on' : ''">{{ 'call.status' | vue_key }}<template v-if="call.ms !== undefined"> · {{ 'call.ms' | vue_key }} ms</template></span>
+                <span class="develop-agent-tools__chip">{{ 'call.by' | vue_key }}</span>
+                <span class="develop-agent-tools__path">{{ 'call.said' | vue_key }}</span>
+            </div>
+            <template v-if="openedCall === call.id">
+                <pre class="develop-agent-tools__raw">{{ 'asJson(call.args)' | vue_key }}</pre>
+                <pre class="develop-agent-tools__result" :class="call.error !== undefined ? 'develop-agent-tools__result--error' : ''">{{ 'call.error !== undefined ? call.error : asJson(call.value ?? null)' | vue_key }}</pre>
             </template>
         </div>
     </div>

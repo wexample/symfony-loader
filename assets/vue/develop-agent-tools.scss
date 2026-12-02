@@ -298,6 +298,29 @@
     color: d.$warning;
   }
 
+  // The calls' log: a line each, the last first, scrolled.
+  &__calls {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  &__call {
+    border-bottom: 1px solid d.$border;
+
+    .develop-agent-tools__raw,
+    .develop-agent-tools__result {
+      margin: 0 d.$space-sm d.$space-xs;
+      max-height: 20rem;
+      overflow: auto;
+    }
+  }
+
+  &__chip--error {
+    border-color: d.$warning;
+    color: d.$warning;
+  }
+
   &__empty {
     padding: d.$space-sm;
     color: d.$text-muted;
