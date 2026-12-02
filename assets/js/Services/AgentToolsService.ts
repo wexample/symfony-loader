@@ -6,6 +6,7 @@ import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent } from '../Class/AgentPage';
+import { AGENT_PAGE_BUDGET, agentPageCompact, agentPageFold, type AgentPageNode, type AgentPageType } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
@@ -126,12 +127,12 @@ export default class AgentToolsService extends AppService {
     // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      description: `Describes the page the user is looking at: the language it is shown in, and the components it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them. A component may name what the application knows of it (\`knowledge\`): keys to read with read_knowledge, when it is offered, before acting on what you do not know well.`,
+      description: `Describes the page the user is looking at: the language it is shown in, and the components it shows, nested as they are in the page. Each kind of component is described once (\`types\`: what it is, its actions and their arguments); each component gives its id, its kind, its label, its state and the names of the actions ${TOOL_ACT} may run on it. A long page is read down to where it fits: a component whose parts are left out says how many (\`inside\`) — read it alone (\`component\`) to see them. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them. A component may name what the application knows of it (\`knowledge\`): keys to read with read_knowledge, when it is offered, before acting on what you do not know well.`,
       inputSchema: {
         type: 'object',
         properties: {
           component: { type: 'string', description: 'Only this component and what it holds, by its id.' },
-          depth: { type: 'integer', minimum: 0, description: 'Leave it out: the whole page is read, every level. Give it only to cut a very long page short — what lies deeper is then not seen.' },
+          depth: { type: 'integer', minimum: 0, description: 'Leave it out: the page is read as deep as it fits. Give it only to read fewer levels.' },
         },
       },
       annotations: { readOnlyHint: true },
@@ -501,7 +502,10 @@ export default class AgentToolsService extends AppService {
 
   // The components, and the language they are labelled in: the contracts are in
   // english, what the user reads is not.
-  private inspect(componentId: string | undefined, depth: number): { locale: string; components: AgentPageComponent[]; hidden?: number } {
+  // The page, or one component and what it holds, as the agent reads it:
+  // the kinds described once, a long page read down to where it fits
+  // (AgentPageHelper).
+  private inspect(componentId: string | undefined, depth: number): { locale: string; types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number } {
     const page = this.page();
     const from = componentId ? page.get(componentId) : null;
 
@@ -510,10 +514,12 @@ export default class AgentToolsService extends AppService {
     }
 
     const hidden = page.hiddenUnder(from);
+    const { types, components } = agentPageCompact(page.tree(from, Infinity));
 
     return {
       locale: document.documentElement.lang,
-      components: page.tree(from, depth),
+      types,
+      components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
       ...(hidden ? { hidden } : {}),
     };
   }
