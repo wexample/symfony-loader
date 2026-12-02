@@ -131,7 +131,7 @@ export default class AgentToolsService extends AppService {
         type: 'object',
         properties: {
           component: { type: 'string', description: 'Only this component and what it holds, by its id.' },
-          depth: { type: 'integer', minimum: 0, description: 'How many levels of components to return, all of them by default.' },
+          depth: { type: 'integer', minimum: 0, description: 'Leave it out: the whole page is read, every level. Give it only to cut a very long page short — what lies deeper is then not seen.' },
         },
       },
       annotations: { readOnlyHint: true },
@@ -506,7 +506,7 @@ export default class AgentToolsService extends AppService {
     const from = componentId ? page.get(componentId) : null;
 
     if (componentId && !from) {
-      throw new Error(`No component "${componentId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
+      throw new Error(`No component "${componentId}" in the page: it is not shown any more, or not shown yet — read the page again to find it.`);
     }
 
     const hidden = page.hiddenUnder(from);
@@ -524,7 +524,7 @@ export default class AgentToolsService extends AppService {
     const described = component ? page.describe(component) : null;
 
     if (!described) {
-      throw new Error(`No component "${componentId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
+      throw new Error(`No component "${componentId}" in the page: it is not shown any more, or not shown yet — read the page again to find it.`);
     }
 
     const action = described.actions.find((candidate) => candidate.name === actionName);
@@ -553,7 +553,7 @@ export default class AgentToolsService extends AppService {
       const component = page.get(componentId);
 
       if (!component || !page.describe(component)) {
-        throw new Error(`No component "${componentId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
+        throw new Error(`No component "${componentId}" in the page: it is not shown any more, or not shown yet — read the page again to find it.`);
       }
 
       return component;

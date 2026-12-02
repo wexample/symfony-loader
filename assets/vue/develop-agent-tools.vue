@@ -184,7 +184,7 @@ export default {
           const described = status.exposed ? page.describe(component) : null;
 
           rows.push({
-            id: component.id,
+            id: page.idOf(component),
             depth,
             exposed: status.exposed,
             // Seen by the user now, as what holds it says: what is not, the
@@ -198,7 +198,7 @@ export default {
             // Each with where the agent's hand goes to run it, and who said.
             actions: (described?.actions ?? []).map(({ execute, ...action }) => ({ ...action, hand: page.actionHandle(component, action.name).from })),
             path: page.path(component),
-            ancestors: page.ancestors(component).filter((ancestor) => page.statusOf(ancestor)).map((ancestor) => ancestor.id),
+            ancestors: page.ancestors(component).filter((ancestor) => page.statusOf(ancestor)).map((ancestor) => page.idOf(ancestor)),
             view: component.view,
             agentComponent: described ? page.toPageComponent(component) : null,
           });
@@ -281,7 +281,7 @@ export default {
         const label = component.getAgentLabel?.();
 
         boxes.push({
-          id: component.id,
+          id: page.idOf(component),
           exposed: status.exposed,
           tag: label ? `${status.type} · ${label}` : status.type,
           // Against the window's top, its tag goes inside, to be read.
@@ -315,7 +315,8 @@ export default {
 
       this.picking = true;
       this.onPickMove = (event) => {
-        this.hoveredId = this.componentAt(event.target)?.id ?? null;
+        const hovered = this.componentAt(event.target);
+        this.hoveredId = hovered ? this.agentTools().page().idOf(hovered) : null;
       };
       this.onPickClick = (event) => {
         if (this.$el.contains(event.target)) {
@@ -326,7 +327,7 @@ export default {
         event.stopPropagation();
         const component = this.componentAt(event.target);
         if (component) {
-          this.select(component.id);
+          this.select(this.agentTools().page().idOf(component));
         }
         this.stopPicking();
       };

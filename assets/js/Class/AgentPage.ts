@@ -40,6 +40,11 @@ export default class AgentPage {
 
   private readonly byEl = new Map<Element, AgentComponentProviderInterface>();
 
+  // Each component's id as the agent is given it, and the component by it.
+  private readonly ids = new Map<AgentComponentProviderInterface, string>();
+
+  private readonly byId = new Map<string, AgentComponentProviderInterface>();
+
   constructor(registered: Iterable<AgentComponentProviderInterface>) {
     this.components = [...registered]
       .filter((component) => component.el?.isConnected)
@@ -62,14 +67,60 @@ export default class AgentPage {
 
       this.parents.set(component, parent);
     }
+
+    this.nameComponents();
+  }
+
+  // The ids an agent is given: a component's kind and its label —
+  // `select-field:model` —, numbered in the page's order when several are
+  // alike (`text-field:title#2`). Read from what the page shows, not from
+  // the order things mounted in: the same component keeps its id from one
+  // reading of the page to the next, and from one load of it to the next.
+  private nameComponents(): void {
+    const taken = new Map<string, number>();
+
+    for (const component of this.components) {
+      const type = component.getAgentContract()?.type;
+
+      if (!type) {
+        continue;
+      }
+
+      const label = AgentPage.slug(component.getAgentLabel() ?? '');
+      const base = label ? `${type}:${label}` : type;
+      const count = (taken.get(base) ?? 0) + 1;
+      const id = count === 1 ? base : `${base}#${count}`;
+
+      taken.set(base, count);
+      this.ids.set(component, id);
+      this.byId.set(id, component);
+    }
+  }
+
+  private static slug(text: string): string {
+    return text
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48)
+      .replace(/-+$/, '');
+  }
+
+  // A component's id as the agent is given it.
+  idOf(component: AgentComponentProviderInterface): string {
+    return this.ids.get(component) ?? component.id;
   }
 
   all(): AgentComponentProviderInterface[] {
     return this.components;
   }
 
+  // A component by the id the agent was given — or by its own, the one it
+  // registered with.
   get(id: string): AgentComponentProviderInterface | null {
-    return this.components.find((component) => component.id === id) ?? null;
+    return this.byId.get(id) ?? this.components.find((component) => component.id === id) ?? null;
   }
 
   exposureOf(component: AgentComponentProviderInterface): boolean | string[] {
@@ -256,7 +307,7 @@ export default class AgentPage {
     const { actions, ...described } = this.describe(component);
 
     return {
-      id: component.id,
+      id: this.idOf(component),
       ...described,
       actions: actions.map(({ execute, ...action }) => action),
     };

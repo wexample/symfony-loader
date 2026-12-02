@@ -60,6 +60,8 @@ Both kinds implement `AgentComponentProviderInterface` — a vue through `VueAge
 
 ## What the page is to the agent
 
+A component is given to the agent by an id made of its kind and its label — `select-field:model`, `slot-editor:loom-change` —, numbered in the page's order when several are alike (`text-field:title#2`): `AgentPage.idOf()`. Read from what the page shows, it holds from one reading of the page to the next and from one load to the next, where the id a component registers with (`vue-137`) changes each time; `get()` takes either.
+
 `AgentPage` is the page taken at one moment: every registered component standing in the document, nested as its element is — not as any render tree holds it, where an item of the side menu is the layout's and not the menu's. A component not shown is skipped and what it holds raised to its place.
 
 The agent is given what the user sees. A container that folds or closes over what it holds says so (`isAgentChildShown`, yes by default): while it says no, the components it holds are left out of `inspect_page` and `find_components`, and the nearest component still seen says how many there are (`hidden`) — the agent opens it as the user would, with its own action, then reads again. This is said by the components, never read from the document: a container knows whether it is open, where styles only hint at it. The develop panel lists these components all the same, marked `hidden`, and the container `hides n`.
