@@ -614,13 +614,14 @@ export default class AgentToolsService extends AppService {
     }
 
     const { name: inner, arguments: given, ...flat } = args ?? {};
-    const innerArgs = given ?? flat;
 
+    // As call_tool's own execute reads it: a component and an action given
+    // with no name — beside, or inside `arguments` — are what `act` takes.
     if (!inner) {
-      return innerArgs.component && innerArgs.action ? TOOL_ACT : own;
+      return (flat.component ?? given?.component) && (flat.action ?? given?.action) ? TOOL_ACT : own;
     }
 
-    return this.toolRunBy(inner, innerArgs);
+    return this.toolRunBy(inner, given ?? flat);
   }
 
   private find(name: string): AgentToolInterface | null {
