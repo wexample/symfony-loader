@@ -18,6 +18,8 @@
     {#- On the screen: a frame and a short tag for each piece, the tag alone
         taking the pointer — it selects the piece. -#}
     <teleport to="body">
+        {#- Held to the page above the bar: a piece behind it is not framed over the panel. -#}
+        <div class="develop-agent-tools-frames">
         <div
             v-for="box in boxes"
             :key="box.id"
@@ -26,10 +28,12 @@
                 box.exposed ? 'develop-agent-tools-frame--exposed' : 'develop-agent-tools-frame--available',
                 box.id === selectedId ? 'develop-agent-tools-frame--selected' : '',
                 box.id === hoveredId ? 'develop-agent-tools-frame--hovered' : '',
+                box.tagInside ? 'develop-agent-tools-frame--tag-inside' : '',
             ]"
             :style="box.style"
         >
             <span class="develop-agent-tools-frame__tag" :title="box.exposed ? 'Shown to the agent' : 'Has a contract, not shown: draw it with the option agent'" @click.stop="select(box.id)">{{ 'box.tag' | vue_key }}</span>
+        </div>
         </div>
     </teleport>
 
@@ -80,7 +84,7 @@
                 <div class="develop-agent-tools__line">
                     <code class="develop-agent-tools__id">{{ 'selected.id' | vue_key }}</code>
                     <button class="develop-agent-tools__link" @click="copy(selected.id)">copy</button>
-                    <span class="develop-agent-tools__hint">{{ 'selected.view' | vue_key }}</span>
+                    <span class="develop-agent-tools__id">{{ 'selected.view' | vue_key }}</span>
                 </div>
                 <div v-if="selected.ancestors.length" class="develop-agent-tools__line">
                     <template v-for="(id, index) in selected.ancestors.slice().reverse()" :key="id">

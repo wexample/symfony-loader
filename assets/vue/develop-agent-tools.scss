@@ -280,11 +280,22 @@
   }
 }
 
+// The frames' room: the window above the develop bar, what stands behind the
+// bar clipped away, the pointer let through.
+.develop-agent-tools-frames {
+  position: fixed;
+  inset: 0 0 var(--develop-toolbar-height, 0) 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 // A piece with a contract, on the screen: solid when the agent is shown it,
 // dashed when it could be; its tag the only part taking the pointer.
 .develop-agent-tools-frame {
-  position: fixed;
-  z-index: 2147483000;
+  // In the frames' room, which starts at the window's corner: the
+  // coordinates of the screen hold.
+  position: absolute;
   box-sizing: border-box;
   pointer-events: none;
   border: 1px solid rgba(d.$accent, 0.55);
@@ -305,7 +316,7 @@
     border-width: 2px;
     border-color: d.$accent;
     background: rgba(d.$accent, 0.1);
-    z-index: 2147483001;
+    z-index: 1;
   }
 
   &__tag {
@@ -333,6 +344,11 @@
 
   &--available &__tag {
     color: d.$text-muted;
+  }
+
+  &--tag-inside &__tag {
+    top: 0;
+    bottom: auto;
   }
 
   &--hovered &__tag,

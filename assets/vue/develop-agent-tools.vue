@@ -14,6 +14,9 @@
 // what is under it instead of pressing it (Escape leaves it).
 const FRAMES_REFRESH_MS = 600;
 
+// The room a frame's tag takes above it.
+const TAG_HEIGHT_PX = 16;
+
 export default {
   data() {
     return {
@@ -207,6 +210,8 @@ export default {
           id: node.id,
           exposed: status.exposed,
           tag: label ? `${status.type} · ${label}` : status.type,
+          // Against the window's top, its tag goes inside, to be read.
+          tagInside: rect.top < TAG_HEIGHT_PX,
           style: { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` },
         });
       }
