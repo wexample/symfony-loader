@@ -1,6 +1,6 @@
 import AgentNavigation from './AgentNavigation';
 import Component from './Component';
-import type { AgentActionsImplementation } from '../Interfaces/AgentNodeInterface';
+import type { AgentActionsImplementation } from '../Interfaces/AgentComponentInterface';
 import type { AgentCallContext } from '../Interfaces/AgentToolInterface';
 import AdaptiveService from '../Services/AdaptiveService';
 import LocaleService from '../Services/LocaleService';
@@ -574,7 +574,7 @@ export default class Form extends Component implements FieldRegistryInterface {
   // answered instead — a confirmation refused. Null when the button has no
   // node: the form sends itself.
   private async pressSubmitter(submitter: HTMLButtonElement | undefined, context?: AgentCallContext): Promise<AgentNavigation | Record<string, any> | null> {
-    const click = this.app.services.agentTools?.nodeFor(submitter)?.getAgentActions().click;
+    const click = this.app.services.agentTools?.componentFor(submitter)?.getAgentActions().click;
 
     if (!click) {
       return null;

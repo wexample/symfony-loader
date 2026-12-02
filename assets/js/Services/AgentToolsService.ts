@@ -5,18 +5,18 @@ import AgentPointer from '../Class/AgentPointer';
 import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
-import AgentPage, { type AgentPageNode } from '../Class/AgentPage';
+import AgentPage, { type AgentPageComponent } from '../Class/AgentPage';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
-import type { AgentNodeProviderInterface } from '../Interfaces/AgentNodeInterface';
+import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
 import AgentToolInterface, { type AgentCallContext, type AgentToolDefinition } from '../Interfaces/AgentToolInterface';
 
 export const TOOL_LIST = 'list_tools';
 export const TOOL_CALL = 'call_tool';
 export const TOOL_INSPECT = 'inspect_page';
 export const TOOL_ACT = 'act';
-export const TOOL_FIND = 'find_nodes';
+export const TOOL_FIND = 'find_components';
 export const TOOL_FOCUS = 'focus';
 export const TOOL_NAVIGATE = 'navigate';
 export const SCOPE_FRONT = 'front';
@@ -39,13 +39,13 @@ interface AgentToolEntry {
 }
 
 // What an agent may do in the page as it stands: the tools, each registered
-// by whoever offers it as it mounts and taken back as it goes, and the nodes
+// by whoever offers it as it mounts and taken back as it goes, and the components
 // — the components with a contract, whatever draws them — read as a page
 // (AgentPage) by the tools of the page itself: inspecting, finding, acting,
 // focusing. So the list is what the page shows at the moment it is read, and
 // nobody keeps it by hand.
 //
-// Two nodes may offer a tool of the same name — the same component drawn
+// Two components may offer a tool of the same name — the same component drawn
 // twice —: it is listed once, and run by the one registered last.
 //
 // What a call leaves behind is kept apart: the answers of calls that left
@@ -109,7 +109,7 @@ export default class AgentToolsService extends AppService {
   // Which page runs a call heard by several.
   private claims: AgentCallClaims = new AgentCallClaims();
 
-  private nodes: Set<AgentNodeProviderInterface> = new Set();
+  private components: Set<AgentComponentProviderInterface> = new Set();
 
   constructor(app: App) {
     super(app);
@@ -143,7 +143,7 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_CALL,
-      description: `Calls one of the tools ${TOOL_LIST} returned, by its name, with the arguments its schema describes — {name: "${TOOL_ACT}", arguments: {node, action, arguments}}: the tool's arguments go in "arguments", never beside the name.`,
+      description: `Calls one of the tools ${TOOL_LIST} returned, by its name, with the arguments its schema describes — {name: "${TOOL_ACT}", arguments: {component, action, arguments}}: the tool's arguments go in "arguments", never beside the name.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -153,12 +153,12 @@ export default class AgentToolsService extends AppService {
         required: ['name'],
       },
       // Arguments given flat beside the name — `{name, query}` — are taken
-      // as the tool's, as they were meant; a piece and an action given with
+      // as the tool's, as they were meant; a component and an action given with
       // no name at all are what `act` takes.
       execute: ({ name, arguments: given, ...flat }, context) => {
         const args = given ?? flat;
 
-        if (!name && (args.node || flat.node) && (args.action || flat.action)) {
+        if (!name && (args.component || flat.component) && (args.action || flat.action)) {
           return this.call(TOOL_ACT, { ...flat, ...args }, context);
         }
 
@@ -166,52 +166,52 @@ export default class AgentToolsService extends AppService {
       },
     });
 
-    // The page as a tree of what it shows the agent, each piece with its state
-    // and what may be done to it — where a piece sits is read from the tree.
+    // The page as a tree of what it shows the agent, each component with its state
+    // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      description: `Describes the page the user is looking at: the language it is shown in, and the pieces it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Only what the user sees now: a piece holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them.`,
+      description: `Describes the page the user is looking at: the language it is shown in, and the components it shows, nested as they are in the page, each with its state and the actions ${TOOL_ACT} may run on it. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them.`,
       inputSchema: {
         type: 'object',
         properties: {
-          node: { type: 'string', description: 'Only this piece and what it holds, by its id.' },
-          depth: { type: 'integer', minimum: 0, description: 'How many levels of pieces to return, all of them by default.' },
+          component: { type: 'string', description: 'Only this component and what it holds, by its id.' },
+          depth: { type: 'integer', minimum: 0, description: 'How many levels of components to return, all of them by default.' },
         },
       },
       annotations: { readOnlyHint: true },
-      execute: (args) => this.inspect(args.node, args.depth ?? Infinity),
+      execute: (args) => this.inspect(args.component, args.depth ?? Infinity),
     });
 
     this.register(this, {
       name: TOOL_ACT,
-      description: `Runs an action on a piece of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes.`,
+      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes.`,
       inputSchema: {
         type: 'object',
         properties: {
-          node: { type: 'string' },
+          component: { type: 'string' },
           action: { type: 'string' },
           arguments: { type: 'object' },
           label: { type: 'string', description: LABEL_DESCRIPTION },
         },
-        required: ['node', 'action'],
+        required: ['component', 'action'],
       },
-      // Arguments given flat beside the node and the action are taken as
+      // Arguments given flat beside the component and the action are taken as
       // the action's, as they were meant.
-      execute: ({ node, action, arguments: given, label, ...flat }, context) => this.act(node, action, given ?? flat, context, label),
+      execute: ({ component, action, arguments: given, label, ...flat }, context) => this.act(component, action, given ?? flat, context, label),
     });
 
     this.register(this, {
       name: TOOL_FIND,
-      description: `Finds, among the pieces the user sees now, those whose kind, label or description holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). The page is a tree folded as the user sees it: what is inside a closed menu, a tab not shown, a folded part is not found until what holds it is opened. Nothing found does not mean it is not in the page, and asking again finds nothing again: read the page with ${TOOL_INSPECT} — the pieces holding others not seen say how many (\`hidden\`) —, open the one that should hold it, then look again. Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing in sight.`,
+      description: `Finds, among the components the user sees now, those whose kind, label or description holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). The page is a tree folded as the user sees it: what is inside a closed menu, a tab not shown, a folded part is not found until what holds it is opened. Nothing found does not mean it is not in the page, and asking again finds nothing again: read the page with ${TOOL_INSPECT} — the components holding others not seen say how many (\`hidden\`) —, open the one that should hold it, then look again. Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing in sight.`,
       inputSchema: {
         type: 'object',
         properties: {
           queries: {
             type: 'array',
             items: { type: 'string' },
-            description: 'The texts looked for, any of them finding a piece: the same thing in the user\'s words, the page\'s language and English.',
+            description: 'The texts looked for, any of them finding a component: the same thing in the user\'s words, the page\'s language and English.',
           },
-          type: { type: 'string', description: 'Only pieces of this kind: "menu-item", "switch"…' },
+          type: { type: 'string', description: 'Only components of this kind: "menu-item", "switch"…' },
         },
         required: ['queries'],
       },
@@ -223,7 +223,7 @@ export default class AgentToolsService extends AppService {
           .filter(Boolean);
 
         if (!queries.length) {
-          throw new Error('find_nodes needs queries: the texts looked for in the pieces\' kind, label or description.');
+          throw new Error('find_components needs queries: the texts looked for in the components\' kind, label or description.');
         }
 
         return this.page().find(queries, args.type);
@@ -232,20 +232,20 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_FOCUS,
-      description: 'Shows the user pieces of the page: opens what hides them — a folded menu, a closed group —, scrolls to the first and outlines them all, until the user does something in the page or this tool is called again. Called with no piece, takes the outlines back. Changes nothing else.',
+      description: 'Shows the user components of the page: opens what hides them — a folded menu, a closed group —, scrolls to the first and outlines them all, until the user does something in the page or this tool is called again. Called with no component, takes the outlines back. Changes nothing else.',
       inputSchema: {
         type: 'object',
         properties: {
-          nodes: {
+          components: {
             type: 'array',
             items: { type: 'string' },
-            description: `The ids of the pieces, as ${TOOL_FIND} or ${TOOL_INSPECT} returned them.`,
+            description: `The ids of the components, as ${TOOL_FIND} or ${TOOL_INSPECT} returned them.`,
           },
         },
-        required: ['nodes'],
+        required: ['components'],
       },
       annotations: { idempotentHint: true },
-      execute: (args, context) => this.focus(args.nodes ?? [], context),
+      execute: (args, context) => this.focus(args.components ?? [], context),
     });
 
     // Straight to a page, its address read on the page — a link, a menu
@@ -285,24 +285,24 @@ export default class AgentToolsService extends AppService {
     return new AgentNavigation(target.href, { url: target.pathname + target.search + target.hash });
   }
 
-  registerNode(node: AgentNodeProviderInterface): void {
-    this.nodes.add(node);
+  registerComponent(component: AgentComponentProviderInterface): void {
+    this.components.add(component);
   }
 
-  unregisterNode(node: AgentNodeProviderInterface): void {
-    this.nodes.delete(node);
+  unregisterComponent(component: AgentComponentProviderInterface): void {
+    this.components.delete(component);
   }
 
-  // The node drawn on an element, if one is: what a form asks of the button
+  // The component drawn on an element, if one is: what a form asks of the button
   // that sends it.
-  nodeFor(el: Element | null | undefined): AgentNodeProviderInterface | null {
+  componentFor(el: Element | null | undefined): AgentComponentProviderInterface | null {
     if (!el) {
       return null;
     }
 
-    for (const node of this.nodes) {
-      if (node.el === el) {
-        return node;
+    for (const component of this.components) {
+      if (component.el === el) {
+        return component;
       }
     }
 
@@ -311,7 +311,7 @@ export default class AgentToolsService extends AppService {
 
   // The page as an agent reads it, now.
   page(): AgentPage {
-    return new AgentPage(this.nodes);
+    return new AgentPage(this.components);
   }
 
   register(owner: object, tool: AgentToolInterface): void {
@@ -380,7 +380,7 @@ export default class AgentToolsService extends AppService {
     const tool = this.find(name);
 
     if (!name) {
-      throw new Error(`${TOOL_CALL} needs the name of the tool to run, as ${TOOL_LIST} returned it, and its arguments beside: {name: "${TOOL_ACT}", arguments: {node, action, arguments}}.`);
+      throw new Error(`${TOOL_CALL} needs the name of the tool to run, as ${TOOL_LIST} returned it, and its arguments beside: {name: "${TOOL_ACT}", arguments: {component, action, arguments}}.`);
     }
 
     if (!tool) {
@@ -423,7 +423,7 @@ export default class AgentToolsService extends AppService {
       return { error: STOPPED_BY_USER, readOnly: true };
     }
 
-    // Read before the call: one that leaves the page takes its nodes with it.
+    // Read before the call: one that leaves the page takes its components with it.
     const readOnly = this.isReadOnly(name, args);
 
     this.acting += 1;
@@ -510,8 +510,8 @@ export default class AgentToolsService extends AppService {
 
     if (name === TOOL_ACT) {
       const page = this.page();
-      const node = args.node ? page.get(args.node) : null;
-      const action = node ? page.describe(node)?.actions.find((candidate) => candidate.name === args.action) : null;
+      const component = args.component ? page.get(args.component) : null;
+      const action = component ? page.describe(component)?.actions.find((candidate) => candidate.name === args.action) : null;
 
       return Boolean(action?.annotations?.readOnlyHint);
     }
@@ -519,76 +519,76 @@ export default class AgentToolsService extends AppService {
     return Boolean(this.find(name)?.annotations?.readOnlyHint);
   }
 
-  // The pieces, and the language they are labelled in: the contracts are in
+  // The components, and the language they are labelled in: the contracts are in
   // english, what the user reads is not.
-  private inspect(nodeId: string | undefined, depth: number): { locale: string; nodes: AgentPageNode[]; hidden?: number } {
+  private inspect(componentId: string | undefined, depth: number): { locale: string; components: AgentPageComponent[]; hidden?: number } {
     const page = this.page();
-    const from = nodeId ? page.get(nodeId) : null;
+    const from = componentId ? page.get(componentId) : null;
 
-    if (nodeId && !from) {
-      throw new Error(`No piece "${nodeId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
+    if (componentId && !from) {
+      throw new Error(`No component "${componentId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
     }
 
     const hidden = page.hiddenUnder(from);
 
     return {
       locale: document.documentElement.lang,
-      nodes: page.tree(from, depth),
+      components: page.tree(from, depth),
       ...(hidden ? { hidden } : {}),
     };
   }
 
-  private async act(nodeId: string, actionName: string, args: Record<string, any>, context: AgentCallContext = {}, label: string | null = null): Promise<any> {
+  private async act(componentId: string, actionName: string, args: Record<string, any>, context: AgentCallContext = {}, label: string | null = null): Promise<any> {
     const page = this.page();
-    const renderNode = page.get(nodeId);
-    const node = renderNode ? page.describe(renderNode) : null;
+    const component = page.get(componentId);
+    const described = component ? page.describe(component) : null;
 
-    if (!node) {
-      throw new Error(`No piece "${nodeId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
+    if (!described) {
+      throw new Error(`No component "${componentId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
     }
 
-    const action = node.actions.find((candidate) => candidate.name === actionName);
+    const action = described.actions.find((candidate) => candidate.name === actionName);
 
     if (!action) {
-      throw new Error(`No action "${actionName}" on "${nodeId}": ${node.actions.map((candidate) => candidate.name).join(', ')}.`);
+      throw new Error(`No action "${actionName}" on "${componentId}": ${described.actions.map((candidate) => candidate.name).join(', ')}.`);
     }
 
     // The hand goes there first, for an action that changes the page: the
     // user sees what is about to change. One that only reads or shows —
     // `rows`, `point` — moves no hand: the hand means the agent acts.
     if (!action.annotations?.readOnlyHint) {
-      await this.cursor.moveTo(renderNode.getAgentFrameElement(), { label });
+      await this.cursor.moveTo(component.getAgentFrameElement(), { label });
     }
 
     return await action.execute(args, context);
   }
 
-  // Each container holding a node, the outermost first, makes way for it;
+  // Each container holding a component, the outermost first, makes way for it;
   // then the page brings the first into view, and frames them all for the
   // agent that asked.
-  private async focus(nodeIds: string[], context: AgentCallContext = {}): Promise<AgentPageNode[]> {
+  private async focus(componentIds: string[], context: AgentCallContext = {}): Promise<AgentPageComponent[]> {
     const page = this.page();
-    const nodes = nodeIds.map((nodeId) => {
-      const node = page.get(nodeId);
+    const components = componentIds.map((componentId) => {
+      const component = page.get(componentId);
 
-      if (!node || !page.describe(node)) {
-        throw new Error(`No piece "${nodeId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
+      if (!component || !page.describe(component)) {
+        throw new Error(`No component "${componentId}" in the page: it is gone, or the page was drawn again since it was read — read it again.`);
       }
 
-      return node;
+      return component;
     });
 
-    for (const node of nodes) {
-      for (const ancestor of page.ancestors(node).reverse()) {
-        await ancestor.revealAgentChild(node);
+    for (const component of components) {
+      for (const ancestor of page.ancestors(component).reverse()) {
+        await ancestor.revealAgentChild(component);
       }
     }
 
     // Shown, not touched: framed and brought into view, no hand — the hand
     // means the agent acts.
-    this.pointer.point(nodes.map((node) => node.getAgentFrameElement()), context);
+    this.pointer.point(components.map((component) => component.getAgentFrameElement()), context);
 
-    return nodes.map((node) => ({ ...page.toPageNode(node), path: page.path(node) }));
+    return components.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) }));
   }
 
   // What the application lets the page offer (`wexample_symfony_loader.agent_tools`):
@@ -601,7 +601,7 @@ export default class AgentToolsService extends AppService {
   }
 
   private find(name: string): AgentToolInterface | null {
-    // As some models write it — `functions.find_nodes`, the namespace their
+    // As some models write it — `functions.find_components`, the namespace their
     // own tools stand in —: the tool it names.
     name = String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
 

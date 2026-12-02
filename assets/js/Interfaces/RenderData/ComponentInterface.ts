@@ -1,5 +1,5 @@
 import RenderDataInterface from './RenderDataInterface';
-import type { AgentContractInterface } from '../AgentNodeInterface';
+import type { AgentContractInterface } from '../AgentComponentInterface';
 
 export default interface ComponentInterface extends RenderDataInterface {
   id: string;

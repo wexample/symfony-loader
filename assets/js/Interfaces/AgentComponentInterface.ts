@@ -17,38 +17,38 @@ export type AgentActionsImplementation = Record<string, (args: Record<string, an
 // render node of the loader, a vue —: where it stands, what it says of itself,
 // how it runs. Each kind registers its instances with AgentToolsService as
 // they mount, and the page is read from that register and the document.
-export interface AgentNodeProviderInterface {
+export interface AgentComponentProviderInterface {
   id: string;
   view: string;
   el: HTMLElement | null;
-  // `layout`, `page`, `component`, `vue`: what the way to a node names.
+  // `layout`, `page`, `component`, `vue`: what the way to a component names.
   getRenderNodeType(): string;
   getAgentContract(): AgentContractInterface | null;
   // All its actions (true), some by name, none (false), or nothing said —
-  // undefined —, the node then shown when what holds it in the page is.
+  // undefined —, the component then shown when what holds it in the page is.
   getAgentExposure(): boolean | string[] | undefined;
   getAgentActions(): AgentActionsImplementation;
   getAgentState(): Record<string, any> | undefined;
   getAgentLabel(): string | undefined;
-  // Whether a node it holds is shown to the user now: a folded container, a
+  // Whether a component it holds is shown to the user now: a folded container, a
   // closed menu say no — what they hold is then not given to the agent, who
-  // is told how many pieces there are and opens it as the user would.
-  isAgentChildShown(child: AgentNodeProviderInterface): boolean;
-  // Makes a node it holds visible, before an agent points at it: a folded
+  // is told how many components there are and opens it as the user would.
+  isAgentChildShown(child: AgentComponentProviderInterface): boolean;
+  // Makes a component it holds visible, before an agent points at it: a folded
   // container unfolds.
-  revealAgentChild(child: AgentNodeProviderInterface): Promise<void>;
-  // The part of the node a frame goes round: the node, unless the reader
+  revealAgentChild(child: AgentComponentProviderInterface): Promise<void>;
+  // The part of the component a frame goes round: the component, unless the reader
   // sees it as one of its parts — the link of a menu entry.
   getAgentFrameElement(): HTMLElement | null;
 }
 
-// A piece of the page as an agent reads it: the contract, with what this one
+// A component of the page as an agent reads it: the contract, with what this one
 // shows and is set to, and its actions ready to run. The actions are tools
-// without a name of their own in the page: they are reached through the node
+// without a name of their own in the page: they are reached through the component
 // holding them, so two switches each offer their `toggle` without one hiding
 // the other.
-export default interface AgentNodeInterface {
-  // The kind of piece: `switch`, `input`, `menu`…
+export default interface AgentComponentInterface {
+  // The kind of component: `switch`, `input`, `menu`…
   type: string;
   label?: string;
   description?: string;

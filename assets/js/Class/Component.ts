@@ -2,7 +2,7 @@ import ComponentInterface from '../Interfaces/RenderData/ComponentInterface';
 import RenderNode from './RenderNode';
 import { domFindPreviousNode } from '@wexample/js-helpers/Helper/Dom';
 import InvariantViolationError from '../Errors/InvariantViolationError';
-import type { AgentContractInterface } from '../Interfaces/AgentNodeInterface';
+import type { AgentContractInterface } from '../Interfaces/AgentComponentInterface';
 
 export default abstract class Component extends RenderNode {
   protected initMode: string;

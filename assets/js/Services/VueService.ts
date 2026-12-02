@@ -10,9 +10,9 @@ import { stringBuildIdentifier, stringToKebab } from '@wexample/js-helpers/Helpe
 import { objectDeepAssign } from "@wexample/js-helpers/Helper/Object";
 import ErrorService from './ErrorService';
 import InvariantViolationError from '../Errors/InvariantViolationError';
-import VueAgentNode from '../Class/VueAgentNode';
+import VueAgentComponent from '../Class/VueAgentComponent';
 import { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
-import type { AgentContractInterface } from '../Interfaces/AgentNodeInterface';
+import type { AgentContractInterface } from '../Interfaces/AgentComponentInterface';
 
 export default class VueService extends AppService {
   public static readonly CLASS_NAME_PREFIX: string = 'vue:';
@@ -31,7 +31,7 @@ export default class VueService extends AppService {
         default: null,
       },
       // Whether an agent is shown this vue: as a component's `agent` option
-      // (VueAgentNode). Unsaid, the vue follows what holds it.
+      // (VueAgentComponent). Unsaid, the vue follows what holds it.
       agent: {
         default: undefined,
       },
@@ -46,14 +46,14 @@ export default class VueService extends AppService {
 
     methods: {
       // Says the user did something to this vue, for the agent to read at
-      // its next turn — as RenderNode.logAgentEvent() says it of a node.
+      // its next turn — as RenderNode.logAgentEvent() says it of a component.
       logAgentEvent(summary: string, options: { key?: string; detail?: Record<string, any> } = {}): void {
-        const node = this.agentNode;
+        const component = this.agentComponent;
         const detail: AgentUserEventDetail = {
           summary,
-          kind: 'node',
-          key: `${node?.id ?? this.$.uid}:${options.key ?? summary}`,
-          node: { type: node?.getAgentContract()?.type, label: node?.getAgentLabel() ?? this.getAgentLabel?.() },
+          kind: 'component',
+          key: `${component?.id ?? this.$.uid}:${options.key ?? summary}`,
+          component: { type: component?.getAgentContract()?.type, label: component?.getAgentLabel() ?? this.getAgentLabel?.() },
           ...(options.detail ? { detail: options.detail } : {}),
         };
 
@@ -61,21 +61,21 @@ export default class VueService extends AppService {
       },
     },
 
-    // A vue drawn from a view that has a contract is a node of the page to
+    // A vue drawn from a view that has a contract is a component of the page to
     // the agent tools, from the moment it stands to the moment it goes.
     mounted() {
       const found = this.app?.services?.vue?.contractFor(this);
 
       if (found && this.app.services.agentTools) {
-        this.agentNode = new VueAgentNode(this, found.view, found.contract);
-        this.app.services.agentTools.registerNode(this.agentNode);
+        this.agentComponent = new VueAgentComponent(this, found.view, found.contract);
+        this.app.services.agentTools.registerComponent(this.agentComponent);
       }
     },
 
     beforeUnmount() {
-      if (this.agentNode) {
-        this.app.services.agentTools?.unregisterNode(this.agentNode);
-        this.agentNode = null;
+      if (this.agentComponent) {
+        this.app.services.agentTools?.unregisterComponent(this.agentComponent);
+        this.agentComponent = null;
       }
     },
 

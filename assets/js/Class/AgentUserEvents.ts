@@ -1,14 +1,14 @@
 // What the user did in the page, as told to the agent at its next turn.
 export type AgentUserEvent = {
   at: number;
-  // `navigate`, `overlay`, `node`: a page reached, a veil opened or closed,
+  // `navigate`, `overlay`, `component`: a page reached, a veil opened or closed,
   // something done to a component.
   kind: string;
   // In english, as the agent reads it: 'Switched "Theme" on'.
   summary: string;
   // How many times in a row the same thing was done.
   count: number;
-  node?: { type?: string; label?: string };
+  component?: { type?: string; label?: string };
   detail?: Record<string, any>;
 };
 
@@ -23,10 +23,10 @@ export const EVENT_AGENT = 'agent:event';
 export type AgentUserEventDetail = {
   summary: string;
   kind?: string;
-  // What makes two events the same thing done again — the node and the
+  // What makes two events the same thing done again — the component and the
   // action, by default the summary —, so that forty presses are one line.
   key?: string;
-  node?: { type?: string; label?: string };
+  component?: { type?: string; label?: string };
   detail?: Record<string, any>;
 };
 
@@ -56,7 +56,7 @@ export default class AgentUserEvents {
     }
 
     const events = this.read();
-    const key = event.key ?? `${event.kind ?? 'node'}:${event.summary}`;
+    const key = event.key ?? `${event.kind ?? 'component'}:${event.summary}`;
     const last = events[events.length - 1];
 
     if (last && last.key === key) {
@@ -67,10 +67,10 @@ export default class AgentUserEvents {
     } else {
       events.push({
         at: Date.now(),
-        kind: event.kind ?? 'node',
+        kind: event.kind ?? 'component',
         summary: event.summary,
         count: 1,
-        ...(event.node ? { node: event.node } : {}),
+        ...(event.component ? { component: event.component } : {}),
         ...(event.detail ? { detail: event.detail } : {}),
         key,
       });

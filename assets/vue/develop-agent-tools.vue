@@ -3,14 +3,14 @@
 // builds a page an agent works in.
 //
 // Two views of one thing, the selection shared. On the screen, while the
-// panel is open, a frame round each piece that has a contract — solid when
+// panel is open, a frame round each component that has a contract — solid when
 // the agent is shown it, dashed when it could be —, a short tag on each and
-// no more. In the panel, the pieces as a tree on the left — searched as
-// find_nodes searches —, the one picked in detail on the right: what the
+// no more. In the panel, the components as a tree on the left — searched as
+// find_components searches —, the one picked in detail on the right: what the
 // agent reads of it, its actions each with a form built from its schema.
 //
 // The page stays usable: frames let clicks through, but their tags. To pick
-// a piece by pointing at it, the picker: the next click on the page selects
+// a component by pointing at it, the picker: the next click on the page selects
 // what is under it instead of pressing it (Escape leaves it).
 const FRAMES_REFRESH_MS = 600;
 
@@ -21,11 +21,11 @@ export default {
   data() {
     return {
       tab: 'page',
-      // The pieces with a contract, as rows of a tree.
+      // The components with a contract, as rows of a tree.
       rows: [],
       inspection: null,
       pageRaw: false,
-      nodeRaw: false,
+      componentRaw: false,
       query: '',
       exposedOnly: false,
       selectedId: null,
@@ -50,7 +50,7 @@ export default {
         return rows;
       }
 
-      // Found as find_nodes finds: any of the texts, in its kind, label or description.
+      // Found as find_components finds: any of the texts, in its kind, label or description.
       return rows
         .filter((row) => needles.some((needle) => `${row.type} ${row.label ?? ''} ${row.description ?? ''}`.toLowerCase().includes(needle)))
         .map((row) => ({ ...row, depth: 0, found: true }));
@@ -82,7 +82,7 @@ export default {
     window.addEventListener('scroll', this.onViewportChange, true);
     window.addEventListener('resize', this.onViewportChange);
     // What changes without any tool coming or going — a menu folded, a
-    // piece's state, a list growing —: followed while the panel is seen.
+    // component's state, a list growing —: followed while the panel is seen.
     this.framesTimer = window.setInterval(() => this.followPage(), FRAMES_REFRESH_MS);
   },
 
@@ -106,7 +106,7 @@ export default {
     },
 
     selectedId(id) {
-      this.nodeRaw = false;
+      this.componentRaw = false;
       this.$nextTick(() => {
         this.$el.querySelector(`[data-row-id="${CSS.escape(id ?? '')}"]`)?.scrollIntoView({ block: 'nearest' });
       });
@@ -124,7 +124,7 @@ export default {
       await this.refreshPage();
     },
 
-    // Read again by hand too: a piece's state changes without any tool
+    // Read again by hand too: a component's state changes without any tool
     // coming or going.
     async refreshPage() {
       const tools = this.agentTools();
@@ -139,7 +139,7 @@ export default {
     },
 
     // The page read again as it stands: the tree when something of it
-    // changed, the frames where the pieces are now.
+    // changed, the frames where the components are now.
     followPage() {
       const tools = this.agentTools();
 
@@ -156,37 +156,37 @@ export default {
       this.placeBoxes();
     },
 
-    // Every piece with a contract, nested by the nearest one holding it,
+    // Every component with a contract, nested by the nearest one holding it,
     // each with what the agent reads of it — nothing for one not shown.
     readRows(page) {
-      const withContract = page.all().filter((node) => page.statusOf(node));
-      const holder = new Map(withContract.map((node) => [node, page.ancestors(node).find((ancestor) => page.statusOf(ancestor)) ?? null]));
+      const withContract = page.all().filter((component) => page.statusOf(component));
+      const holder = new Map(withContract.map((component) => [component, page.ancestors(component).find((ancestor) => page.statusOf(ancestor)) ?? null]));
       const rows = [];
 
       const walk = (parent, depth) => {
-        for (const node of withContract.filter((candidate) => holder.get(candidate) === parent)) {
-          const status = page.statusOf(node);
-          const described = status.exposed ? page.describe(node) : null;
+        for (const component of withContract.filter((candidate) => holder.get(candidate) === parent)) {
+          const status = page.statusOf(component);
+          const described = status.exposed ? page.describe(component) : null;
 
           rows.push({
-            id: node.id,
+            id: component.id,
             depth,
             exposed: status.exposed,
             // Seen by the user now, as what holds it says: what is not, the
             // agent is not given — and how many this one hides.
-            seen: page.isSeen(node),
-            hides: page.hiddenUnder(node),
+            seen: page.isSeen(component),
+            hides: page.hiddenUnder(component),
             type: status.type,
-            label: described?.label ?? node.getAgentLabel?.() ?? null,
-            description: described?.description ?? node.getAgentContract()?.description ?? null,
+            label: described?.label ?? component.getAgentLabel?.() ?? null,
+            description: described?.description ?? component.getAgentContract()?.description ?? null,
             state: described?.state ?? null,
             actions: (described?.actions ?? []).map(({ execute, ...action }) => action),
-            path: page.path(node),
-            ancestors: page.ancestors(node).filter((ancestor) => page.statusOf(ancestor)).map((ancestor) => ancestor.id),
-            view: node.view,
-            agentNode: described ? page.toPageNode(node) : null,
+            path: page.path(component),
+            ancestors: page.ancestors(component).filter((ancestor) => page.statusOf(ancestor)).map((ancestor) => ancestor.id),
+            view: component.view,
+            agentComponent: described ? page.toPageComponent(component) : null,
           });
-          walk(node, depth + 1);
+          walk(component, depth + 1);
         }
       };
       walk(null, 0);
@@ -205,7 +205,7 @@ export default {
       this.selectedId = id;
     },
 
-    // Where each piece stands on the screen, while frames are shown.
+    // Where each component stands on the screen, while frames are shown.
     placeBoxes() {
       const tools = this.agentTools();
 
@@ -218,20 +218,20 @@ export default {
       const page = tools.page();
       const boxes = [];
 
-      for (const node of page.all()) {
-        const status = page.statusOf(node);
+      for (const component of page.all()) {
+        const status = page.statusOf(component);
         // What holds it closed, it is not on the screen: no frame.
-        const el = status && page.isSeen(node) ? (node.getAgentFrameElement?.() ?? node.el) : null;
+        const el = status && page.isSeen(component) ? (component.getAgentFrameElement?.() ?? component.el) : null;
         const rect = el?.getBoundingClientRect();
 
         if (!rect || !(rect.width || rect.height)) {
           continue;
         }
 
-        const label = node.getAgentLabel?.();
+        const label = component.getAgentLabel?.();
 
         boxes.push({
-          id: node.id,
+          id: component.id,
           exposed: status.exposed,
           tag: label ? `${status.type} · ${label}` : status.type,
           // Against the window's top, its tag goes inside, to be read.
@@ -253,7 +253,7 @@ export default {
 
       this.picking = true;
       this.onPickMove = (event) => {
-        this.hoveredId = this.pieceAt(event.target)?.id ?? null;
+        this.hoveredId = this.componentAt(event.target)?.id ?? null;
       };
       this.onPickClick = (event) => {
         if (this.$el.contains(event.target)) {
@@ -262,9 +262,9 @@ export default {
 
         event.preventDefault();
         event.stopPropagation();
-        const piece = this.pieceAt(event.target);
-        if (piece) {
-          this.select(piece.id);
+        const component = this.componentAt(event.target);
+        if (component) {
+          this.select(component.id);
         }
         this.stopPicking();
       };
@@ -286,8 +286,8 @@ export default {
       document.removeEventListener('keydown', this.onPickKey, true);
     },
 
-    // The nearest piece with a contract holding an element of the page.
-    pieceAt(target) {
+    // The nearest component with a contract holding an element of the page.
+    componentAt(target) {
       const tools = this.agentTools();
       const page = tools?.page();
 
@@ -295,7 +295,7 @@ export default {
         return null;
       }
 
-      const byEl = new Map(page.all().filter((node) => page.statusOf(node)).map((node) => [node.el, node]));
+      const byEl = new Map(page.all().filter((component) => page.statusOf(component)).map((component) => [component.el, component]));
 
       for (let el = target; el; el = el.parentElement) {
         if (byEl.has(el)) {
@@ -360,7 +360,7 @@ export default {
       const key = `${row.id}:${action.name}`;
 
       try {
-        const value = await this.agentTools().call('act', { node: row.id, action: action.name, arguments: this.argumentsOf(key, action.inputSchema) });
+        const value = await this.agentTools().call('act', { component: row.id, action: action.name, arguments: this.argumentsOf(key, action.inputSchema) });
         this.results = { ...this.results, [key]: { value: JSON.stringify(value ?? null, null, 2) } };
       } catch (error) {
         this.results = { ...this.results, [key]: { error: error.message } };

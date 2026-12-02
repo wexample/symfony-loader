@@ -1,7 +1,7 @@
 // Which page runs a call, when the conversation is open in several — two
 // tabs, two windows —: each hears the call on the live topic, one alone runs
 // it. Two would act twice, and answer from pages that are not the same: the
-// pieces one names (`find_nodes`) are not the other's, and the next call,
+// components one names (`find_components`) are not the other's, and the next call,
 // taken by the other, finds none of them.
 //
 // The page the user looks at takes it first; a hidden one waits a moment,

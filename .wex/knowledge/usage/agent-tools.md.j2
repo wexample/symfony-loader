@@ -10,19 +10,19 @@ An agent talking to the user from a chat of the page — Syrtis, Claude through 
 |---|---|
 | `list_tools({scope?, filter?})` | The tools available right now, with their schema. |
 | `call_tool({name, arguments})` | Runs one of them. |
-| `inspect_page({node?, depth?})` | The page as a tree: `{locale, nodes}`, each node with its id, kind, label, description, state and actions. |
-| `act({node, action, arguments})` | Runs an action of a node. |
-| `find_nodes({queries, type?})` | Among the nodes the user sees, those whose kind, label or description holds one of the texts, each with the way to it from the top of the page. Nothing found may be folded away: the description sends the agent to `inspect_page` (`hidden`) to open what holds it. |
-| `focus({nodes})` | Shows the user pieces of the page: unfolds what hides them, scrolls to the first, frames them all. |
+| `inspect_page({component?, depth?})` | The page as a tree: `{locale, components}`, each component with its id, kind, label, description, state and actions. |
+| `act({component, action, arguments})` | Runs an action of a component. |
+| `find_components({queries, type?})` | Among the components the user sees, those whose kind, label or description holds one of the texts, each with the way to it from the top of the page. Nothing found may be folded away: the description sends the agent to `inspect_page` (`hidden`) to open what holds it. |
+| `focus({components})` | Shows the user components of the page: unfolds what hides them, scrolls to the first, frames them all. |
 | `navigate({url})` | Off where an application says so (`disabled: [navigate]`). Opens a page of the application by its address — a link's, a menu item's, or as the server's `list_pages` gives it, its `{parameters}` filled in —, answered from the page reached. An address elsewhere, or with a parameter left unfilled, is refused. |
 
-Arguments given flat beside the name — `{name: 'act', node, action, value}` — are taken as the tool's, and a piece and an action given with no name at all as `act`'s: agents do it, and nothing is gained by refusing. A call with neither is told what `call_tool` takes, not that a tool named "undefined" is missing.
+Arguments given flat beside the name — `{name: 'act', component, action, value}` — are taken as the tool's, and a component and an action given with no name at all as `act`'s: agents do it, and nothing is gained by refusing. A call with neither is told what `call_tool` takes, not that a tool named "undefined" is missing.
 
 A call reaches the page as a message of the conversation; `AgentToolsService.run(callId, name, args, context)` runs it once whatever publishes it twice, and the chat sends the answer back. `context.caller` names the conversation, so that what a tool leaves in the page — a frame — is that agent's beside another's.
 
-## A node
+## A component
 
-A node is an instance of a component that has a contract: a `.ai.yml` beside its template, read by `AgentContractService`.
+What the agent calls a component is any mounted render node or vue that has a contract — a layout and a page included: a `.ai.yml` beside its template, read by `AgentContractService`.
 
 {% raw %}```yaml
 # components/switch/switch.ai.yml
@@ -53,26 +53,26 @@ The script runs the actions and says the rest, through the same hooks whatever d
 | The state, read at each inspection | `getAgentState()` | `getAgentState()` |
 | The label, as the user reads it | `getAgentLabel()` | `getAgentLabel()` |
 | The element a frame goes round | `getAgentFrameElement()` | `getAgentFrameElement()` |
-| Whether a node it holds is shown to the user now | `isAgentChildShown(child): boolean` | `isAgentChildShown(child)` |
-| Making a node it holds visible before an agent points at it | `revealAgentChild(child)` | `revealAgentChild(child)` |
+| Whether a component it holds is shown to the user now | `isAgentChildShown(child): boolean` | `isAgentChildShown(child)` |
+| Making a component it holds visible before an agent points at it | `revealAgentChild(child)` | `revealAgentChild(child)` |
 
-Both kinds implement `AgentNodeProviderInterface` — a vue through `VueAgentNode` — and register with the service as they mount, a render node in `activateTools()`, a vue from the global mixin. The contracts of the vues drawn in a page travel once per view (`vueContracts` of the layout's render data); a vue finds its own by its `viewPath`, or by the id of its template when it was imported rather than registered by name.
+Both kinds implement `AgentComponentProviderInterface` — a vue through `VueAgentComponent` — and register with the service as they mount, a render node in `activateTools()`, a vue from the global mixin. The contracts of the vues drawn in a page travel once per view (`vueContracts` of the layout's render data); a vue finds its own by its `viewPath`, or by the id of its template when it was imported rather than registered by name.
 
 ## What the page is to the agent
 
-`AgentPage` is the page taken at one moment: every registered node standing in the document, nested as its element is — not as any render tree holds it, where an item of the side menu is the layout's and not the menu's. A node not shown is skipped and what it holds raised to its place.
+`AgentPage` is the page taken at one moment: every registered component standing in the document, nested as its element is — not as any render tree holds it, where an item of the side menu is the layout's and not the menu's. A component not shown is skipped and what it holds raised to its place.
 
-The agent is given what the user sees. A container that folds or closes over what it holds says so (`isAgentChildShown`, yes by default): while it says no, the nodes it holds are left out of `inspect_page` and `find_nodes`, and the nearest node still seen says how many there are (`hidden`) — the agent opens it as the user would, with its own action, then reads again. This is said by the components, never read from the document: a container knows whether it is open, where styles only hint at it. The develop panel lists these nodes all the same, marked `hidden`, and the container `hides n`.
+The agent is given what the user sees. A container that folds or closes over what it holds says so (`isAgentChildShown`, yes by default): while it says no, the components it holds are left out of `inspect_page` and `find_components`, and the nearest component still seen says how many there are (`hidden`) — the agent opens it as the user would, with its own action, then reads again. This is said by the components, never read from the document: a container knows whether it is open, where styles only hint at it. The develop panel lists these components all the same, marked `hidden`, and the container `hides n`.
 
-A node is shown when it says so, or, saying nothing, when what holds it is:
+A component is shown when it says so, or, saying nothing, when what holds it is:
 
 - `{ agent: true }` where a component is drawn, or the actions it offers, `{ agent: ['get', 'toggle'] }`; `{ agent: false }` holds it back — the `button-target`s inside a table's cells say so, reached through the table instead;
 - `data-agent` on an element exposes everything under it: `layout_agent = true` in a layout sets it on the body, and the whole application is read;
 - `data-agent="false"` holds a region back.
 
-## Parts of a node
+## Parts of a component
 
-A row, a cell, an item of a menu are not nodes: hundreds of them would drown the agent. They are reached through an action of the node holding them — `point_row({row})` on a table, `point({item})` on a menu —, which frames them for the agent that asked:
+A row, a cell, an item of a menu are not components: hundreds of them would drown the agent. They are reached through an action of the component holding them — `point_row({row})` on a table, `point({item})` on a menu —, which frames them for the agent that asked:
 
 {% raw %}```ts
 this.app.services.agentTools?.pointer.point([element], context);
@@ -86,10 +86,10 @@ An action that leaves the page — a link followed, a form sent — returns an `
 
 ## What the user did meanwhile
 
-Between two of its turns the agent is blind: the user opens a panel, searches a table, changes page, and the agent reads the difference without its cause. So the page writes down what the user does (`AgentUserEvents`, in `sessionStorage`, the last ten), and the chat sends it with whatever goes to the agent next — a message, a tool's answer — through `takeUserEvents()`, given to `postMessage(content, userEvents)` and `postToolResult(call, callId, results, userEvents)`. An event is `{at, kind, summary, count, node?, detail?}`, the summary a sentence in english: `Switched "Theme" on`. The same thing done again is counted, not written again: a switch flipped forty times is one line.
+Between two of its turns the agent is blind: the user opens a panel, searches a table, changes page, and the agent reads the difference without its cause. So the page writes down what the user does (`AgentUserEvents`, in `sessionStorage`, the last ten), and the chat sends it with whatever goes to the agent next — a message, a tool's answer — through `takeUserEvents()`, given to `postMessage(content, userEvents)` and `postToolResult(call, callId, results, userEvents)`. An event is `{at, kind, summary, count, component?, detail?}`, the summary a sentence in english: `Switched "Theme" on`. The same thing done again is counted, not written again: a switch flipped forty times is one line.
 
 - The loader writes the pages reached (`navigate`) and the veils opened or closed (`overlay`) on its own.
-- A component says the rest: `this.logAgentEvent('Searched "pfn" in the table "Models"', { key: 'search' })` on a render node or a vue, which dispatches `agent:event` on its element with the node's kind and label; `key` says what counts as the same thing again — the node and the action —, the node and the sentence by default. What matters is that it was done, not what it holds: a field says it was edited, once, when the user is done with it.
+- A component says the rest: `this.logAgentEvent('Searched "pfn" in the table "Models"', { key: 'search' })` on a render node or a vue, which dispatches `agent:event` on its element with the component's kind and label; `key` says what counts as the same thing again — the component and the action —, the component and the sentence by default. What matters is that it was done, not what it holds: a field says it was edited, once, when the user is done with it.
 - What the agent does itself is not written down: nothing is, while one of its calls runs or just after, and the page its action leaves for is told so before it goes.
 
 The develop toolbar's *User events* tab shows the log as it stands.

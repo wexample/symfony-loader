@@ -8,17 +8,17 @@
         <span class="develop-agent-tools__spacer"></span>
         <template v-if="tab === 'page'">
             <span v-if="inspection" class="develop-agent-tools__hint">{{ 'inspection.locale' | vue_key }}</span>
-            <button class="develop-agent-tools__run" :class="picking ? 'develop-agent-tools__run--active' : ''" title="Pick a piece on the page: the next click selects it (Escape leaves)" @click="togglePicking()">Pick</button>
+            <button class="develop-agent-tools__run" :class="picking ? 'develop-agent-tools__run--active' : ''" title="Pick a component on the page: the next click selects it (Escape leaves)" @click="togglePicking()">Pick</button>
             <button class="develop-agent-tools__run" :class="framesShown ? 'develop-agent-tools__run--active' : ''" @click="framesShown = !framesShown">Frames</button>
             <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" title="The page as inspect_page gives it" @click="pageRaw = !pageRaw">JSON</button>
         </template>
         <button class="develop-agent-tools__run" @click="refresh()">Refresh</button>
     </div>
 
-    {#- On the screen: a frame and a short tag for each piece, the tag alone
-        taking the pointer — it selects the piece. -#}
+    {#- On the screen: a frame and a short tag for each component, the tag alone
+        taking the pointer — it selects the component. -#}
     <teleport to="body">
-        {#- Held to the page above the bar: a piece behind it is not framed over the panel. -#}
+        {#- Held to the page above the bar: a component behind it is not framed over the panel. -#}
         <div class="develop-agent-tools-frames">
         <div
             v-for="box in boxes"
@@ -40,14 +40,14 @@
     <pre v-if="tab === 'page' && pageRaw" class="develop-agent-tools__raw">{{ 'asJson(inspection)' | vue_key }}</pre>
 
     <div v-else-if="tab === 'page'" class="develop-agent-tools__split">
-        {#- The pieces, nested as the page holds them; searched as find_nodes
+        {#- The components, nested as the page holds them; searched as find_components
             searches — several texts, comma between. -#}
         <div class="develop-agent-tools__side">
             <div class="develop-agent-tools__filters">
-                <input class="develop-agent-tools__input" type="search" v-model="query" placeholder="Find, as find_nodes: compte, account" />
+                <input class="develop-agent-tools__input" type="search" v-model="query" placeholder="Find, as find_components: compte, account" />
                 <label class="develop-agent-tools__check"><input type="checkbox" v-model="exposedOnly" /> shown only</label>
             </div>
-            <div v-if="!shownRows.length" class="develop-agent-tools__empty">No piece. A component is shown to the agent when drawn with the option <code>agent</code>.</div>
+            <div v-if="!shownRows.length" class="develop-agent-tools__empty">No component. A component is shown to the agent when drawn with the option <code>agent</code>.</div>
             <div
                 v-for="row in shownRows"
                 :key="row.id"
@@ -67,24 +67,24 @@
                 <span class="develop-agent-tools__type">{{ 'row.type' | vue_key }}</span>
                 <span class="develop-agent-tools__label">{{ 'row.label || ""' | vue_key }}</span>
                 <span v-if="!row.seen" class="develop-agent-tools__chip" title="What holds it says it is not shown now (isAgentChildShown): not given to the agent">hidden</span>
-                <span v-if="row.hides" class="develop-agent-tools__chip develop-agent-tools__chip--on" title="Closed: the pieces it holds are not given to the agent, who is told how many">hides {{ 'row.hides' | vue_key }}</span>
+                <span v-if="row.hides" class="develop-agent-tools__chip develop-agent-tools__chip--on" title="Closed: the components it holds are not given to the agent, who is told how many">hides {{ 'row.hides' | vue_key }}</span>
                 <span v-for="entry in stateEntries(row.state)" :key="entry.key" class="develop-agent-tools__chip">{{ 'entry.key' | vue_key }}: {{ 'entry.value' | vue_key }}</span>
                 <span v-if="row.found && row.path.length" class="develop-agent-tools__path">{{ 'row.path.join(" › ")' | vue_key }}</span>
             </div>
         </div>
 
-        {#- The piece picked: what the agent reads of it, what it may do. -#}
+        {#- The component picked: what the agent reads of it, what it may do. -#}
         <div class="develop-agent-tools__main">
-            <div v-if="!selected" class="develop-agent-tools__empty">Pick a piece in the tree, by its tag on the screen, or with Pick.</div>
+            <div v-if="!selected" class="develop-agent-tools__empty">Pick a component in the tree, by its tag on the screen, or with Pick.</div>
             <template v-else>
                 <div class="develop-agent-tools__head">
                     <span class="develop-agent-tools__type">{{ 'selected.type' | vue_key }}</span>
                     <span class="develop-agent-tools__name">{{ 'selected.label || "(no label)"' | vue_key }}</span>
                     <span class="develop-agent-tools__chip" :class="selected.exposed ? 'develop-agent-tools__chip--on' : ''">{{ 'selected.exposed ? "shown to the agent" : "not shown"' | vue_key }}</span>
                     <span v-if="!selected.seen" class="develop-agent-tools__chip">hidden: what holds it is closed</span>
-                    <span v-if="selected.hides" class="develop-agent-tools__chip develop-agent-tools__chip--on">hides {{ 'selected.hides' | vue_key }} pieces</span>
+                    <span v-if="selected.hides" class="develop-agent-tools__chip develop-agent-tools__chip--on">hides {{ 'selected.hides' | vue_key }} components</span>
                     <span class="develop-agent-tools__spacer"></span>
-                    <button v-if="selected.agentNode" class="develop-agent-tools__run" :class="nodeRaw ? 'develop-agent-tools__run--active' : ''" title="As the agent is given it" @click="nodeRaw = !nodeRaw">JSON</button>
+                    <button v-if="selected.agentComponent" class="develop-agent-tools__run" :class="componentRaw ? 'develop-agent-tools__run--active' : ''" title="As the agent is given it" @click="componentRaw = !componentRaw">JSON</button>
                 </div>
                 <div class="develop-agent-tools__line">
                     <code class="develop-agent-tools__id">{{ 'selected.id' | vue_key }}</code>
@@ -98,7 +98,7 @@
                     </template>
                 </div>
 
-                <pre v-if="nodeRaw" class="develop-agent-tools__raw">{{ 'asJson(selected.agentNode)' | vue_key }}</pre>
+                <pre v-if="componentRaw" class="develop-agent-tools__raw">{{ 'asJson(selected.agentComponent)' | vue_key }}</pre>
                 <template v-else>
                     <div v-if="selected.description" class="develop-agent-tools__description">{{ 'selected.description' | vue_key }}</div>
 

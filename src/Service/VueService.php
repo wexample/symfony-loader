@@ -211,7 +211,7 @@ class VueService implements ResetInterface
         }
 
         // What an agent is told of this vue, once per view for the page: the
-        // vues drawn from it, however many, read it there (VueAgentNode).
+        // vues drawn from it, however many, read it there (VueAgentComponent).
         if ($contract = $this->agentContractService->resolve($twig, $view)) {
             $renderPass->getLayoutRenderNode()->vueContracts[$view] = $contract;
         }

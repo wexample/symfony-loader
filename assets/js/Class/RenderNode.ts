@@ -8,7 +8,7 @@ import Page from './Page';
 import { RenderNodeServiceEvents } from "../Services/AbstractRenderNodeService";
 import ElementListenersMixin, { type ElementListenersType } from './Mixins/ElementListenersMixin';
 import InvariantViolationError from '../Errors/InvariantViolationError';
-import type { AgentActionsImplementation, AgentContractInterface, AgentNodeProviderInterface } from '../Interfaces/AgentNodeInterface';
+import type { AgentActionsImplementation, AgentContractInterface, AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
 import type AgentToolInterface from '../Interfaces/AgentToolInterface';
 import { EVENT_AGENT, type AgentUserEventDetail } from './AgentUserEvents';
 import ErrorService from '../Services/ErrorService';
@@ -29,7 +29,7 @@ interface RenderNode extends
   RenderNodeResponsiveType {
 }
 
-abstract class RenderNode extends AppChild implements AgentNodeProviderInterface {
+abstract class RenderNode extends AppChild implements AgentComponentProviderInterface {
   public callerPage: Page;
   public childRenderNodes: { [key: string]: RenderNode } = {};
   public components: Component[] = [];
@@ -342,39 +342,39 @@ abstract class RenderNode extends AppChild implements AgentNodeProviderInterface
     this.deactivateElListeners();
   }
 
-  // What an agent may do through this node, as long as it is mounted: none by
+  // What an agent may do through this component, as long as it is mounted: none by
   // default. Read once per mount, so a tool may describe the state it finds.
   protected getAgentTools(): AgentToolInterface[] {
     return [];
   }
 
-  // What the agent tools read of this node (AgentNodeProviderInterface):
+  // What the agent tools read of this component (AgentComponentProviderInterface):
   // nothing, by default — a component reads its contract from its `.ai.yml`,
   // and says the rest through the hooks below.
   public getAgentContract(): AgentContractInterface | null {
     return null;
   }
 
-  // Whether this node says it is shown to an agent: all its actions (true),
+  // Whether this component says it is shown to an agent: all its actions (true),
   // some of them by name, nothing (false), or nothing said — undefined, the
-  // default —, the node then shown when what holds it in the page is.
+  // default —, the component then shown when what holds it in the page is.
   public getAgentExposure(): boolean | string[] | undefined {
     return undefined;
   }
 
-  // Whether a node it holds is shown to the user now: yes by default. What
+  // Whether a component it holds is shown to the user now: yes by default. What
   // folds or closes over what it holds says no while it does — the agent is
   // given what the user sees.
-  public isAgentChildShown(child: AgentNodeProviderInterface): boolean {
+  public isAgentChildShown(child: AgentComponentProviderInterface): boolean {
     return true;
   }
 
-  // Makes a node it holds visible, before an agent points at it: a folded
+  // Makes a component it holds visible, before an agent points at it: a folded
   // container unfolds. Nothing by default.
-  public async revealAgentChild(child: AgentNodeProviderInterface): Promise<void> {
+  public async revealAgentChild(child: AgentComponentProviderInterface): Promise<void> {
   }
 
-  // The part of the node a frame goes round: the node, unless the reader
+  // The part of the component a frame goes round: the component, unless the reader
   // sees it as one of its parts — the link of a menu entry.
   public getAgentFrameElement(): HTMLElement | null {
     return this.el ?? null;
@@ -394,24 +394,24 @@ abstract class RenderNode extends AppChild implements AgentNodeProviderInterface
     return undefined;
   }
 
-  // Says the user did something to this node, for the agent to read at its
+  // Says the user did something to this component, for the agent to read at its
   // next turn (AgentUserEvents): a short sentence in english, 'Switched
   // "Theme" on'. Done again, it is counted, not written again: `key` says
-  // what counts as the same — the node and the action, by default the node
+  // what counts as the same — the component and the action, by default the component
   // and the sentence. What an agent does itself is not written down.
   protected logAgentEvent(summary: string, options: { key?: string; detail?: Record<string, any> } = {}): void {
     const detail: AgentUserEventDetail = {
       summary,
-      kind: 'node',
+      kind: 'component',
       key: `${this.id}:${options.key ?? summary}`,
-      node: { type: this.getAgentContract()?.type, label: this.getAgentLabel() },
+      component: { type: this.getAgentContract()?.type, label: this.getAgentLabel() },
       ...(options.detail ? { detail: options.detail } : {}),
     };
 
     (this.el ?? document).dispatchEvent(new CustomEvent(EVENT_AGENT, { bubbles: true, detail }));
   }
 
-  // Known to the agent tools while mounted: as a node of the page, and
+  // Known to the agent tools while mounted: as a component of the page, and
   // through the tools it offers of its own.
   protected async activateTools(): Promise<void> {
     const agentTools = this.app.services.agentTools;
@@ -420,7 +420,7 @@ abstract class RenderNode extends AppChild implements AgentNodeProviderInterface
       return;
     }
 
-    agentTools.registerNode(this);
+    agentTools.registerComponent(this);
 
     for (const tool of this.getAgentTools()) {
       agentTools.register(this, tool);
@@ -428,7 +428,7 @@ abstract class RenderNode extends AppChild implements AgentNodeProviderInterface
   }
 
   protected async deactivateTools(): Promise<void> {
-    this.app.services.agentTools?.unregisterNode(this);
+    this.app.services.agentTools?.unregisterComponent(this);
     this.app.services.agentTools?.unregisterOwner(this);
   }
 

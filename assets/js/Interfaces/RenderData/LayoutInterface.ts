@@ -1,4 +1,4 @@
-import type { AgentContractInterface } from '../AgentNodeInterface';
+import type { AgentContractInterface } from '../AgentComponentInterface';
 import RenderDataInterface from './RenderDataInterface';
 import PageInterface from './PageInterface';
 
