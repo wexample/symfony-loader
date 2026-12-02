@@ -48,6 +48,13 @@
                 </span>
             </a>
         {%- endfor -%}
+        {#- Where the bar stands: along the bottom, along the right, or
+            floating over the page — moved by its tabs' bar, sized by its corner. -#}
+        <span class="develop-toolbar__docks">
+            <button class="develop-toolbar__dock" data-develop-dock="bottom" title="{{ '@component::dock.bottom' | trans }}">{{ icon('ph:bold/layout') }}</button>
+            <button class="develop-toolbar__dock" data-develop-dock="right" title="{{ '@component::dock.right' | trans }}">{{ icon('ph:bold/columns') }}</button>
+            <button class="develop-toolbar__dock" data-develop-dock="floating" title="{{ '@component::dock.floating' | trans }}">{{ icon('ph:bold/app-window') }}</button>
+        </span>
         <button class="develop-toolbar__symfony-toggle" data-symfony-toolbar-toggle title="{{ '@component::symfony' | trans }}">
             {{ icon('ph:bold/function') }}
         </button>

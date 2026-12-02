@@ -5,6 +5,9 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  // Its width read by its own layout: narrow — the bar along the right —,
+  // the tree over the detail rather than beside it.
+  container-type: inline-size;
 
   // The tabs, and what acts on the page as a whole.
   &__bar {
@@ -26,6 +29,11 @@
     min-height: 0;
     display: grid;
     grid-template-columns: minmax(16rem, 2fr) 3fr;
+
+    @container (max-width: 44rem) {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
   }
 
   &__side,
@@ -36,6 +44,11 @@
 
   &__side {
     border-right: 1px solid d.$border;
+
+    @container (max-width: 44rem) {
+      border-right: 0;
+      border-bottom: 1px solid d.$border;
+    }
   }
 
   &__main {
@@ -106,6 +119,11 @@
   }
 
   &__chip {
+    // A long value — a table's columns — cut: the detail holds it whole.
+    max-width: 14rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     padding: 0 d.$space-xs;
     border: 1px solid d.$border;
     border-radius: 3px;
@@ -284,7 +302,7 @@
 // bar clipped away, the pointer let through.
 .develop-agent-tools-frames {
   position: fixed;
-  inset: 0 0 var(--develop-toolbar-height, 0) 0;
+  inset: 0 var(--develop-toolbar-width, 0) var(--develop-toolbar-height, 0) 0;
   z-index: 2147483000;
   overflow: hidden;
   pointer-events: none;

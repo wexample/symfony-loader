@@ -20,7 +20,8 @@
   font-family: d.$font;
   font-size: d.$size-base;
   line-height: 1.4;
-  z-index: 9999;
+  // Over the page and over the agent frames drawn on it (develop-agent-tools).
+  z-index: 2147483100;
   border-top: 1px solid d.$border;
   height: 40vh;
   max-height: 80vh;
@@ -79,8 +80,74 @@
     }
   }
 
-  &__symfony-toggle {
+  &__docks {
+    display: flex;
     margin-left: auto;
+  }
+
+  &__dock {
+    all: initial;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    color: d.$text-dim;
+    cursor: pointer;
+
+    &:hover {
+      color: d.$text;
+    }
+
+    &--active {
+      color: d.$accent;
+    }
+  }
+
+  // Along the right: the window's height, its left edge resizing it.
+  &--dock-right {
+    top: 0;
+    left: auto;
+    width: 40vw;
+    min-width: 240px;
+    max-width: 90vw;
+    height: auto;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid d.$border;
+
+    .develop-toolbar__resize-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: d.$space-xs;
+      height: auto;
+      margin: 0;
+      cursor: ew-resize;
+    }
+  }
+
+  // Floating over the page: moved by its tabs' bar, sized by its corner.
+  &--dock-floating {
+    top: 10vh;
+    left: 20vw;
+    right: auto;
+    bottom: auto;
+    width: 60vw;
+    height: 50vh;
+    max-height: 90vh;
+    border: 1px solid d.$border-hover;
+    border-radius: 4px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    resize: both;
+
+    .develop-toolbar__tabs-bar {
+      cursor: move;
+    }
+
+    .develop-toolbar__resize-handle {
+      display: none;
+    }
   }
 
   &__panel {

@@ -1,6 +1,10 @@
 en:
   close: Close
   symfony: Symfony profiler
+  dock:
+    bottom: "Dock at the bottom"
+    right: "Dock on the right"
+    floating: "Float over the page"
   tab:
     assets: Assets
     ssr: SSR
@@ -14,6 +18,10 @@ en:
 ar:
   close: اغلاق
   symfony: 'ملف تعريف Symfony'
+  dock:
+    bottom: "في الأسفل"
+    right: "على اليمين"
+    floating: "عائم"
   tab:
     assets: 'الموارد'
     ssr: SSR
@@ -27,6 +35,10 @@ ar:
 bn:
   close: 'বন্ধ করুন'
   symfony: 'Symfony প্রফাইলার'
+  dock:
+    bottom: "নিচে"
+    right: "ডানে"
+    floating: "ভাসমান"
   tab:
     assets: অ্যাসেটস
     ssr: SSR
@@ -40,6 +52,10 @@ bn:
 de:
   close: Schließen
   symfony: Symfony-Profil
+  dock:
+    bottom: "Unten andocken"
+    right: "Rechts andocken"
+    floating: "Schwebend"
   tab:
     assets: Assets
     ssr: SSR
@@ -53,6 +69,10 @@ de:
 es:
   close: Cerrar
   symfony: 'Profiler de Symfony'
+  dock:
+    bottom: "Abajo"
+    right: "A la derecha"
+    floating: "Flotante"
   tab:
     assets: 'Recursos'
     ssr: SSR
@@ -66,6 +86,10 @@ es:
 fa:
   close: بستن
   symfony: 'پروفایلر Symfony'
+  dock:
+    bottom: "پایین"
+    right: "راست"
+    floating: "شناور"
   tab:
     assets: 'منابع'
     ssr: SSR
@@ -79,6 +103,10 @@ fa:
 fi:
   close: Sulje
   symfony: Symfony-profiili
+  dock:
+    bottom: "Alhaalla"
+    right: "Oikealla"
+    floating: "Kelluva"
   tab:
     assets: Resurssit
     ssr: SSR
@@ -92,6 +120,10 @@ fi:
 fr:
   close: Fermer
   symfony: 'Profiler Symfony'
+  dock:
+    bottom: "En bas"
+    right: "À droite"
+    floating: "Flottant"
   tab:
     assets: 'Ressources'
     ssr: SSR
@@ -105,6 +137,10 @@ fr:
 he:
   close: סגור
   symfony: 'פרופילר של סימפוני'
+  dock:
+    bottom: "למטה"
+    right: "מימין"
+    floating: "צף"
   tab:
     assets: 'משאבים'
     ssr: SSR
@@ -118,6 +154,10 @@ he:
 hi:
   close: 'बंद करें'
   symfony: 'Symfony प्रोफाइलर'
+  dock:
+    bottom: "नीचे"
+    right: "दाईं ओर"
+    floating: "तैरता"
   tab:
     assets: संसाधन
     ssr: SSR
@@ -131,6 +171,10 @@ hi:
 id:
   close: Tutup
   symfony: 'Profiler Symfony'
+  dock:
+    bottom: "Di bawah"
+    right: "Di kanan"
+    floating: "Mengambang"
   tab:
     assets: Aset
     ssr: SSR
@@ -144,6 +188,10 @@ id:
 it:
   close: Chiudi
   symfony: 'Profiler Symfony'
+  dock:
+    bottom: "In basso"
+    right: "A destra"
+    floating: "Fluttuante"
   tab:
     assets: Risorse
     ssr: SSR
@@ -157,6 +205,10 @@ it:
 ja:
   close: 閉じる
   symfony: 'Symfony プロファイラ'
+  dock:
+    bottom: "下に固定"
+    right: "右に固定"
+    floating: "フローティング"
   tab:
     assets: アセット
     ssr: SSR
@@ -170,6 +222,10 @@ ja:
 ko:
   close: 닫기
   symfony: 'Symfony 프로파일러'
+  dock:
+    bottom: "아래"
+    right: "오른쪽"
+    floating: "떠 있음"
   tab:
     assets: '에셋'
     ssr: SSR
@@ -183,6 +239,10 @@ ko:
 nl:
   close: Sluiten
   symfony: Symfony-profiler
+  dock:
+    bottom: "Onderaan"
+    right: "Rechts"
+    floating: "Zwevend"
   tab:
     assets: Middelen
     ssr: SSR
@@ -196,6 +256,10 @@ nl:
 pl:
   close: Zamknij
   symfony: 'Profiler Symfony'
+  dock:
+    bottom: "Na dole"
+    right: "Po prawej"
+    floating: "Pływający"
   tab:
     assets: Zasoby
     ssr: SSR
@@ -209,6 +273,10 @@ pl:
 pt_BR:
   close: Fechar
   symfony: 'Profiler Symfony'
+  dock:
+    bottom: "Embaixo"
+    right: "À direita"
+    floating: "Flutuante"
   tab:
     assets: 'Recursos'
     ssr: SSR
@@ -222,6 +290,10 @@ pt_BR:
 ru:
   close: Закрыть
   symfony: 'Профайлер Symfony'
+  dock:
+    bottom: "Снизу"
+    right: "Справа"
+    floating: "Плавающая"
   tab:
     assets: 'Ресурсы'
     ssr: SSR
@@ -235,6 +307,10 @@ ru:
 th:
   close: ปิด
   symfony: 'โปรไฟล์ Symfony'
+  dock:
+    bottom: "ด้านล่าง"
+    right: "ด้านขวา"
+    floating: "ลอย"
   tab:
     assets: แอสเซท
     ssr: SSR
@@ -248,6 +324,10 @@ th:
 tr:
   close: Kapat
   symfony: 'Symfony profili'
+  dock:
+    bottom: "Altta"
+    right: "Sağda"
+    floating: "Yüzen"
   tab:
     assets: 'Kaynaklar'
     ssr: SSR
@@ -261,6 +341,10 @@ tr:
 ur:
   close: 'بند کریں'
   symfony: 'Symfony پروفائلر'
+  dock:
+    bottom: "نیچے"
+    right: "دائیں"
+    floating: "تیرتا"
   tab:
     assets: 'وسائل'
     ssr: SSR
@@ -274,6 +358,10 @@ ur:
 vi:
   close: Đóng
   symfony: 'Profiler Symfony'
+  dock:
+    bottom: "Ở dưới"
+    right: "Bên phải"
+    floating: "Nổi"
   tab:
     assets: 'Tài nguyên'
     ssr: SSR
@@ -287,6 +375,10 @@ vi:
 zh:
   close: 关闭
   symfony: 'Symfony Profiler'
+  dock:
+    bottom: "停靠底部"
+    right: "停靠右侧"
+    floating: "浮动"
   tab:
     assets: 资源
     ssr: SSR
