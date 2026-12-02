@@ -253,7 +253,7 @@ export default class AgentToolsService extends AppService {
     // as a link is.
     this.register(this, {
       name: TOOL_NAVIGATE,
-      description: 'Opens a page of the application, by its address — a link's or a menu item's, its parameters filled in: "/models/12/edit". Answered from the page reached, with where it arrived. Only addresses of this application.',
+      description: 'Opens a page of the application, by its address — a link\'s or a menu item\'s, its parameters filled in: "/models/12/edit". Answered from the page reached, with where it arrived. Only addresses of this application.',
       inputSchema: {
         type: 'object',
         properties: {
