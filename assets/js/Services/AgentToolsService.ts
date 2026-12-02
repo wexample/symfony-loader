@@ -558,7 +558,7 @@ export default class AgentToolsService extends AppService {
     // user sees what is about to change. One that only reads or shows —
     // `rows`, `point` — moves no hand: the hand means the agent acts.
     if (!action.annotations?.readOnlyHint) {
-      await this.cursor.moveTo(page.actionHandle(component, actionName).el, { label });
+      await this.cursor.moveTo(page.actionHandle(component, actionName, args).el, { label });
     }
 
     return await action.execute(args, context);

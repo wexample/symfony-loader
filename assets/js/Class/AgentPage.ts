@@ -236,9 +236,10 @@ export default class AgentPage {
   // component says (`getAgentActionElement`), else the element marked for it
   // inside — `data-agent-action="expand"`, several names apart by spaces —,
   // else its frame. The action runs the same wherever the hand goes: the
-  // hand shows the user what is about to change.
-  actionHandle(component: AgentComponentProviderInterface, action: string): AgentActionHandle {
-    const said = component.getAgentActionElement(action);
+  // hand shows the user what is about to change. Its arguments may name the
+  // item it acts on — a row, a slot —, which the component finds.
+  actionHandle(component: AgentComponentProviderInterface, action: string, args?: Record<string, any>): AgentActionHandle {
+    const said = component.getAgentActionElement(action, args);
 
     if (said) {
       return { el: said, from: 'said' };

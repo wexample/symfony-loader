@@ -53,7 +53,7 @@ The script runs the actions and says the rest, through the same hooks whatever d
 | The state, read at each inspection | `getAgentState()` | `getAgentState()` |
 | The label, as the user reads it | `getAgentLabel()` | `getAgentLabel()` |
 | The element a frame goes round | `getAgentFrameElement()` | `getAgentFrameElement()` |
-| Where the agent's hand goes to run an action | `getAgentActionElement(action)` | `getAgentActionElement(action)` |
+| Where the agent's hand goes to run an action | `getAgentActionElement(action, args?)` — `args` naming the item acted on, a row, a slot | `getAgentActionElement(action, args)` |
 | Whether a component it holds is shown to the user now | `isAgentChildShown(child): boolean` | `isAgentChildShown(child)` |
 | Making a component it holds visible before an agent points at it | `revealAgentChild(child)` | `revealAgentChild(child)` |
 

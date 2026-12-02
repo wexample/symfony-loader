@@ -383,7 +383,7 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
   // Where the agent's hand goes to run one of its actions: nothing said by
   // default — the element marked for it inside, or the frame
   // (AgentPage.actionHandle).
-  public getAgentActionElement(action: string): HTMLElement | null {
+  public getAgentActionElement(action: string, args?: Record<string, any>): HTMLElement | null {
     return null;
   }
 

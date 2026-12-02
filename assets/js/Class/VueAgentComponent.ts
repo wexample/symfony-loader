@@ -65,7 +65,7 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
     return this.instance.getAgentFrameElement?.() ?? this.el;
   }
 
-  getAgentActionElement(action: string): HTMLElement | null {
-    return this.instance.getAgentActionElement?.(action) ?? null;
+  getAgentActionElement(action: string, args?: Record<string, any>): HTMLElement | null {
+    return this.instance.getAgentActionElement?.(action, args) ?? null;
   }
 }

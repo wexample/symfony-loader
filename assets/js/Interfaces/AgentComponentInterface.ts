@@ -41,10 +41,10 @@ export interface AgentComponentProviderInterface {
   // sees it as one of its parts — the link of a menu entry.
   getAgentFrameElement(): HTMLElement | null;
   // Where the agent's hand goes to run one of its actions — the button that
-  // opens it, the chevron that folds it —, when the component says so: null
-  // leaves it to the element marked for it inside (`data-agent-action`), or
-  // to its frame (AgentPage.actionHandle).
-  getAgentActionElement(action: string): HTMLElement | null;
+  // opens it, the chevron that folds it, the item its arguments name —, when
+  // the component says so: null leaves it to the element marked for it
+  // inside (`data-agent-action`), or to its frame (AgentPage.actionHandle).
+  getAgentActionElement(action: string, args?: Record<string, any>): HTMLElement | null;
 }
 
 // A component of the page as an agent reads it: the contract, with what this one
