@@ -366,7 +366,8 @@ export default class AgentToolsService extends AppService {
       return [];
     }
 
-    const needle = filter?.toLowerCase();
+    // A text, or nothing: arguments come as the model wrote them.
+    const needle = typeof filter === 'string' ? filter.toLowerCase() : null;
 
     return this.list().filter((tool) => tool.name !== TOOL_LIST
       && tool.name !== TOOL_CALL
