@@ -52,6 +52,10 @@ export interface AgentComponentProviderInterface {
   // the component says so: null leaves it to the element marked for it
   // inside (`data-agent-action`), or to its frame (AgentPage.actionHandle).
   getAgentActionElement(action: string, args?: Record<string, any>): HTMLElement | null;
+  // The elements it holds outside its own, when there are: what stands in
+  // them is the component's to the agent — its children, shown as it says
+  // (`isAgentChildShown`). A dock drawn as its bar holds its zones beside it.
+  getAgentHeldElements?(): HTMLElement[];
 }
 
 // A component of the page as an agent reads it: the contract, with what this one
