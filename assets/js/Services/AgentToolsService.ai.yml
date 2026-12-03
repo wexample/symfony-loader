@@ -71,6 +71,8 @@ tools:
 
   navigate:
     description: "Opens a page of the application, by its address — a link's or a menu item's, its parameters filled in: \"/models/12/edit\". Answered from the page reached, with where it arrived. Only addresses of this application."
+    annotations:
+      exclusiveHint: true
     input_schema:
       properties:
         url:

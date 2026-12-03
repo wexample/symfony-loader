@@ -27,7 +27,9 @@ class AgentPageToolsServiceTest extends TestCase
 
         $this->assertTrue($tools['inspect_page']['annotations']['readOnlyHint']);
         $this->assertSame(['component', 'action'], $tools['act']['inputSchema']['required']);
-        $this->assertArrayNotHasKey('annotations', $tools['navigate']);
+        // A hint of our own beside MCP's: in one turn, the last call replaces the others.
+        $this->assertTrue($tools['navigate']['annotations']['exclusiveHint']);
+        $this->assertArrayNotHasKey('annotations', $tools['act']);
     }
 
     public function testTheNamesAPageSendsAreKeptWhenDeclared(): void
