@@ -23,12 +23,6 @@ export const TOOL_NAVIGATE = 'navigate';
 export const EVENT_AGENT_STOP = 'agent:stop';
 
 // What an agent says it is doing, shown beside its pointer.
-// How the page an action changed is waited for: read every step, settled
-// once what it shows has held still that long, given up on after the last.
-const AGENT_SETTLE_STEP_MS = 100;
-const AGENT_SETTLE_STILL_MS = 250;
-const AGENT_SETTLE_MAX_MS = 5000;
-
 const LABEL_DESCRIPTION = 'What you are doing, in a few words in the page\'s language — "Archiving the report": shown beside your pointer while you do it.';
 
 // What a call made after the user stopped the agent is answered.
@@ -147,7 +141,7 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_ACT,
-      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once the page has settled (\`page\`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again.`,
+      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (\`page\`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -615,30 +609,14 @@ export default class AgentToolsService extends AppService {
     return form ? { ...result, submit: page.idOf(form) } : result;
   }
 
-  // The page once an action's effects have landed: what it shows has stopped
-  // changing, and nothing shown is still bringing its content — a slot being
-  // fetched (`isAgentBusy`). Given up on after a while: the page as it is then.
+  // The page once an action is done: the action answers once what it did
+  // has landed — a slot opened, once loaded —, and what it changed is drawn
+  // by the next task, the views updated. A timer, not a frame: a tab out of
+  // sight draws no frame.
   private async settled(): Promise<AgentPage> {
-    const until = Date.now() + AGENT_SETTLE_MAX_MS;
-    let shown = '';
-    let since = Date.now();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    for (;;) {
-      await new Promise((resolve) => setTimeout(resolve, AGENT_SETTLE_STEP_MS));
-      const page = this.page();
-      const ids = page.shownIds().join('\n');
-
-      if (ids !== shown) {
-        shown = ids;
-        since = Date.now();
-      } else if (!page.busy() && Date.now() - since >= AGENT_SETTLE_STILL_MS) {
-        return page;
-      }
-
-      if (Date.now() >= until) {
-        return page;
-      }
-    }
+    return this.page();
   }
 
   // Each container holding a component, the outermost first, makes way for it;

@@ -2,7 +2,7 @@ import type { AgentActionsImplementation, AgentContractInterface, AgentComponent
 
 // A vue as the agent tools read it. The vue says what a render node says,
 // through methods of the same names — `getAgentActions()`, `getAgentState()`,
-// `getAgentLabel()`, `isAgentBusy()`, `isAgentChildShown()`, `revealAgentChild()`,
+// `getAgentLabel()`, `isAgentChildShown()`, `revealAgentChild()`,
 // `getAgentFrameElement()`, `getAgentActionElement()` — and
 // whether it is shown through its `agent` prop; its contract is the
 // `.ai.yml` beside its template, handed over with the page (VueService).
@@ -51,10 +51,6 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
 
   getAgentLabel(): string | undefined {
     return this.instance.getAgentLabel?.();
-  }
-
-  isAgentBusy(): boolean {
-    return Boolean(this.instance.isAgentBusy?.());
   }
 
   isAgentChildShown(child: AgentComponentProviderInterface): boolean {

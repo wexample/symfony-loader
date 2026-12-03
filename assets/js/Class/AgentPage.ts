@@ -272,11 +272,6 @@ export default class AgentPage {
       .map((component) => this.idOf(component));
   }
 
-  // Whether something shown is still bringing what it shows.
-  busy(): boolean {
-    return this.components.some((component) => this.isShown(component) && component.isAgentBusy());
-  }
-
   // Whether the user sees a component now, as what holds it says
   // (`isAgentChildShown`): each of them, up to the page's top. Said by the
   // components, not read from the document — a container knows whether it

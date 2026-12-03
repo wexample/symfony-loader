@@ -369,11 +369,6 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
     return true;
   }
 
-  // Still bringing what it shows: nothing by default.
-  public isAgentBusy(): boolean {
-    return false;
-  }
-
   // Makes a component it holds visible, before an agent points at it: a folded
   // container unfolds. Nothing by default.
   public async revealAgentChild(child: AgentComponentProviderInterface): Promise<void> {
