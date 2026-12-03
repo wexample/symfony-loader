@@ -23,6 +23,9 @@ export const TOOL_NAVIGATE = 'navigate';
 export const EVENT_AGENT_STOP = 'agent:stop';
 
 // What an agent says it is doing, shown beside its pointer.
+// What names a component to an agent, said where it fills one in.
+const COMPONENT_ID_DESCRIPTION = 'The id of a component, exactly as a tool gave it — inspect_page, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call inspect_page first.';
+
 const LABEL_DESCRIPTION = 'What you are doing, in a few words in the page\'s language — "Archiving the report": shown beside your pointer while you do it.';
 
 // What a call made after the user stopped the agent is answered.
@@ -141,13 +144,13 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_ACT,
-      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (\`page\`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again.`,
+      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (\`page\`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers \`saved: false\` with the component that saves it (\`submit\`): not a failure — call its \`submit\` when the user asked to save.`,
       inputSchema: {
         type: 'object',
         properties: {
-          component: { type: 'string' },
-          action: { type: 'string' },
-          arguments: { type: 'object' },
+          component: { type: 'string', description: COMPONENT_ID_DESCRIPTION },
+          action: { type: 'string', description: 'One of the actions that component lists, by its name.' },
+          arguments: { type: 'object', description: 'What the action\'s schema asks for. An id of something else than a component — a slot\'s, a row\'s — goes here, where the action asks for it.' },
           label: { type: 'string', description: LABEL_DESCRIPTION },
         },
         required: ['component', 'action'],
