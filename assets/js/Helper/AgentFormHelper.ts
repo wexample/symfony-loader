@@ -1,3 +1,4 @@
+import AgentToolError from '../Class/AgentToolError';
 // What a form answers an agent, written once for its two drawings — the
 // server's (Class/Form) and the vue's (the design system's abstract form) —:
 // one contract (`components/form.ai.yml`), one answer, whichever draws it.
@@ -66,7 +67,7 @@ export async function agentFormFill(values: Record<string, unknown>, fields: Age
   const unknown = Object.keys(values ?? {}).filter((name) => !agentFormFieldFind(fields, name));
 
   if (unknown.length) {
-    throw new Error(`No field ${unknown.map((name) => `"${name}"`).join(', ')} in the form: ${fields.map((field) => field.label ? `${field.name} (${field.label})` : field.name).join(', ')}.`);
+    throw new AgentToolError('unknown_field', { fields_asked: unknown, fields: fields.map((field) => field.label ? { name: field.name, label: field.label } : { name: field.name }) });
   }
 
   const filled: string[] = [];
