@@ -379,15 +379,19 @@ export default class VueService extends AppService {
       return { view: named, contract: this.contracts[named] };
     }
 
-    const viewPath = instance.$props?.viewPath;
+    // Its own template before the view it was registered by: a vue extending
+    // another — a picker extending the search — inherits its `viewPath`, and
+    // its template is what says what it is.
+    const template = instance.$options?.template;
+    const byTemplate = typeof template === 'string' ? this.contractsByTemplate[template] ?? null : null;
 
-    if (viewPath && this.contracts[viewPath]) {
-      return { view: viewPath, contract: this.contracts[viewPath] };
+    if (byTemplate) {
+      return byTemplate;
     }
 
-    const template = instance.$options?.template;
+    const viewPath = instance.$props?.viewPath;
 
-    return typeof template === 'string' ? this.contractsByTemplate[template] ?? null : null;
+    return viewPath && this.contracts[viewPath] ? { view: viewPath, contract: this.contracts[viewPath] } : null;
   }
 
   addTemplatesHtml(renderedTemplates: string[]) {
