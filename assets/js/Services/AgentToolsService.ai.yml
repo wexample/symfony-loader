@@ -9,7 +9,7 @@
 # AgentContractService.
 tools:
   inspect_page:
-    description: "The page the user is on: its components, with their ids, states and actions."
+    description: "The page the user is on: its components, with their ids, states and actions, and the plain links of its text (`links`: their words and addresses, followed with navigate)."
     annotations:
       readOnlyHint: true
     input_schema:

@@ -1,3 +1,4 @@
+import { domReadText } from '@wexample/js-helpers/Helper/Dom';
 import AgentHeldResults from '../Class/AgentHeldResults';
 import BrowserTab from '../Class/BrowserTab';
 import AgentNavigation from '../Class/AgentNavigation';
@@ -17,6 +18,9 @@ import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDef
 export const TOOL_INSPECT = 'inspect_page';
 export const TOOL_ACT = 'act';
 export const TOOL_FIND = 'find_components';
+
+// How many plain links of a page an agent is told, the first ones.
+const AGENT_PAGE_LINKS = 20;
 export const TOOL_FOCUS = 'focus';
 export const TOOL_NAVIGATE = 'navigate';
 
@@ -482,13 +486,48 @@ export default class AgentToolsService extends AppService {
     // The page itself — its title, its address — when it is read whole: what
     // the agent is told of where the user is, rather than an address handed
     // with each message, whose ids it would take for components'.
+    const links = from ? [] : this.pageLinks(page);
+
     return {
       ...(from ? {} : { title: document.title, address: `${location.pathname}${location.search}` }),
       locale: document.documentElement.lang,
       contracts,
       components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
+      ...(links.length ? { links } : {}),
       ...(hidden ? { hidden } : {}),
     };
+  }
+
+  // The plain links of the page — written in its text, held by no component
+  // an agent is shown —, each by its words and its address: followed with
+  // `navigate`, as their click would. Those of this application only, once
+  // each, the first ones.
+  private pageLinks(page: AgentPage): { link: string; href: string }[] {
+    const held = page.all()
+      .filter((component) => page.isShown(component) && page.statusOf(component)?.exposed)
+      .map((component) => component.el);
+    const seen = new Set<string>();
+    const links: { link: string; href: string }[] = [];
+
+    for (const anchor of Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))) {
+      const href = anchor.getAttribute('href') ?? '';
+      const words = domReadText(anchor) || anchor.getAttribute('aria-label') || anchor.title;
+
+      if (links.length >= AGENT_PAGE_LINKS || !words || href.startsWith('#') || anchor.origin !== location.origin
+        || !anchor.getClientRects().length || anchor.closest('[hidden], .zone--closed')
+        || held.some((el) => el?.contains(anchor))) {
+        continue;
+      }
+
+      const address = `${anchor.pathname}${anchor.search}`;
+
+      if (!seen.has(address)) {
+        seen.add(address);
+        links.push({ link: words.slice(0, 80), href: address });
+      }
+    }
+
+    return links;
   }
 
   // A component asked for that the page does not show, with the ones of its
