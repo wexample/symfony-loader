@@ -35,11 +35,12 @@ export default class VueService extends AppService {
       agent: {
         default: undefined,
       },
-      // What this vue is for where it is drawn, in english, said to an agent
-      // in place of its contract's description — a component's
-      // `agent_description`: a board is the scenario's editor here, a
-      // pipeline's there.
-      agentDescription: {
+      // The view whose contract this vue takes, in place of its own view's —
+      // a component's `agent_contract`: a board is the scenario's editor
+      // here, a pipeline's there, each said by a contract extending the
+      // board's. A file on the server, handed with the page: no text an
+      // agent is told is written where a vue is drawn.
+      agentContract: {
         default: undefined,
       },
     },
@@ -371,6 +372,13 @@ export default class VueService extends AppService {
   // The contract of the view a vue is drawn from, with that view: by its
   // `viewPath` when it was registered by name, by its template otherwise.
   contractFor(instance: any): { view: string; contract: AgentContractInterface } | null {
+    // The one it was told to take, where it is drawn.
+    const named = instance.$props?.agentContract;
+
+    if (named && this.contracts[named]) {
+      return { view: named, contract: this.contracts[named] };
+    }
+
     const viewPath = instance.$props?.viewPath;
 
     if (viewPath && this.contracts[viewPath]) {

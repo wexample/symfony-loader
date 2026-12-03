@@ -9,7 +9,7 @@ import { RenderNodeServiceEvents } from "../Services/AbstractRenderNodeService";
 import ElementListenersMixin, { type ElementListenersType } from './Mixins/ElementListenersMixin';
 import InvariantViolationError from '../Errors/InvariantViolationError';
 import type { AgentActionsImplementation, AgentContractInterface, AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
-import type AgentToolInterface from '../Interfaces/AgentToolInterface';
+import type { AgentPageTool } from '../Interfaces/AgentToolInterface';
 import { EVENT_AGENT, type AgentUserEventDetail } from './AgentUserEvents';
 import ErrorService from '../Services/ErrorService';
 import type { RenderNodeApiType } from '../Services/ApiService';
@@ -343,8 +343,9 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
   }
 
   // What an agent may do through this component, as long as it is mounted: none by
-  // default. Read once per mount, so a tool may describe the state it finds.
-  protected getAgentTools(): AgentToolInterface[] {
+  // default. Each by its name and how it runs: what it is, the server
+  // declares (AgentPageToolsService) — a tool it does not is refused.
+  protected getAgentTools(): AgentPageTool[] {
     return [];
   }
 

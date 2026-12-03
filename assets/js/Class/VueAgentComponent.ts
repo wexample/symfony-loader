@@ -29,12 +29,10 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
     return 'vue';
   }
 
-  // Where it is drawn may say what this one is for better than its kind
-  // (`agentDescription`, a component's `agent_description`).
+  // Its view's, or the one it was told to take where it is drawn
+  // (`agentContract`): settled as it mounted (VueService.contractFor).
   getAgentContract(): AgentContractInterface | null {
-    const description = this.instance.agentDescription;
-
-    return description ? { ...this.contract, description } : this.contract;
+    return this.contract;
   }
 
   getAgentExposure(): boolean | string[] | undefined {

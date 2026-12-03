@@ -91,14 +91,20 @@ class AgentContractServiceTest extends TestCase
         $this->assertSame('form', $this->service->forComponent($this->twig, $component)['type']);
     }
 
+    // Where a component is drawn may say what it is for better than its
+    // kind: by a contract extending its own (`agent_contract`), a file on
+    // the server — never a text handed to the page. The contract says the
+    // view it was read from, for the page to name it by.
     public function testWhereAComponentIsDrawnMaySayWhatItIsFor(): void
     {
-        $component = new ComponentRenderNode('class', ['agent_description' => 'The theme of this page.']);
+        $component = new ComponentRenderNode('class', [AgentContractService::OPTION_AGENT_CONTRACT => '@Fixtures/components/color-scheme-switch/color-scheme-switch']);
         $component->setDefaultView('@Fixtures/components/switch/switch');
 
         $contract = $this->service->forComponent($this->twig, $component);
 
-        $this->assertSame('The theme of this page.', $contract['description']);
+        $this->assertSame('Light or dark colours for the interface.', $contract['description']);
+        $this->assertSame('switch', $contract['type']);
+        $this->assertSame('@Fixtures/components/color-scheme-switch/color-scheme-switch', $contract['view']);
         $this->assertSame(['get', 'set'], array_keys($contract['actions']));
 
         $plain = new ComponentRenderNode('class');

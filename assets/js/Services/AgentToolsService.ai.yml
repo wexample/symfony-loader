@@ -1,0 +1,79 @@
+# What an agent's model is told of the page's tools: what each is for, and
+# the schema of its arguments. AgentToolsService.ts runs them; this file says
+# which there are. The server reads it (AgentPageToolsService) and declares
+# them to the model: the page only names the tools it offers, never what they
+# are — a text a browser sends is a text anyone may have written.
+#
+# One line each: a description is sent with every turn of the model. How an
+# answer reads is the scenario's to say. In english, never translated: see
+# AgentContractService.
+tools:
+  inspect_page:
+    description: "The page the user is on: its components, with their ids, states and actions."
+    annotations:
+      readOnlyHint: true
+    input_schema:
+      properties:
+        component:
+          type: string
+          description: "Only this component and what it holds, by its id."
+        depth:
+          type: integer
+          minimum: 0
+          description: "Leave it out: the page is read as deep as it fits. Give it only to read fewer levels."
+
+  act:
+    description: "Runs an action on a component of the page, both named as inspect_page returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (`page`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers `saved: false` with the component that saves it (`submit`): not a failure — call its `submit` when the user asked to save."
+    input_schema:
+      properties:
+        component:
+          type: string
+          description: "The id of a component, exactly as a tool gave it — inspect_page, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call inspect_page first."
+        action:
+          type: string
+          description: "One of the actions that component lists, by its name."
+        arguments:
+          type: object
+          description: "What the action's schema asks for. An id of something else than a component — a slot's, a row's — goes here, where the action asks for it."
+        label:
+          type: string
+          description: "What you are doing, in a few words in the page's language — \"Archiving the report\": shown beside your pointer while you do it."
+      required: [component, action]
+
+  find_components:
+    description: "Finds components the user sees by a text in their kind, label, description or state: cheaper than inspect_page when looking for one thing."
+    annotations:
+      readOnlyHint: true
+    input_schema:
+      properties:
+        queries:
+          type: array
+          items:
+            type: string
+          description: "The texts looked for, any of them finding a component: the same thing in the user's words, the page's language and English."
+        type:
+          type: string
+          description: "Only components of this kind: \"menu-item\", \"switch\"…"
+      required: [queries]
+
+  focus:
+    description: "Shows the user components of the page: opens what hides them — a folded menu, a closed group —, scrolls to the first and outlines them all, until the user does something in the page or this tool is called again. Called with no component, takes the outlines back. Changes nothing else."
+    annotations:
+      idempotentHint: true
+    input_schema:
+      properties:
+        components:
+          type: array
+          items:
+            type: string
+          description: "The ids of the components, as find_components or inspect_page returned them."
+      required: [components]
+
+  navigate:
+    description: "Opens a page of the application, by its address — a link's or a menu item's, its parameters filled in: \"/models/12/edit\". Answered from the page reached, with where it arrived. Only addresses of this application."
+    input_schema:
+      properties:
+        url:
+          type: string
+          description: "The address of the page, from the root of the application: \"/models/\"."
+      required: [url]

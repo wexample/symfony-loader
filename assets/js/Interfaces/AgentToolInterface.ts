@@ -38,14 +38,28 @@ export type AgentCallRecord = {
   error?: string;
 };
 
-export default interface AgentToolInterface {
+// What is said of a tool, or of a component's action: everything but the way
+// it runs.
+export type AgentToolDefinition = {
   name: string;
   description: string;
   // A JSON schema of the arguments, `type: object` at its root.
   inputSchema: Record<string, any>;
   annotations?: AgentToolAnnotationsInterface;
+};
+
+// Said and run: an action of a component, described by its contract.
+export default interface AgentToolInterface extends AgentToolDefinition {
   execute(args: Record<string, any>, context?: AgentCallContext): any | Promise<any>;
 }
 
-// What the list says of a tool: everything but the way it runs.
-export type AgentToolDefinition = Omit<AgentToolInterface, 'execute'>;
+// A tool of the page as the page registers it: its name, and how it runs.
+// What it is — its description, its schema — the server declares
+// (AgentPageToolsService, the `.ai.yml` beside the script): the page names its
+// tools to the server and sends nothing more of them.
+export type AgentPageTool = Pick<AgentToolInterface, 'name' | 'execute'>;
+
+// A tool of the page with what the server declares of it, for whoever reads
+// the page's tools here — the develop panel. Not declared, it is offered to
+// no agent: the server refuses the name.
+export type AgentPageToolDefinition = AgentToolDefinition & { declared: boolean };

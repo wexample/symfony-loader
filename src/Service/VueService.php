@@ -33,6 +33,9 @@ class VueService implements ResetInterface
 
     public const string TAG_TEMPLATE = 'template';
 
+    /** The prop naming the view a vue takes its agent contract from, in place of its own. */
+    public const string PROP_AGENT_CONTRACT = 'agentContract';
+
     public function __construct(
         protected readonly AssetsService $assetsService,
         protected readonly ComponentService $componentsService,
@@ -214,6 +217,13 @@ class VueService implements ResetInterface
         // vues drawn from it, however many, read it there (VueAgentComponent).
         if ($contract = $this->agentContractService->resolve($twig, $view)) {
             $renderPass->getLayoutRenderNode()->vueContracts[$view] = $contract;
+        }
+
+        // A vue told to read as another view's contract (`agentContract`, a
+        // component's `agent_contract`): that one handed too, for it to take.
+        if (is_string($named = $props[self::PROP_AGENT_CONTRACT] ?? null)) {
+            $renderPass->getLayoutRenderNode()->vueContracts[$named] = $this->agentContractService->resolve($twig, $named)
+                ?? throw new \LogicException(sprintf('The vue "%s" is given the agent contract "%s", and no such contract is found.', $view, $named));
         }
 
         $wrapperClass = trim(

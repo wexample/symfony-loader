@@ -31,12 +31,14 @@ class AgentContractService
 {
     final public const string FILE_EXTENSION = '.ai.yml';
 
-    final public const string OPTION_AGENT_DESCRIPTION = 'agent_description';
-
     /**
-     * The view whose contract a component takes, when its own view has none
-     * to offer: a form, drawn from the application's template, is the
-     * loader's form to an agent.
+     * The view whose contract a component takes, in place of its own view's:
+     * a form, drawn from the application's template, is the loader's form to
+     * an agent — and a component whose purpose its kind does not say, where
+     * it is drawn, takes a contract extending its own that does (a board is
+     * the scenario's editor here, a pipeline's there). A vue takes it as its
+     * `agentContract` prop. Always a file: what an agent is told is written
+     * on the server, never handed to a page as a text to send back.
      */
     final public const string OPTION_AGENT_CONTRACT = 'agent_contract';
 
@@ -76,22 +78,13 @@ class AgentContractService
         Environment $twig,
         ComponentRenderNode $component,
     ): ?array {
-        $contract = $this->resolve($twig, $component->options[self::OPTION_AGENT_CONTRACT] ?? $component->getView());
-
-        if (null === $contract) {
-            return null;
-        }
-
-        // Where it is drawn may say what this one is for better than its kind.
-        if ($description = $component->options[self::OPTION_AGENT_DESCRIPTION] ?? null) {
-            $contract['description'] = $description;
-        }
-
-        return $contract;
+        return $this->resolve($twig, $component->options[self::OPTION_AGENT_CONTRACT] ?? $component->getView());
     }
 
     /**
-     * The contract of a view, its parent's merged under it.
+     * The contract of a view, its parent's merged under it — with the view
+     * it was read from (`view`): what a page names it by when it reads
+     * itself, for the server to read it again (AgentPageReadingService).
      */
     public function resolve(
         Environment $twig,
@@ -120,6 +113,7 @@ class AgentContractService
 
         return [
             'type' => $declaration['type'] ?? $parent['type'] ?? null,
+            'view' => $view,
             'description' => $declaration['description'] ?? $parent['description'] ?? null,
             ...($knowledge ? ['knowledge' => $knowledge] : []),
             'actions' => $actions,

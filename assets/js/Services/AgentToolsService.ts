@@ -6,12 +6,13 @@ import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent } from '../Class/AgentPage';
-import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, agentPageNotes, type AgentPageNode, type AgentPageType } from '../Helper/AgentPageHelper';
+import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, type AgentPageNode } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
 import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
-import AgentToolInterface, { type AgentCallContext, type AgentCallRecord, type AgentToolDefinition } from '../Interfaces/AgentToolInterface';
+import AgentToolError from '../Class/AgentToolError';
+import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDefinition } from '../Interfaces/AgentToolInterface';
 
 export const TOOL_INSPECT = 'inspect_page';
 export const TOOL_ACT = 'act';
@@ -22,22 +23,20 @@ export const TOOL_NAVIGATE = 'navigate';
 // Said on the document when the user stops the agent (AgentToolsService.stop()).
 export const EVENT_AGENT_STOP = 'agent:stop';
 
-// What an agent says it is doing, shown beside its pointer.
-// What names a component to an agent, said where it fills one in.
-const COMPONENT_ID_DESCRIPTION = 'The id of a component, exactly as a tool gave it — inspect_page, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call inspect_page first.';
-
-// Said with a search that found nothing, rather than in the tool's
-// description: only then does it matter.
-const FIND_NOTHING_NOTE = `Nothing found among what the user sees now — which does not mean it is not in the page, and asking again finds nothing again. It may be inside a closed menu, a tab not shown, a folded part: read the page (${TOOL_INSPECT}), open what should hold it, then look again. Or it is something a component holds — a row of a table, a slot of a graph, an entry of a list —: those are read and acted on through the actions of the component holding them.`;
-
-const LABEL_DESCRIPTION = 'What you are doing, in a few words in the page\'s language — "Archiving the report": shown beside your pointer while you do it.';
-
-// What a call made after the user stopped the agent is answered.
-const STOPPED_BY_USER = 'The user stopped you: do nothing more in the page until they write again.';
+// What a tool answers when it cannot do what was asked, by code
+// (AgentToolError): what each means to an agent is its scenario's to say.
+export const ERROR_STOPPED_BY_USER = 'stopped_by_user';
+export const ERROR_UNKNOWN_TOOL = 'unknown_tool';
+export const ERROR_COMPONENT_NOT_SHOWN = 'component_not_shown';
+export const ERROR_UNKNOWN_ACTION = 'unknown_action';
+export const ERROR_QUERIES_REQUIRED = 'queries_required';
+export const ERROR_ADDRESS_REQUIRED = 'address_required';
+export const ERROR_ADDRESS_PARAMETER_UNFILLED = 'address_parameter_unfilled';
+export const ERROR_ADDRESS_ELSEWHERE = 'address_elsewhere';
 
 interface AgentToolEntry {
   owner: object;
-  tool: AgentToolInterface;
+  tool: AgentPageTool;
 }
 
 // What an agent may do in the page as it stands: the tools, each registered
@@ -130,38 +129,19 @@ export default class AgentToolsService extends AppService {
     document.addEventListener(EVENT_AGENT, this.onAgentEvent);
     this.recordNavigation();
 
+    // Each tool by its name and how it runs: what a model is told of it —
+    // its description, the schema of its arguments — is the server's to say
+    // (AgentToolsService.ai.yml beside this file, read by AgentPageToolsService).
+
     // The page as a tree of what it shows the agent, each component with its state
     // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      // Short: what it is for, and that the ids and actions `act` takes come
-      // from it. How its answer reads is said in the answer, where it applies
-      // (agentPageNotes) — a description is sent with every turn.
-      description: 'The page the user is on: its components, with their ids, states and actions.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          component: { type: 'string', description: 'Only this component and what it holds, by its id.' },
-          depth: { type: 'integer', minimum: 0, description: 'Leave it out: the page is read as deep as it fits. Give it only to read fewer levels.' },
-        },
-      },
-      annotations: { readOnlyHint: true },
       execute: (args) => this.inspect(args.component, args.depth ?? Infinity),
     });
 
     this.register(this, {
       name: TOOL_ACT,
-      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (\`page\`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers \`saved: false\` with the component that saves it (\`submit\`): not a failure — call its \`submit\` when the user asked to save.`,
-      inputSchema: {
-        type: 'object',
-        properties: {
-          component: { type: 'string', description: COMPONENT_ID_DESCRIPTION },
-          action: { type: 'string', description: 'One of the actions that component lists, by its name.' },
-          arguments: { type: 'object', description: 'What the action\'s schema asks for. An id of something else than a component — a slot\'s, a row\'s — goes here, where the action asks for it.' },
-          label: { type: 'string', description: LABEL_DESCRIPTION },
-        },
-        required: ['component', 'action'],
-      },
       // Arguments given flat beside the component and the action are taken as
       // the action's, as they were meant.
       execute: ({ component, action, arguments: given, label, ...flat }, context) => this.act(component, action, given ?? flat, context, label),
@@ -169,21 +149,6 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_FIND,
-      // Short too: what finding nothing means is said when nothing is found.
-      description: `Finds components the user sees by a text in their kind, label, description or state: cheaper than ${TOOL_INSPECT} when looking for one thing.`,
-      inputSchema: {
-        type: 'object',
-        properties: {
-          queries: {
-            type: 'array',
-            items: { type: 'string' },
-            description: 'The texts looked for, any of them finding a component: the same thing in the user\'s words, the page\'s language and English.',
-          },
-          type: { type: 'string', description: 'Only components of this kind: "menu-item", "switch"…' },
-        },
-        required: ['queries'],
-      },
-      annotations: { readOnlyHint: true },
       execute: (args) => {
         // One text alone, as the tool took it before: one of the texts.
         const queries = [...(Array.isArray(args.queries) ? args.queries : []), ...(args.query !== undefined ? [args.query] : [])]
@@ -191,30 +156,17 @@ export default class AgentToolsService extends AppService {
           .filter(Boolean);
 
         if (!queries.length) {
-          throw new Error('find_components needs queries: the texts looked for in the components\' kind, label, description or state.');
+          throw new AgentToolError(ERROR_QUERIES_REQUIRED);
         }
 
-        const components = this.page().find(queries, args.type);
-
-        return { components, ...(components.length ? {} : { note: FIND_NOTHING_NOTE }) };
+        // As a reading of the page: what the page knows, the contracts named
+        // for the server to join (agentPageCompact).
+        return agentPageCompact(this.page().find(queries, args.type));
       },
     });
 
     this.register(this, {
       name: TOOL_FOCUS,
-      description: 'Shows the user components of the page: opens what hides them — a folded menu, a closed group —, scrolls to the first and outlines them all, until the user does something in the page or this tool is called again. Called with no component, takes the outlines back. Changes nothing else.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          components: {
-            type: 'array',
-            items: { type: 'string' },
-            description: `The ids of the components, as ${TOOL_FIND} or ${TOOL_INSPECT} returned them.`,
-          },
-        },
-        required: ['components'],
-      },
-      annotations: { idempotentHint: true },
       execute: (args, context) => this.focus(args.components ?? [], context),
     });
 
@@ -223,14 +175,6 @@ export default class AgentToolsService extends AppService {
     // as a link is.
     this.register(this, {
       name: TOOL_NAVIGATE,
-      description: 'Opens a page of the application, by its address — a link\'s or a menu item\'s, its parameters filled in: "/models/12/edit". Answered from the page reached, with where it arrived. Only addresses of this application.',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          url: { type: 'string', description: 'The address of the page, from the root of the application: "/models/".' },
-        },
-        required: ['url'],
-      },
       execute: (args) => this.navigate(String(args.url ?? '')),
     });
   }
@@ -239,17 +183,19 @@ export default class AgentToolsService extends AppService {
   // a parameter left unfilled, is refused with what to do instead.
   private navigate(url: string): AgentNavigation {
     if (!url.trim()) {
-      throw new Error(`${TOOL_NAVIGATE} needs the address of a page, as list_pages gives it.`);
+      throw new AgentToolError(ERROR_ADDRESS_REQUIRED);
     }
 
-    if (/\{[^}]+\}/.test(url)) {
-      throw new Error(`"${url}" still holds a parameter to fill in: replace each {name} with its value.`);
+    const unfilled = url.match(/\{[^}]+\}/g);
+
+    if (unfilled) {
+      throw new AgentToolError(ERROR_ADDRESS_PARAMETER_UNFILLED, { url, parameters: unfilled });
     }
 
     const target = new URL(url, window.location.href);
 
     if (target.origin !== window.location.origin) {
-      throw new Error(`"${url}" is not an address of this application.`);
+      throw new AgentToolError(ERROR_ADDRESS_ELSEWHERE, { url });
     }
 
     return new AgentNavigation(target.href, { url: target.pathname + target.search + target.hash });
@@ -284,7 +230,7 @@ export default class AgentToolsService extends AppService {
     return new AgentPage(this.components);
   }
 
-  register(owner: object, tool: AgentToolInterface): void {
+  register(owner: object, tool: AgentPageTool): void {
     this.entries.push({ owner, tool });
     this.changed();
   }
@@ -324,23 +270,25 @@ export default class AgentToolsService extends AppService {
     }
   }
 
-  // What the page can do for an agent, as it is told: the tools of the page
-  // and of its components, sent with each message and each answer to the
-  // server, which declares them to the model with its own
-  // (symfony-ai-conversation).
-  list(): AgentToolDefinition[] {
-    const definitions = new Map<string, AgentToolDefinition>();
+  // What the page can do for an agent, as the server is told: the names of
+  // the tools of the page and of its components, sent with each message and
+  // each answer. Names only — what a model is told of a tool is the server's
+  // to say (symfony-ai's AgentToolCatalogService), which refuses a name it
+  // declares nowhere.
+  list(): string[] {
+    return [...new Set(this.entries.map(({ tool }) => tool.name).filter((name) => this.isAllowed(name)))];
+  }
 
-    for (const { tool } of this.entries) {
-      if (!this.isAllowed(tool.name)) {
-        continue;
-      }
+  // The same tools with what the server declares of each, handed with the
+  // page (`agentPageTools` of the layout's render data): what the develop
+  // panel shows, and builds its forms from.
+  definitions(): AgentPageToolDefinition[] {
+    const declared = (window as any).appRegistry?.layoutRenderData?.agentPageTools ?? {};
 
-      const { execute, ...definition } = tool;
-      definitions.set(tool.name, definition);
-    }
-
-    return [...definitions.values()];
+    return this.list().map((name) => ({
+      ...(declared[name] ?? { name, description: '', inputSchema: { type: 'object', properties: {} } }),
+      declared: Boolean(declared[name]),
+    }));
   }
 
   has(name: string): boolean {
@@ -350,12 +298,8 @@ export default class AgentToolsService extends AppService {
   async call(name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<any> {
     const tool = this.find(name);
 
-    if (!name) {
-      throw new Error('A call names the tool it runs.');
-    }
-
     if (!tool) {
-      throw new Error(`No tool "${name}" in this page: the tools you are given are the ones there are.`);
+      throw new AgentToolError(ERROR_UNKNOWN_TOOL, { tool: name ?? null, tools: this.list() });
     }
 
     if (context.quiet) {
@@ -381,7 +325,8 @@ export default class AgentToolsService extends AppService {
 
       return value;
     } catch (error) {
-      Object.assign(record, { pending: false, ms: Date.now() - record.at, error: (error as Error)?.message ?? String(error) });
+      // A tool's own error with its facts, as the agent is answered them.
+      Object.assign(record, { pending: false, ms: Date.now() - record.at, error: (error as Error)?.message ?? String(error), ...(error instanceof AgentToolError ? { value: error.facts } : {}) });
 
       throw error;
     } finally {
@@ -414,13 +359,13 @@ export default class AgentToolsService extends AppService {
   // what to tell the agent, and the caller holds it before going. A call
   // that reads and changes nothing says so (`readOnly`): nothing of the page
   // is worth waiting for after it.
-  async run(callId: string, name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<{ value?: any; error?: string; navigation?: AgentNavigation; readOnly?: boolean } | null> {
+  async run(callId: string, name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<{ value?: any; error?: string; facts?: Record<string, any>; navigation?: AgentNavigation; readOnly?: boolean } | null> {
     if (!(await this.take(callId, context.tab ?? null))) {
       return null;
     }
 
     if (this.stopped) {
-      return { error: STOPPED_BY_USER, readOnly: true };
+      return { error: ERROR_STOPPED_BY_USER, readOnly: true };
     }
 
     // Read before the call: one that leaves the page takes its components with it.
@@ -436,7 +381,11 @@ export default class AgentToolsService extends AppService {
         ? { value: value.value, navigation: this.leavingAs(value), readOnly }
         : { value, readOnly };
     } catch (error) {
-      return { error: String((error as Error)?.message ?? error), readOnly };
+      // A tool's own error by its code, with its facts; anything else by
+      // what it says — a fault, not an answer.
+      return error instanceof AgentToolError
+        ? { error: error.code, facts: error.facts, readOnly }
+        : { error: String((error as Error)?.message ?? error), readOnly };
     } finally {
       this.acting -= 1;
       this.presence.release(`call:${callId}`);
@@ -518,66 +467,60 @@ export default class AgentToolsService extends AppService {
   // The page, or one component and what it holds, as the agent reads it:
   // the kinds described once, a long page read down to where it fits
   // (AgentPageHelper).
-  private inspect(componentId: string | undefined, depth: number): { title?: string; address?: string; locale: string; types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number; notes?: string[] } {
+  private inspect(componentId: string | undefined, depth: number): { title?: string; address?: string; locale: string; contracts: Record<string, string>; components: AgentPageNode[]; hidden?: number } {
     const page = this.page();
     const from = componentId ? page.get(componentId) : null;
 
     if (componentId && !from) {
-      throw new Error(this.missingComponentMessage(page, componentId));
+      throw this.componentNotShown(page, componentId);
     }
 
     const hidden = page.hiddenUnder(from);
-    const { types, components } = agentPageCompact(page.tree(from, Infinity));
+    const { contracts, components } = agentPageCompact(page.tree(from, Infinity));
 
     // The page itself — its title, its address — when it is read whole: what
     // the agent is told of where the user is, rather than an address handed
     // with each message, whose ids it would take for components'.
-    const reading = {
-      types,
-      components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
-      ...(hidden ? { hidden } : {}),
-    };
-    const notes = agentPageNotes(reading);
-
     return {
       ...(from ? {} : { title: document.title, address: `${location.pathname}${location.search}` }),
       locale: document.documentElement.lang,
-      ...reading,
-      ...(notes.length ? { notes } : {}),
+      contracts,
+      components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
+      ...(hidden ? { hidden } : {}),
     };
   }
 
-  // A component asked for that the page does not show: the ones of its kind
-  // it shows now — the id of what a view shows changes with it, a slot
-  // editor's with the slot opened —, or else the page to read again.
-  private missingComponentMessage(page: AgentPage, componentId: string): string {
+  // A component asked for that the page does not show, with the ones of its
+  // kind it shows now — the id of what a view shows changes with it, a slot
+  // editor's with the slot opened.
+  private componentNotShown(page: AgentPage, componentId: string): AgentToolError {
     const type = componentId.split(/[:#]/)[0];
-    const alike = page.all()
-      .filter((candidate) => candidate.getAgentContract()?.type === type && page.isShown(candidate))
-      .map((candidate) => page.idOf(candidate))
-      .slice(0, 12);
 
-    return `No component "${componentId}" in the page: it is not shown any more, or not shown yet.`
-      + (alike.length
-        ? ` Of its kind, the page shows: ${alike.join(', ')}.`
-        : ' Read the page again to find what you are after.');
+    return new AgentToolError(ERROR_COMPONENT_NOT_SHOWN, {
+      component: componentId,
+      shown_of_its_kind: page.all()
+        .filter((candidate) => candidate.getAgentContract()?.type === type && page.isShown(candidate))
+        .map((candidate) => page.idOf(candidate))
+        .slice(0, 12),
+    });
   }
 
   // An action asked of a component that has none of the name: its own,
   // and — the action often being its parts' — the components inside it
   // the user sees that offer it, for the agent to call it on the right one.
-  private missingActionMessage(page: AgentPage, component: AgentComponentProviderInterface, componentId: string, actionName: string, own: string[]): string {
-    const inside = page.all()
-      .filter((candidate) => candidate !== component
-        && page.ancestors(candidate).includes(component)
-        && page.isShown(candidate)
-        && page.describe(candidate)?.actions.some((offered) => offered.name === actionName))
-      .map((candidate) => page.idOf(candidate))
-      .slice(0, 12);
-
-    return `No action "${actionName}" on "${componentId}"`
-      + (own.length ? `: its actions are ${own.join(', ')}.` : ': it has none of its own.')
-      + (inside.length ? ` Inside it, "${actionName}" is offered by: ${inside.join(', ')}.` : '');
+  private unknownAction(page: AgentPage, component: AgentComponentProviderInterface, componentId: string, actionName: string, own: string[]): AgentToolError {
+    return new AgentToolError(ERROR_UNKNOWN_ACTION, {
+      component: componentId,
+      action: actionName,
+      actions: own,
+      offered_inside_by: page.all()
+        .filter((candidate) => candidate !== component
+          && page.ancestors(candidate).includes(component)
+          && page.isShown(candidate)
+          && page.describe(candidate)?.actions.some((offered) => offered.name === actionName))
+        .map((candidate) => page.idOf(candidate))
+        .slice(0, 12),
+    });
   }
 
   private async act(componentId: string, actionName: string, args: Record<string, any>, context: AgentCallContext = {}, label: string | null = null): Promise<any> {
@@ -586,13 +529,13 @@ export default class AgentToolsService extends AppService {
     const described = component ? page.describe(component) : null;
 
     if (!described) {
-      throw new Error(this.missingComponentMessage(page, componentId));
+      throw this.componentNotShown(page, componentId);
     }
 
     const action = described.actions.find((candidate) => candidate.name === actionName);
 
     if (!action) {
-      throw new Error(this.missingActionMessage(page, component, componentId, actionName, described.actions.map((candidate) => candidate.name)));
+      throw this.unknownAction(page, component, componentId, actionName, described.actions.map((candidate) => candidate.name));
     }
 
     // The hand goes there first — to the action's handle, a button, a
@@ -651,7 +594,7 @@ export default class AgentToolsService extends AppService {
       const component = page.get(componentId);
 
       if (!component || !page.describe(component)) {
-        throw new Error(this.missingComponentMessage(page, componentId));
+        throw this.componentNotShown(page, componentId);
       }
 
       return component;
@@ -685,7 +628,7 @@ export default class AgentToolsService extends AppService {
     return String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
   }
 
-  private find(name: string): AgentToolInterface | null {
+  private find(name: string): AgentPageTool | null {
     name = this.toolName(name);
 
     if (!this.isAllowed(name)) {

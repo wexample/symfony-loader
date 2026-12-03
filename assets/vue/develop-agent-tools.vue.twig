@@ -170,7 +170,7 @@
             </div>
             <template v-if="openedCall === call.id">
                 <pre class="develop-agent-tools__raw">{{ 'asJson(call.args)' | vue_key }}</pre>
-                <pre class="develop-agent-tools__result" :class="call.error !== undefined ? 'develop-agent-tools__result--error' : ''">{{ 'call.error !== undefined ? call.error : asJson(call.value ?? null)' | vue_key }}</pre>
+                <pre class="develop-agent-tools__result" :class="call.error !== undefined ? 'develop-agent-tools__result--error' : ''">{{ 'call.error !== undefined ? (call.value ? asJson({ ...call.value, error: call.error }) : call.error) : asJson(call.value ?? null)' | vue_key }}</pre>
             </template>
         </div>
     </div>

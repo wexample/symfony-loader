@@ -136,7 +136,9 @@ export default {
     },
 
     async refresh() {
-      this.tools = (this.agentTools()?.list() ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
+      // With what the server declares of each: a tool it does not is marked,
+      // and offered to no agent.
+      this.tools = (this.agentTools()?.definitions() ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
       this.selectedTool = this.selectedTool ?? this.tools[0]?.name ?? null;
       await this.refreshPage();
     },
@@ -429,7 +431,7 @@ export default {
         const value = await this.agentTools().call('act', { component: row.id, action: action.name, arguments: this.argumentsOf(key, action.inputSchema) });
         this.results = { ...this.results, [key]: { value: JSON.stringify(value ?? null, null, 2) } };
       } catch (error) {
-        this.results = { ...this.results, [key]: { error: error.message } };
+        this.results = { ...this.results, [key]: { error: this.errorText(error) } };
       }
 
       await this.refreshPage();
@@ -442,16 +444,27 @@ export default {
         const value = await this.agentTools().call(tool.name, this.argumentsOf(key, tool.inputSchema));
         this.results = { ...this.results, [key]: { value: JSON.stringify(value ?? null, null, 2) } };
       } catch (error) {
-        this.results = { ...this.results, [key]: { error: error.message } };
+        this.results = { ...this.results, [key]: { error: this.errorText(error) } };
       }
 
       await this.refreshPage();
     },
 
+    // What its annotations say of a tool — and, for a tool of the page,
+    // that the server declares it nowhere: no agent is given it.
     hints(tool) {
-      return Object.entries(tool.annotations ?? {})
-        .filter(([name, value]) => name.endsWith('Hint') && value)
-        .map(([name]) => name.replace(/Hint$/, ''));
+      return [
+        ...(tool.declared === false ? ['undeclared'] : []),
+        ...Object.entries(tool.annotations ?? {})
+          .filter(([name, value]) => name.endsWith('Hint') && value)
+          .map(([name]) => name.replace(/Hint$/, '')),
+      ];
+    },
+
+    // An error as the agent is answered it: a tool's own by its code and
+    // its facts (AgentToolError), anything else by what it says.
+    errorText(error) {
+      return typeof error?.answer === 'function' ? JSON.stringify(error.answer(), null, 2) : error.message;
     },
 
     stateEntries(state) {

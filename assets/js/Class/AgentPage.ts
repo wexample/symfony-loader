@@ -191,6 +191,7 @@ export default class AgentPage {
 
     return {
       type: contract.type,
+      ...(contract.view ? { view: contract.view } : {}),
       label: component.getAgentLabel(),
       description: contract.description,
       ...(contract.knowledge?.length ? { knowledge: contract.knowledge } : {}),

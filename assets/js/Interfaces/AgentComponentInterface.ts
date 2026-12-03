@@ -6,6 +6,10 @@ import type { AgentCallContext, AgentToolDefinition } from './AgentToolInterface
 // it is for, the actions it offers. The script runs them.
 export interface AgentContractInterface {
   type: string;
+  // The view it was read from, on the server: what the page names it by
+  // when it reads itself — the server reads the contract again from its own
+  // file, and takes none of its text from the page.
+  view?: string;
   description?: string;
   // What the application knows of it: keys of its knowledge base, read with
   // the server's `read_knowledge`.
@@ -58,6 +62,8 @@ export interface AgentComponentProviderInterface {
 export default interface AgentComponentInterface {
   // The kind of component: `switch`, `input`, `menu`…
   type: string;
+  // The view its contract is read from (AgentContractInterface.view).
+  view?: string;
   label?: string;
   description?: string;
   knowledge?: string[];

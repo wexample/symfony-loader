@@ -1,73 +1,53 @@
 import type { AgentPageComponent } from '../Class/AgentPage';
 
-// The page as `inspect_page` hands it to an agent, made to be read in full
-// without drowning it: each kind of component described once (`types`), each
-// component carrying only what is its own; and a long page read down to
-// where it fits, the parts left out counted on what holds them (`inside`).
+// The page as `inspect_page` reads it for an agent, made to be read in full
+// without drowning it: each component carrying only what is its own, its
+// kind's contract named once; and a long page read down to where it fits,
+// the parts left out counted on what holds them (`inside`).
 
 // How many components a reading of the page holds before its deeper parts
 // are folded away.
 export const AGENT_PAGE_BUDGET = 80;
 
-export type AgentPageType = {
-  description?: string;
-  knowledge?: string[];
-  actions: Record<string, { description?: string; inputSchema?: Record<string, any>; annotations?: Record<string, any> }>;
-};
-
 export type AgentPageNode = {
   id: string;
   type: string;
   label?: string;
-  // Said when it differs from its kind's: where it is drawn says better.
-  description?: string;
-  knowledge?: string[];
+  // The view its contract is read from, when it is not its kind's: a kind
+  // of field saying what it is for. The server reads it (AgentPageReadingService).
+  contract?: string;
   state?: Record<string, any>;
+  // The names of its actions: what each does, the server says.
   actions?: string[];
   children?: AgentPageNode[];
+  path?: string[];
   hidden?: number;
   // How many components it holds that this reading leaves out: read it alone
   // to see them.
   inside?: number;
 };
 
-// A schema saying nothing: an object of no property.
-function isEmptySchema(schema: Record<string, any> | undefined): boolean {
-  return !schema || (schema.type === 'object' && !Object.keys(schema.properties ?? {}).length && !schema.required?.length);
-}
-
-// The kinds described once, the components each by what is its own.
-export function agentPageCompact(tree: AgentPageComponent[]): { types: Record<string, AgentPageType>; components: AgentPageNode[] } {
-  const types: Record<string, AgentPageType> = {};
+// A reading of the page as the page sends it: what it alone knows. Each
+// component by its id, its kind, its label, its state and the names of its
+// actions — and, for each kind, the view its contract is read from
+// (`contracts`). What a kind is, what its actions do, the page does not
+// say: the server joins it from its own files before a model reads it
+// (`types`, AgentPageReadingService) — a text a browser sends is a text
+// anyone may have written.
+export function agentPageCompact(tree: AgentPageComponent[]): { contracts: Record<string, string>; components: AgentPageNode[] } {
+  const contracts: Record<string, string> = {};
 
   const visit = (component: AgentPageComponent): AgentPageNode => {
-    const known = types[component.type];
-    const type: AgentPageType = known ?? (types[component.type] = {
-      ...(component.description ? { description: component.description } : {}),
-      ...(component.knowledge?.length ? { knowledge: component.knowledge } : {}),
-      actions: {},
-    });
-
-    for (const action of component.actions ?? []) {
-      if (!type.actions[action.name]) {
-        type.actions[action.name] = {
-          ...(action.description ? { description: action.description } : {}),
-          ...(!isEmptySchema(action.inputSchema) ? { inputSchema: action.inputSchema } : {}),
-          ...(action.annotations && Object.keys(action.annotations).length ? { annotations: action.annotations } : {}),
-        };
-      }
-    }
-
-    const ownKnowledge = component.knowledge?.length && JSON.stringify(component.knowledge) !== JSON.stringify(type.knowledge ?? []);
+    contracts[component.type] ??= component.view ?? '';
 
     return {
       id: component.id,
       type: component.type,
       ...(component.label ? { label: component.label } : {}),
-      ...(component.description && component.description !== type.description ? { description: component.description } : {}),
-      ...(ownKnowledge ? { knowledge: component.knowledge } : {}),
+      ...(component.view && component.view !== contracts[component.type] ? { contract: component.view } : {}),
       ...(component.state && Object.keys(component.state).length ? { state: component.state } : {}),
       ...(component.actions?.length ? { actions: component.actions.map((action) => action.name) } : {}),
+      ...(component.path?.length ? { path: component.path } : {}),
       ...(component.children?.length ? { children: component.children.map(visit) } : {}),
       ...(component.hidden ? { hidden: component.hidden } : {}),
     };
@@ -75,7 +55,7 @@ export function agentPageCompact(tree: AgentPageComponent[]): { types: Record<st
 
   const components = tree.map(visit);
 
-  return { types, components };
+  return { contracts, components };
 }
 
 function count(nodes: AgentPageNode[]): number {
@@ -126,26 +106,6 @@ export function agentPageFold(nodes: AgentPageNode[], budget: number = AGENT_PAG
   });
 
   return fold(nodes, 0);
-}
-
-// How a reading of the page reads, said with it and only for what it holds
-// — parts not seen, parts left out, knowledge named —: the tool's
-// description is sent with every turn, a note only when it applies.
-export function agentPageNotes(reading: { types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number }): string[] {
-  const holds = { hidden: Boolean(reading.hidden), inside: false, knowledge: Object.values(reading.types).some((type) => type.knowledge?.length) };
-  const visit = (nodes: AgentPageNode[]): void => nodes.forEach((node) => {
-    holds.hidden = holds.hidden || Boolean(node.hidden);
-    holds.inside = holds.inside || Boolean(node.inside);
-    holds.knowledge = holds.knowledge || Boolean(node.knowledge?.length);
-    visit(node.children ?? []);
-  });
-  visit(reading.components);
-
-  return [
-    ...(holds.hidden ? ['`hidden`: components the user does not see now — a closed menu, a tab not shown, a folded part. Open what holds them as the user would, then read again.'] : []),
-    ...(holds.inside ? ['`inside`: parts left out of this reading, for its length. Read that component alone (`component`) to see them.'] : []),
-    ...(holds.knowledge ? ['`knowledge`: keys of what the application knows of a component — read them with read_knowledge, when it is offered, before acting on what you do not know well.'] : []),
-  ];
 }
 
 // How many components that appeared, or went, an action's answer names.

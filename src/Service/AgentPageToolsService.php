@@ -1,0 +1,94 @@
+<?php
+
+namespace Wexample\SymfonyLoader\Service;
+
+use stdClass;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Yaml\Yaml;
+use Wexample\SymfonyHelpers\Attribute\WorkerSafe;
+use Wexample\SymfonyLoader\Exception\AgentPageToolUnknownException;
+
+/**
+ * The tools a page offers an agent, as the server declares them: what each
+ * is for and the schema of its arguments, read from the `.ai.yml` beside the
+ * script running them (AgentToolsService.ts).
+ *
+ * The page names the tools it offers — it knows which are there, a
+ * navigation may change them —, and names only: what a model is told of a
+ * tool is read here, never taken from the page. A name declared nowhere is
+ * refused (AgentPageToolUnknownException).
+ */
+class AgentPageToolsService
+{
+    final public const string FILE = '/assets/js/Services/AgentToolsService.ai.yml';
+
+    /**
+     * @var array<string, array<string, mixed>>|null
+     */
+    #[WorkerSafe('What a file deployed with the code says; read again at each call in debug.')]
+    private ?array $definitions = null;
+
+    public function __construct(
+        #[Autowire('%kernel.debug%')]
+        private readonly bool $debug = true,
+    ) {
+    }
+
+    /**
+     * Every tool declared, by name, as MCP describes a tool.
+     *
+     * @return array<string, array{name: string, description: string, inputSchema: array<string, mixed>, annotations?: array<string, mixed>}>
+     */
+    public function all(): array
+    {
+        if (null !== $this->definitions && ! $this->debug) {
+            return $this->definitions;
+        }
+
+        $definitions = [];
+
+        foreach (Yaml::parseFile(dirname(__DIR__, 2).self::FILE)['tools'] ?? [] as $name => $tool) {
+            $schema = $tool['input_schema'] ?? [];
+            $schema['type'] ??= 'object';
+            $schema['properties'] = empty($schema['properties']) ? new stdClass() : $schema['properties'];
+
+            $definitions[$name] = [
+                'name' => $name,
+                'description' => $tool['description'] ?? '',
+                'inputSchema' => $schema,
+                ...(isset($tool['annotations']) ? ['annotations' => $tool['annotations']] : []),
+            ];
+        }
+
+        return $this->definitions = $definitions;
+    }
+
+    /**
+     * @return array{name: string, description: string, inputSchema: array<string, mixed>, annotations?: array<string, mixed>}
+     */
+    public function get(string $name): array
+    {
+        $definitions = $this->all();
+
+        return $definitions[$name] ?? throw new AgentPageToolUnknownException($name, array_keys($definitions));
+    }
+
+    /**
+     * The names a page sent, each one a tool declared here: a list of
+     * strings, or a failure naming the first that is not.
+     *
+     * @param array<int, mixed> $names
+     *
+     * @return list<string>
+     */
+    public function known(array $names): array
+    {
+        $known = [];
+
+        foreach ($names as $name) {
+            $known[] = $this->get(is_string($name) ? $name : get_debug_type($name))['name'];
+        }
+
+        return array_values(array_unique($known));
+    }
+}
