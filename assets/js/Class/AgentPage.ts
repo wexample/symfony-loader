@@ -133,6 +133,12 @@ export default class AgentPage {
 
   // A component by the id the agent was given — or by its own, the one it
   // registered with.
+  // The components standing in an element — a panel just opened —, in the
+  // page's order: for a contract driving what it opened, as the agent would.
+  within(root: Element | null): AgentComponentProviderInterface[] {
+    return root ? this.components.filter((component) => component.el !== root && root.contains(component.el)) : [];
+  }
+
   get(id: string): AgentComponentProviderInterface | null {
     return this.byId.get(id) ?? this.components.find((component) => component.id === id) ?? null;
   }
