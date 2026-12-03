@@ -69,6 +69,13 @@ export default class AgentCursor {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   }
 
+  // The tab out of sight: no one to show a move to, and a browser that draws
+  // no frame and holds its timers back there — an act waiting on either
+  // would wait for the tab to be looked at again, the agent with it.
+  private get unseen(): boolean {
+    return document.hidden;
+  }
+
   // To the element — brought into view first —, at its middle, or a point
   // of the window. Resolves on arrival.
   // `label`: what the agent is doing, in a few words, shown beside the dot
@@ -91,7 +98,9 @@ export default class AgentCursor {
     const from = this.position ?? this.entry();
     this.el!.classList.add('agent-cursor--shown');
 
-    if (this.reducedMotion) {
+    if (this.unseen) {
+      this.place(point);
+    } else if (this.reducedMotion) {
       await this.jump(from, point);
     } else {
       await this.glide(from, point, size);
@@ -110,7 +119,7 @@ export default class AgentCursor {
 
     this.cancelIdle();
     this.el.classList.add('agent-cursor--pressed');
-    await this.wait(AgentCursor.PRESS_MS);
+    await this.wait(this.unseen ? 0 : AgentCursor.PRESS_MS);
     this.el.classList.remove('agent-cursor--pressed');
     this.scheduleIdle();
   }
@@ -182,10 +191,26 @@ export default class AgentCursor {
     this.el!.classList.add('agent-cursor--moving');
 
     await new Promise<void>((resolve) => {
+      // The tab put out of sight on the way: no frame will come, the move
+      // ends where it was going.
+      const hidden = () => {
+        if (document.hidden) {
+          finish();
+        }
+      };
+      const finish = () => {
+        document.removeEventListener('visibilitychange', hidden);
+        if (run === this.moving) {
+          this.place(to);
+        }
+        resolve();
+      };
+      document.addEventListener('visibilitychange', hidden);
+
       const frame = (now: number) => {
         // Another move started: this one gives way.
         if (run !== this.moving) {
-          resolve();
+          finish();
           return;
         }
 
@@ -202,10 +227,10 @@ export default class AgentCursor {
         history.unshift(point);
         this.drawTrail(history, t);
 
-        if (t < 1) {
+        if (t < 1 && !document.hidden) {
           requestAnimationFrame(frame);
         } else {
-          resolve();
+          finish();
         }
       };
 
@@ -282,8 +307,9 @@ export default class AgentCursor {
     const outside = rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth;
 
     if (outside) {
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: this.reducedMotion ? 'auto' : 'smooth' });
-      await this.wait(this.reducedMotion ? 0 : 320);
+      const instant = this.reducedMotion || this.unseen;
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: instant ? 'auto' : 'smooth' });
+      await this.wait(instant ? 0 : 320);
     }
 
     const box = el.getBoundingClientRect();
