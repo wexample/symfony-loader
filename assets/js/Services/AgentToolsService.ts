@@ -28,6 +28,7 @@ export const EVENT_AGENT_STOP = 'agent:stop';
 export const ERROR_STOPPED_BY_USER = 'stopped_by_user';
 export const ERROR_UNKNOWN_TOOL = 'unknown_tool';
 export const ERROR_COMPONENT_NOT_SHOWN = 'component_not_shown';
+export const ERROR_COMPONENT_REQUIRED = 'component_required';
 export const ERROR_UNKNOWN_ACTION = 'unknown_action';
 export const ERROR_QUERIES_REQUIRED = 'queries_required';
 export const ERROR_ADDRESS_REQUIRED = 'address_required';
@@ -493,8 +494,13 @@ export default class AgentToolsService extends AppService {
   // A component asked for that the page does not show, with the ones of its
   // kind it shows now — the id of what a view shows changes with it, a slot
   // editor's with the slot opened.
-  private componentNotShown(page: AgentPage, componentId: string): AgentToolError {
-    const type = componentId.split(/[:#]/)[0];
+  private componentNotShown(page: AgentPage, componentId: string | undefined): AgentToolError {
+    // Named none at all: no kind to look for, the page to read.
+    if (!componentId) {
+      return new AgentToolError(ERROR_COMPONENT_REQUIRED);
+    }
+
+    const type = String(componentId).split(/[:#]/)[0];
 
     return new AgentToolError(ERROR_COMPONENT_NOT_SHOWN, {
       component: componentId,
