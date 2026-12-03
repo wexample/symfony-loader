@@ -1,5 +1,5 @@
 import AgentHeldResults from '../Class/AgentHeldResults';
-import AgentTab from '../Class/AgentTab';
+import BrowserTab from '../Class/BrowserTab';
 import AgentNavigation from '../Class/AgentNavigation';
 import AgentPointer from '../Class/AgentPointer';
 import AgentCursor from '../Class/AgentCursor';
@@ -118,9 +118,9 @@ export default class AgentToolsService extends AppService {
 
   private callsRun: Set<string> = new Set();
 
-  // The tab this page stands in: a call is run in the tab its conversation
-  // names (`tab`, the one the person last wrote from), only shown in the others.
-  public readonly tab: AgentTab = new AgentTab();
+  // The tab this page stands in: a call is run in the tab it names (`tab`, the
+  // one the person last wrote from), only shown in the others.
+  public readonly tab: BrowserTab = BrowserTab.current();
 
   private components: Set<AgentComponentProviderInterface> = new Set();
 

@@ -16,7 +16,7 @@ export interface AgentToolAnnotationsInterface {
 // Absent for a call made by hand (the develop toolbar).
 export type AgentCallContext = {
   caller?: string;
-  // The tab the call is to be run in (AgentTab), as its conversation names it.
+  // The tab the call is to be run in (BrowserTab), as its message names it.
   tab?: string | null;
   // Not written in the calls' log: a reading of the page for whoever checks
   // it — the develop panel's own —, not a call worth following.
