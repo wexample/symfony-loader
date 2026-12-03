@@ -187,6 +187,12 @@ export default class AgentPage {
     const actions = Object.values(contract.actions ?? {})
       .filter((action) => !Array.isArray(exposure) || exposure.includes(action.name))
       .flatMap((action) => {
+        // Said not offered here (`null`) — a list no item of which is
+        // removed —: left out without a word. Unsaid, it was forgotten.
+        if (implementation[action.name] === null) {
+          return [];
+        }
+
         if (!implementation[action.name]) {
           console.warn(`"${component.view}" declares the agent action "${action.name}" and does not run it.`);
           return [];

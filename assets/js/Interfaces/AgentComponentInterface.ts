@@ -17,8 +17,10 @@ export interface AgentContractInterface {
   actions?: Record<string, AgentToolDefinition>;
 }
 
-// How a component runs the actions its contract declares, by name.
-export type AgentActionsImplementation = Record<string, (args: Record<string, any>, context?: AgentCallContext) => any | Promise<any>>;
+// How a component runs the actions its contract declares, by name — `null`
+// for one this instance does not offer: a contract says all a kind can do,
+// an instance what it was given to do.
+export type AgentActionsImplementation = Record<string, ((args: Record<string, any>, context?: AgentCallContext) => any | Promise<any>) | null>;
 
 // A component of the page as the agent tools read it, whatever draws it — a
 // render node of the loader, a vue —: where it stands, what it says of itself,
