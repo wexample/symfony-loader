@@ -12,6 +12,8 @@
 // The page stays usable: frames let clicks through, but their tags. To pick
 // a component by pointing at it, the picker: the next click on the page selects
 // what is under it instead of pressing it (Escape leaves it).
+import AgentPage from '../js/Class/AgentPage';
+
 const FRAMES_REFRESH_MS = 600;
 
 // The room a frame's tag takes above it.
@@ -57,9 +59,10 @@ export default {
         return rows;
       }
 
-      // Found as find_components finds: any of the texts, in its kind, label or description.
+      // Found as find_components finds: any of the texts, in its kind, label,
+      // description or the values of its state.
       return rows
-        .filter((row) => needles.some((needle) => `${row.type} ${row.label ?? ''} ${row.description ?? ''}`.toLowerCase().includes(needle)))
+        .filter((row) => needles.some((needle) => `${row.type} ${row.label ?? ''} ${row.description ?? ''} ${AgentPage.valuesOf(row.state).join(' ')}`.toLowerCase().includes(needle)))
         .map((row) => ({ ...row, depth: 0, found: true }));
     },
 

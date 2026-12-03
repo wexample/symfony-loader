@@ -97,6 +97,20 @@ export default class AgentPage {
     }
   }
 
+  // The values a state holds, however deep: what the user reads of it —
+  // found by find_components, and by the develop panel's search.
+  static valuesOf(state: unknown): string[] {
+    if (state === null || state === undefined) {
+      return [];
+    }
+
+    if (typeof state === 'object') {
+      return Object.values(state).flatMap((value) => AgentPage.valuesOf(value));
+    }
+
+    return [String(state)];
+  }
+
   private static slug(text: string): string {
     return text
       .normalize('NFKD')
@@ -251,6 +265,18 @@ export default class AgentPage {
     return Boolean(this.describe(component)) && this.isSeen(component);
   }
 
+  // The ids of what the page shows the agent now, in the page's order.
+  shownIds(): string[] {
+    return this.components
+      .filter((component) => this.isShown(component))
+      .map((component) => this.idOf(component));
+  }
+
+  // Whether something shown is still bringing what it shows.
+  busy(): boolean {
+    return this.components.some((component) => this.isShown(component) && component.isAgentBusy());
+  }
+
   // Whether the user sees a component now, as what holds it says
   // (`isAgentChildShown`): each of them, up to the page's top. Said by the
   // components, not read from the document — a container knows whether it
@@ -265,16 +291,20 @@ export default class AgentPage {
     return this.components.filter((component) => this.describe(component) && !this.isSeen(component) && this.nearestShownAncestor(component) === from).length;
   }
 
-  // The exposed components whose kind, label or description holds one of the
-  // texts — the same thing said in several languages: a label left
-  // untranslated is found all the same —, each with the way to it.
+  // The exposed components whose kind, label, description or state holds one
+  // of the texts — the same thing said in several languages: a label left
+  // untranslated is found all the same —, each with the way to it. Its state
+  // by its values, not its keys: a graph naming its slots there is found by
+  // a slot's title.
   find(queries: string[], type?: string): AgentPageComponent[] {
     const needles = queries.map((query) => query.trim().toLowerCase()).filter(Boolean);
 
     return this.components
       .filter((component) => {
         const described = this.describe(component);
-        const text = described ? `${described.type} ${described.label ?? ''} ${described.description ?? ''}`.toLowerCase() : '';
+        const text = described
+          ? `${described.type} ${described.label ?? ''} ${described.description ?? ''} ${AgentPage.valuesOf(component.getAgentState()).join(' ')}`.toLowerCase()
+          : '';
 
         return described
           && this.isSeen(component)

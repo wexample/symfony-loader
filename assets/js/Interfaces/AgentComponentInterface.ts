@@ -33,6 +33,9 @@ export interface AgentComponentProviderInterface {
   getAgentActions(): AgentActionsImplementation;
   getAgentState(): Record<string, any> | undefined;
   getAgentLabel(): string | undefined;
+  // Whether it is still bringing what it shows — a slot being fetched —: the
+  // page an action changed is read once none of those shown is.
+  isAgentBusy(): boolean;
   // Whether a component it holds is shown to the user now: a folded container, a
   // closed menu say no — what they hold is then not given to the agent, who
   // is told how many components there are and opens it as the user would.

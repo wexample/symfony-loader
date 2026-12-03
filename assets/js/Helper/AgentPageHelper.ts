@@ -127,3 +127,38 @@ export function agentPageFold(nodes: AgentPageNode[], budget: number = AGENT_PAG
 
   return fold(nodes, 0);
 }
+
+// How many components that appeared, or went, an action's answer names.
+export const AGENT_PAGE_CHANGE_BUDGET = 30;
+
+export type AgentPageChange = {
+  appeared?: string[];
+  gone?: string[];
+  // How many more appeared, or went, than are named.
+  more?: number;
+};
+
+// What an action changed of the page: the components shown after it that
+// were not before, the ones gone — for the agent to go on from the ids it
+// now holds, without reading the page again. Null when nothing did.
+export function agentPageChange(before: string[], after: string[]): AgentPageChange | null {
+  const was = new Set(before);
+  const is = new Set(after);
+  const appeared = after.filter((id) => !was.has(id));
+  const gone = before.filter((id) => !is.has(id));
+
+  if (!appeared.length && !gone.length) {
+    return null;
+  }
+
+  const named = appeared.slice(0, AGENT_PAGE_CHANGE_BUDGET);
+  const left = Math.max(AGENT_PAGE_CHANGE_BUDGET - named.length, 0);
+  const goneNamed = gone.slice(0, left);
+  const more = appeared.length + gone.length - named.length - goneNamed.length;
+
+  return {
+    ...(named.length ? { appeared: named } : {}),
+    ...(goneNamed.length ? { gone: goneNamed } : {}),
+    ...(more ? { more } : {}),
+  };
+}

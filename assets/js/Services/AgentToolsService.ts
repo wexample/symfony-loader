@@ -6,7 +6,7 @@ import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent } from '../Class/AgentPage';
-import { AGENT_PAGE_BUDGET, agentPageCompact, agentPageFold, type AgentPageNode, type AgentPageType } from '../Helper/AgentPageHelper';
+import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, type AgentPageNode, type AgentPageType } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
@@ -23,6 +23,12 @@ export const TOOL_NAVIGATE = 'navigate';
 export const EVENT_AGENT_STOP = 'agent:stop';
 
 // What an agent says it is doing, shown beside its pointer.
+// How the page an action changed is waited for: read every step, settled
+// once what it shows has held still that long, given up on after the last.
+const AGENT_SETTLE_STEP_MS = 100;
+const AGENT_SETTLE_STILL_MS = 250;
+const AGENT_SETTLE_MAX_MS = 5000;
+
 const LABEL_DESCRIPTION = 'What you are doing, in a few words in the page\'s language — "Archiving the report": shown beside your pointer while you do it.';
 
 // What a call made after the user stopped the agent is answered.
@@ -141,7 +147,7 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_ACT,
-      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes.`,
+      description: `Runs an action on a component of the page, both named as ${TOOL_INSPECT} returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once the page has settled (\`page\`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -159,7 +165,7 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_FIND,
-      description: `Finds, among the components the user sees now, those whose kind, label or description holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). The page is a tree folded as the user sees it: what is inside a closed menu, a tab not shown, a folded part is not found until what holds it is opened. Nothing found does not mean it is not in the page, and asking again finds nothing again: read the page with ${TOOL_INSPECT} — the components holding others not seen say how many (\`hidden\`) —, open the one that should hold it, then look again. It finds components, not what they hold — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them, which ${TOOL_INSPECT} lists. Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing in sight.`,
+      description: `Finds, among the components the user sees now, those whose kind, label, description or state holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). The page is a tree folded as the user sees it: what is inside a closed menu, a tab not shown, a folded part is not found until what holds it is opened. Nothing found does not mean it is not in the page, and asking again finds nothing again: read the page with ${TOOL_INSPECT} — the components holding others not seen say how many (\`hidden\`) —, open the one that should hold it, then look again. It finds components, not what they hold — the rows of a table, the slots of a graph, the entries of a list —: the component holding them is found when its state names them, and they are read and acted on through its actions. Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing in sight.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -180,7 +186,7 @@ export default class AgentToolsService extends AppService {
           .filter(Boolean);
 
         if (!queries.length) {
-          throw new Error('find_components needs queries: the texts looked for in the components\' kind, label or description.');
+          throw new Error('find_components needs queries: the texts looked for in the components\' kind, label, description or state.');
         }
 
         return this.page().find(queries, args.type);
@@ -576,11 +582,63 @@ export default class AgentToolsService extends AppService {
     // chevron (AgentPage.actionHandle) —, for an action that changes the page: the
     // user sees what is about to change. One that only reads or shows —
     // `rows`, `point` — moves no hand: the hand means the agent acts.
-    if (!action.annotations?.readOnlyHint) {
-      await this.cursor.moveTo(page.actionHandle(component, actionName, args).el, { label });
+    if (action.annotations?.readOnlyHint) {
+      return await action.execute(args, context);
     }
 
-    return await action.execute(args, context);
+    await this.cursor.moveTo(page.actionHandle(component, actionName, args).el, { label });
+
+    const before = page.shownIds();
+    const result = this.withSubmit(page, component, await action.execute(args, context));
+    const change = agentPageChange(before, (await this.settled()).shownIds());
+
+    if (!change) {
+      return result;
+    }
+
+    return result && typeof result === 'object' && !Array.isArray(result)
+      ? { ...result, page: change }
+      : { ...(result !== undefined ? { result } : {}), page: change };
+  }
+
+  // A write the page holds but has not saved (`saved: false`, a field of a
+  // form) names what saves it: the nearest component holding it that offers
+  // `submit`.
+  private withSubmit(page: AgentPage, component: AgentComponentProviderInterface, result: any): any {
+    if (!result || typeof result !== 'object' || result.saved !== false) {
+      return result;
+    }
+
+    const form = page.ancestors(component)
+      .find((ancestor) => page.describe(ancestor)?.actions.some((action) => action.name === 'submit'));
+
+    return form ? { ...result, submit: page.idOf(form) } : result;
+  }
+
+  // The page once an action's effects have landed: what it shows has stopped
+  // changing, and nothing shown is still bringing its content — a slot being
+  // fetched (`isAgentBusy`). Given up on after a while: the page as it is then.
+  private async settled(): Promise<AgentPage> {
+    const until = Date.now() + AGENT_SETTLE_MAX_MS;
+    let shown = '';
+    let since = Date.now();
+
+    for (;;) {
+      await new Promise((resolve) => setTimeout(resolve, AGENT_SETTLE_STEP_MS));
+      const page = this.page();
+      const ids = page.shownIds().join('\n');
+
+      if (ids !== shown) {
+        shown = ids;
+        since = Date.now();
+      } else if (!page.busy() && Date.now() - since >= AGENT_SETTLE_STILL_MS) {
+        return page;
+      }
+
+      if (Date.now() >= until) {
+        return page;
+      }
+    }
   }
 
   // Each container holding a component, the outermost first, makes way for it;
