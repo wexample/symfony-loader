@@ -128,6 +128,26 @@ export function agentPageFold(nodes: AgentPageNode[], budget: number = AGENT_PAG
   return fold(nodes, 0);
 }
 
+// How a reading of the page reads, said with it and only for what it holds
+// — parts not seen, parts left out, knowledge named —: the tool's
+// description is sent with every turn, a note only when it applies.
+export function agentPageNotes(reading: { types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number }): string[] {
+  const holds = { hidden: Boolean(reading.hidden), inside: false, knowledge: Object.values(reading.types).some((type) => type.knowledge?.length) };
+  const visit = (nodes: AgentPageNode[]): void => nodes.forEach((node) => {
+    holds.hidden = holds.hidden || Boolean(node.hidden);
+    holds.inside = holds.inside || Boolean(node.inside);
+    holds.knowledge = holds.knowledge || Boolean(node.knowledge?.length);
+    visit(node.children ?? []);
+  });
+  visit(reading.components);
+
+  return [
+    ...(holds.hidden ? ['`hidden`: components the user does not see now — a closed menu, a tab not shown, a folded part. Open what holds them as the user would, then read again.'] : []),
+    ...(holds.inside ? ['`inside`: parts left out of this reading, for its length. Read that component alone (`component`) to see them.'] : []),
+    ...(holds.knowledge ? ['`knowledge`: keys of what the application knows of a component — read them with read_knowledge, when it is offered, before acting on what you do not know well.'] : []),
+  ];
+}
+
 // How many components that appeared, or went, an action's answer names.
 export const AGENT_PAGE_CHANGE_BUDGET = 30;
 

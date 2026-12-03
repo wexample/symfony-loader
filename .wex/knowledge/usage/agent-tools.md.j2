@@ -8,11 +8,13 @@ An agent talking to the user from a chat of the page — Syrtis, Claude through 
 
 | Tool | What it does |
 |---|---|
-| `inspect_page({component?, depth?})` | The page as a tree: `{title, address, locale, types, components}` — the title and address only when the page is read whole, where the agent learns where the user is — each kind described once in `types` (description, actions and their schemas), each component with its id, kind, label, state and the names of its actions. A page of more than 80 components is read down to the deepest level that fits, what lies below counted on its holder (`inside`): `AgentPageHelper`. |
+| `inspect_page({component?, depth?})` | The page as a tree: `{title, address, locale, types, components}` — the title and address only when the page is read whole, where the agent learns where the user is — each kind described once in `types` (description, actions and their schemas), each component with its id, kind, label, state and the names of its actions. A page of more than 80 components is read down to the deepest level that fits, what lies below counted on its holder (`inside`): `AgentPageHelper`. How the answer reads is said in it, for what it holds only (`notes`: `hidden`, `inside`, `knowledge`). |
 | `act({component, action, arguments})` | Runs an action of a component. |
-| `find_components({queries, type?})` | Among the components the user sees, those whose kind, label, description or state — its values — holds one of the texts, each with the way to it from the top of the page. Nothing found may be folded away: the description sends the agent to `inspect_page` (`hidden`) to open what holds it. |
+| `find_components({queries, type?})` | Among the components the user sees, those whose kind, label, description or state — its values — holds one of the texts, each with the way to it from the top of the page (`{components}`). Nothing found may be folded away: the answer then says so (`note`), and sends the agent to `inspect_page` to open what holds it. |
 | `focus({components})` | Shows the user components of the page: unfolds what hides them, scrolls to the first, frames them all. |
 | `navigate({url})` | Off where an application says so (`disabled: [navigate]`). Opens a page of the application by its address — a link's, a menu item's, or as the server's `list_pages` gives it, its `{parameters}` filled in —, answered from the page reached. An address elsewhere, or with a parameter left unfilled, is refused. |
+
+A tool's description is sent to the model with every turn: it says what the tool is for, in a line, and no more. How its answer reads is said in the answer, where and when it applies — a note with a reading that holds hidden parts, with a search that found nothing, an error naming what exists instead.
 
 A call reaches the page as a message of the conversation; `AgentToolsService.run(callId, name, args, context)` runs it once whatever publishes it twice, and the chat sends the answer back. `context.caller` names the conversation, so that what a tool leaves in the page — a frame — is that agent's beside another's.
 

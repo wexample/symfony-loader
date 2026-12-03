@@ -6,7 +6,7 @@ import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent } from '../Class/AgentPage';
-import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, type AgentPageNode, type AgentPageType } from '../Helper/AgentPageHelper';
+import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, agentPageNotes, type AgentPageNode, type AgentPageType } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
@@ -25,6 +25,10 @@ export const EVENT_AGENT_STOP = 'agent:stop';
 // What an agent says it is doing, shown beside its pointer.
 // What names a component to an agent, said where it fills one in.
 const COMPONENT_ID_DESCRIPTION = 'The id of a component, exactly as a tool gave it — inspect_page, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call inspect_page first.';
+
+// Said with a search that found nothing, rather than in the tool's
+// description: only then does it matter.
+const FIND_NOTHING_NOTE = `Nothing found among what the user sees now — which does not mean it is not in the page, and asking again finds nothing again. It may be inside a closed menu, a tab not shown, a folded part: read the page (${TOOL_INSPECT}), open what should hold it, then look again. Or it is something a component holds — a row of a table, a slot of a graph, an entry of a list —: those are read and acted on through the actions of the component holding them.`;
 
 const LABEL_DESCRIPTION = 'What you are doing, in a few words in the page\'s language — "Archiving the report": shown beside your pointer while you do it.';
 
@@ -130,7 +134,10 @@ export default class AgentToolsService extends AppService {
     // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      description: `Describes the page the user is looking at: its title and address, the language it is shown in, and the components it shows, nested as they are in the page. Each kind of component is described once (\`types\`: what it is, its actions and their arguments); each component gives its id, its kind, its label, its state and the names of the actions ${TOOL_ACT} may run on it. A long page is read down to where it fits: a component whose parts are left out says how many (\`inside\`) — read it alone (\`component\`) to see them. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them. A component may name what the application knows of it (\`knowledge\`): keys to read with read_knowledge, when it is offered, before acting on what you do not know well.`,
+      // Short: what it is for, and that the ids and actions `act` takes come
+      // from it. How its answer reads is said in the answer, where it applies
+      // (agentPageNotes) — a description is sent with every turn.
+      description: 'The page the user is on: its components, with their ids, states and actions.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -162,7 +169,8 @@ export default class AgentToolsService extends AppService {
 
     this.register(this, {
       name: TOOL_FIND,
-      description: `Finds, among the components the user sees now, those whose kind, label, description or state holds one of the texts asked, each with its id, its state, its actions and the way to it from the top of the page (what holds it, the nearest first). The page is a tree folded as the user sees it: what is inside a closed menu, a tab not shown, a folded part is not found until what holds it is opened. Nothing found does not mean it is not in the page, and asking again finds nothing again: read the page with ${TOOL_INSPECT} — the components holding others not seen say how many (\`hidden\`) —, open the one that should hold it, then look again. It finds components, not what they hold — the rows of a table, the slots of a graph, the entries of a list —: the component holding them is found when its state names them, and they are read and acted on through its actions. Labels are in the page's language (${TOOL_INSPECT} says which), and one may be left untranslated: ask for the same thing in the user's words, in the page's language and in English at once — ["compte", "mon compte", "account"]. Cheaper than ${TOOL_INSPECT} when looking for one thing in sight.`,
+      // Short too: what finding nothing means is said when nothing is found.
+      description: `Finds components the user sees by a text in their kind, label, description or state: cheaper than ${TOOL_INSPECT} when looking for one thing.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -186,7 +194,9 @@ export default class AgentToolsService extends AppService {
           throw new Error('find_components needs queries: the texts looked for in the components\' kind, label, description or state.');
         }
 
-        return this.page().find(queries, args.type);
+        const components = this.page().find(queries, args.type);
+
+        return { components, ...(components.length ? {} : { note: FIND_NOTHING_NOTE }) };
       },
     });
 
@@ -508,7 +518,7 @@ export default class AgentToolsService extends AppService {
   // The page, or one component and what it holds, as the agent reads it:
   // the kinds described once, a long page read down to where it fits
   // (AgentPageHelper).
-  private inspect(componentId: string | undefined, depth: number): { title?: string; address?: string; locale: string; types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number } {
+  private inspect(componentId: string | undefined, depth: number): { title?: string; address?: string; locale: string; types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number; notes?: string[] } {
     const page = this.page();
     const from = componentId ? page.get(componentId) : null;
 
@@ -522,12 +532,18 @@ export default class AgentToolsService extends AppService {
     // The page itself — its title, its address — when it is read whole: what
     // the agent is told of where the user is, rather than an address handed
     // with each message, whose ids it would take for components'.
-    return {
-      ...(from ? {} : { title: document.title, address: `${location.pathname}${location.search}` }),
-      locale: document.documentElement.lang,
+    const reading = {
       types,
       components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
       ...(hidden ? { hidden } : {}),
+    };
+    const notes = agentPageNotes(reading);
+
+    return {
+      ...(from ? {} : { title: document.title, address: `${location.pathname}${location.search}` }),
+      locale: document.documentElement.lang,
+      ...reading,
+      ...(notes.length ? { notes } : {}),
     };
   }
 
