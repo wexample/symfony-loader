@@ -56,17 +56,6 @@ export default class AgentPage {
       }
     }
 
-    // What a component holds outside its element — a dock's zones, beside
-    // the bar it is drawn as —: what stands there is the component's, as
-    // what stands in its element is.
-    for (const component of this.components) {
-      for (const held of component.getAgentHeldElements?.() ?? []) {
-        if (held?.isConnected && !this.byEl.has(held)) {
-          this.byEl.set(held, component);
-        }
-      }
-    }
-
     for (const component of this.components) {
       let el = component.el.parentElement;
       let parent: AgentComponentProviderInterface | null = null;
