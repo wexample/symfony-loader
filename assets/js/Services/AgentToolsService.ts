@@ -130,7 +130,7 @@ export default class AgentToolsService extends AppService {
     // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      description: `Describes the page the user is looking at: the language it is shown in, and the components it shows, nested as they are in the page. Each kind of component is described once (\`types\`: what it is, its actions and their arguments); each component gives its id, its kind, its label, its state and the names of the actions ${TOOL_ACT} may run on it. A long page is read down to where it fits: a component whose parts are left out says how many (\`inside\`) — read it alone (\`component\`) to see them. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them. A component may name what the application knows of it (\`knowledge\`): keys to read with read_knowledge, when it is offered, before acting on what you do not know well.`,
+      description: `Describes the page the user is looking at: its title and address, the language it is shown in, and the components it shows, nested as they are in the page. Each kind of component is described once (\`types\`: what it is, its actions and their arguments); each component gives its id, its kind, its label, its state and the names of the actions ${TOOL_ACT} may run on it. A long page is read down to where it fits: a component whose parts are left out says how many (\`inside\`) — read it alone (\`component\`) to see them. Only what the user sees now: a component holding others the user does not see — a menu closed, a tab not shown, a part folded — says how many (\`hidden\`); open it as the user would, then read it again. Labels are in the page's language, as the user reads them. A component may name what the application knows of it (\`knowledge\`): keys to read with read_knowledge, when it is offered, before acting on what you do not know well.`,
       inputSchema: {
         type: 'object',
         properties: {
@@ -508,7 +508,7 @@ export default class AgentToolsService extends AppService {
   // The page, or one component and what it holds, as the agent reads it:
   // the kinds described once, a long page read down to where it fits
   // (AgentPageHelper).
-  private inspect(componentId: string | undefined, depth: number): { locale: string; types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number } {
+  private inspect(componentId: string | undefined, depth: number): { title?: string; address?: string; locale: string; types: Record<string, AgentPageType>; components: AgentPageNode[]; hidden?: number } {
     const page = this.page();
     const from = componentId ? page.get(componentId) : null;
 
@@ -519,7 +519,11 @@ export default class AgentToolsService extends AppService {
     const hidden = page.hiddenUnder(from);
     const { types, components } = agentPageCompact(page.tree(from, Infinity));
 
+    // The page itself — its title, its address — when it is read whole: what
+    // the agent is told of where the user is, rather than an address handed
+    // with each message, whose ids it would take for components'.
     return {
+      ...(from ? {} : { title: document.title, address: `${location.pathname}${location.search}` }),
       locale: document.documentElement.lang,
       types,
       components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),

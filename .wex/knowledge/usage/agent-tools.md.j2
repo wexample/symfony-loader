@@ -8,7 +8,7 @@ An agent talking to the user from a chat of the page — Syrtis, Claude through 
 
 | Tool | What it does |
 |---|---|
-| `inspect_page({component?, depth?})` | The page as a tree: `{locale, types, components}` — each kind described once in `types` (description, actions and their schemas), each component with its id, kind, label, state and the names of its actions. A page of more than 80 components is read down to the deepest level that fits, what lies below counted on its holder (`inside`): `AgentPageHelper`. |
+| `inspect_page({component?, depth?})` | The page as a tree: `{title, address, locale, types, components}` — the title and address only when the page is read whole, where the agent learns where the user is — each kind described once in `types` (description, actions and their schemas), each component with its id, kind, label, state and the names of its actions. A page of more than 80 components is read down to the deepest level that fits, what lies below counted on its holder (`inside`): `AgentPageHelper`. |
 | `act({component, action, arguments})` | Runs an action of a component. |
 | `find_components({queries, type?})` | Among the components the user sees, those whose kind, label, description or state — its values — holds one of the texts, each with the way to it from the top of the page. Nothing found may be folded away: the description sends the agent to `inspect_page` (`hidden`) to open what holds it. |
 | `focus({components})` | Shows the user components of the page: unfolds what hides them, scrolls to the first, frames them all. |
