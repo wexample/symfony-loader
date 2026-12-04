@@ -145,12 +145,14 @@ class AgentPageReadingService
                     // A schema saying nothing — an object of no property — is left out.
                     ...((array) ($schema['properties'] ?? []) || ($schema['required'] ?? []) ? ['inputSchema' => $schema] : []),
                     ...(($action['annotations'] ?? []) ? ['annotations' => $action['annotations']] : []),
+                    ...(isset($action['intent']) ? ['intent' => $action['intent']] : []),
                 ];
             }
 
             $types[$type] = [
                 ...(($contract['description'] ?? null) ? ['description' => $contract['description']] : []),
                 ...(($contract['knowledge'] ?? []) ? ['knowledge' => $contract['knowledge']] : []),
+                ...(($contract['scope'] ?? []) ? ['scope' => $contract['scope']] : []),
                 // Empty, an object all the same: `[]` is a list to whoever reads the JSON.
                 'actions' => $actions ?: new \stdClass(),
             ];

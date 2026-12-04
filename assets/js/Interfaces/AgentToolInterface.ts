@@ -41,6 +41,9 @@ export type AgentCallRecord = {
 // What is said of a tool, or of a component's action: everything but the way
 // it runs.
 export type AgentToolDefinition = {
+  // What it does, as an agent picks its tools by it: `read`, `view` (what is
+  // shown, no data), `edit`, `destroy` — said by the server (AgentContractService).
+  intent?: 'read' | 'view' | 'edit' | 'destroy';
   name: string;
   description: string;
   // A JSON schema of the arguments, `type: object` at its root.

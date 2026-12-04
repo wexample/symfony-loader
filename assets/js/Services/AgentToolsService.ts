@@ -35,6 +35,11 @@ export const ERROR_COMPONENT_NOT_SHOWN = 'component_not_shown';
 export const ERROR_COMPONENT_REQUIRED = 'component_required';
 export const ERROR_UNKNOWN_ACTION = 'unknown_action';
 export const ERROR_QUERIES_REQUIRED = 'queries_required';
+export const ERROR_UNKNOWN_INTENT = 'unknown_intent';
+export const ERROR_UNKNOWN_SCOPE = 'unknown_scope';
+
+// What an action does, as a reading is narrowed by it (AgentContractService).
+const AGENT_INTENTS = ['read', 'view', 'edit', 'destroy'];
 export const ERROR_ADDRESS_REQUIRED = 'address_required';
 export const ERROR_ADDRESS_PARAMETER_UNFILLED = 'address_parameter_unfilled';
 export const ERROR_ADDRESS_ELSEWHERE = 'address_elsewhere';
@@ -142,7 +147,7 @@ export default class AgentToolsService extends AppService {
     // and what may be done to it — where a component sits is read from the tree.
     this.register(this, {
       name: TOOL_INSPECT,
-      execute: (args) => this.inspect(args.component, args.depth ?? Infinity),
+      execute: (args) => this.inspect(args.component, args.depth ?? Infinity, this.lensOf(args)),
     });
 
     this.register(this, {
@@ -160,13 +165,16 @@ export default class AgentToolsService extends AppService {
           .map((query) => String(query ?? '').trim())
           .filter(Boolean);
 
-        if (!queries.length) {
+        const lens = this.lensOf(args);
+
+        // Nothing looked for, nothing narrowed: no answer worth giving.
+        if (!queries.length && !lens.intent && !lens.scope) {
           throw new AgentToolError(ERROR_QUERIES_REQUIRED);
         }
 
         // As a reading of the page: what the page knows, the contracts named
         // for the server to join (agentPageCompact).
-        return agentPageCompact(this.page().find(queries, args.type));
+        return agentPageCompact(this.page().focusOn(lens).find(queries, args.type));
       },
     });
 
@@ -472,8 +480,8 @@ export default class AgentToolsService extends AppService {
   // The page, or one component and what it holds, as the agent reads it:
   // the kinds described once, a long page read down to where it fits
   // (AgentPageHelper).
-  private inspect(componentId: string | undefined, depth: number): { title?: string; address?: string; locale: string; contracts: Record<string, string>; components: AgentPageNode[]; hidden?: number } {
-    const page = this.page();
+  private inspect(componentId: string | undefined, depth: number, lens: { intent?: string; scope?: string } = {}): { title?: string; address?: string; locale: string; contracts: Record<string, string>; components: AgentPageNode[]; hidden?: number } {
+    const page = this.page().focusOn(lens);
     const from = componentId ? page.get(componentId) : null;
 
     if (componentId && !from) {
@@ -528,6 +536,32 @@ export default class AgentToolsService extends AppService {
     }
 
     return links;
+  }
+
+  // What a reading is narrowed to, as asked: an intent of those there are,
+  // a scope the page shows — any other answered with those there are.
+  private lensOf(args: Record<string, any>): { intent?: string; scope?: string } {
+    const lens: { intent?: string; scope?: string } = {};
+
+    if (args.intent !== undefined && args.intent !== null && args.intent !== '') {
+      if (!AGENT_INTENTS.includes(args.intent)) {
+        throw new AgentToolError(ERROR_UNKNOWN_INTENT, { intent: args.intent, intents: AGENT_INTENTS });
+      }
+
+      lens.intent = args.intent;
+    }
+
+    if (args.scope !== undefined && args.scope !== null && args.scope !== '') {
+      const scopes = this.page().scopes();
+
+      if (!scopes.includes(args.scope)) {
+        throw new AgentToolError(ERROR_UNKNOWN_SCOPE, { scope: args.scope, scopes });
+      }
+
+      lens.scope = args.scope;
+    }
+
+    return lens;
   }
 
   // A component asked for that the page does not show, with the ones of its

@@ -14,6 +14,9 @@ export interface AgentContractInterface {
   // What the application knows of it: keys of its knowledge base, read with
   // the server's `read_knowledge`.
   knowledge?: string[];
+  // What part of the application it serves — the scenario's editing, the
+  // navigation —: none, the one of what holds it on the page.
+  scope?: string[];
   actions?: Record<string, AgentToolDefinition>;
 }
 

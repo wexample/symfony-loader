@@ -21,6 +21,13 @@ tools:
           type: integer
           minimum: 0
           description: "Leave it out: the page is read as deep as it fits. Give it only to read fewer levels."
+        intent:
+          type: string
+          enum: [read, view, edit, destroy]
+          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all."
+        scope:
+          type: string
+          description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
 
   act:
     description: "Runs an action on a component of the page, both named as inspect_page returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (`page`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers `saved: false` with the component that saves it (`submit`): not a failure — call its `submit` when the user asked to save."
@@ -41,7 +48,7 @@ tools:
       required: [component, action]
 
   find_components:
-    description: "Finds components the user sees by a text in their kind, label, description or state: cheaper than inspect_page when looking for one thing."
+    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent: cheaper than inspect_page when looking for one thing, or one part of the page."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -50,11 +57,17 @@ tools:
           type: array
           items:
             type: string
-          description: "The texts looked for, any of them finding a component: the same thing in the user's words, the page's language and English."
+          description: "The texts looked for, any of them finding a component: the same thing in the user's words, the page's language and English. None needed with a `scope` or an `intent`."
         type:
           type: string
           description: "Only components of this kind: \"menu-item\", \"switch\"…"
-      required: [queries]
+        intent:
+          type: string
+          enum: [read, view, edit, destroy]
+          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all."
+        scope:
+          type: string
+          description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
 
   focus:
     description: "Shows the user components of the page: opens what hides them — a folded menu, a closed group —, scrolls to the first and outlines them all, until the user does something in the page or this tool is called again. Called with no component, takes the outlines back. Changes nothing else."

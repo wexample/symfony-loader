@@ -2,6 +2,8 @@
 
 namespace Wexample\SymfonyLoader\Service;
 
+use InvalidArgumentException;
+
 use stdClass;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
@@ -41,6 +43,19 @@ class AgentContractService
      * on the server, never handed to a page as a text to send back.
      */
     final public const string OPTION_AGENT_CONTRACT = 'agent_contract';
+
+    /**
+     * What an action does, as an agent picks its tools by it (`intent`):
+     * reads and changes nothing; changes what is shown and no data — opens,
+     * selects, moves through pages —; changes data; takes data away. Said
+     * on the action, else read from its hints (`readOnlyHint`,
+     * `destructiveHint`), else a change of data.
+     */
+    final public const string INTENT_READ = 'read';
+    final public const string INTENT_VIEW = 'view';
+    final public const string INTENT_EDIT = 'edit';
+    final public const string INTENT_DESTROY = 'destroy';
+    final public const array INTENTS = [self::INTENT_READ, self::INTENT_VIEW, self::INTENT_EDIT, self::INTENT_DESTROY];
 
     /**
      * The files already read, by view, with the time they were read at: one
@@ -111,11 +126,18 @@ class AgentContractService
         // description — its own keys, else the contract it extends.
         $knowledge = array_values(array_filter(array_map(strval(...), (array) ($declaration['knowledge'] ?? $parent['knowledge'] ?? []))));
 
+        // What part of the application it serves (`scope`) — the scenario's
+        // editing, the navigation… —, by which an agent narrows a reading:
+        // its own, else the contract it extends; a component that says none
+        // takes the one of what holds it, on the page.
+        $scope = array_values(array_filter(array_map(strval(...), (array) ($declaration['scope'] ?? $parent['scope'] ?? []))));
+
         return [
             'type' => $declaration['type'] ?? $parent['type'] ?? null,
             'view' => $view,
             'description' => $declaration['description'] ?? $parent['description'] ?? null,
             ...($knowledge ? ['knowledge' => $knowledge] : []),
+            ...($scope ? ['scope' => $scope] : []),
             'actions' => $actions,
         ];
     }
@@ -208,11 +230,23 @@ class AgentContractService
             ? new stdClass()
             : $schema['properties'];
 
+        $annotations = $action['annotations'] ?? [];
+        $intent = $action['intent'] ?? match (true) {
+            (bool) ($annotations['readOnlyHint'] ?? false) => self::INTENT_READ,
+            (bool) ($annotations['destructiveHint'] ?? false) => self::INTENT_DESTROY,
+            default => self::INTENT_EDIT,
+        };
+
+        if (! in_array($intent, self::INTENTS, true)) {
+            throw new InvalidArgumentException(sprintf('The agent action "%s" says an intent "%s" there is not: %s.', $name, $intent, implode(', ', self::INTENTS)));
+        }
+
         return array_filter([
             'name' => $name,
             'description' => $action['description'] ?? null,
             'inputSchema' => $schema,
             'annotations' => $action['annotations'] ?? null,
+            'intent' => $intent,
         ], fn (mixed $value) => null !== $value);
     }
 }
