@@ -3,7 +3,6 @@
 namespace Wexample\SymfonyLoader\Service;
 
 use InvalidArgumentException;
-
 use stdClass;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
