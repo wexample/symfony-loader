@@ -24,7 +24,7 @@ tools:
         intent:
           type: string
           enum: [read, view, edit, destroy]
-          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all."
+          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all — always, when looking for how to change something: a change most often needs something opened first (`view`)."
         scope:
           type: string
           description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
@@ -48,7 +48,7 @@ tools:
       required: [component, action]
 
   find_components:
-    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent: cheaper than inspect_page when looking for one thing, or one part of the page."
+    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent: cheaper than inspect_page when looking for one thing, or one part of the page. It finds components, never what one holds — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them, which inspect_page lists."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -64,7 +64,7 @@ tools:
         intent:
           type: string
           enum: [read, view, edit, destroy]
-          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all."
+          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all — always, when looking for how to change something: a change most often needs something opened first (`view`)."
         scope:
           type: string
           description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
