@@ -9,7 +9,7 @@
 # AgentContractService.
 tools:
   inspect_page:
-    description: "The page the user is on: its components, with their ids, states and actions, and the plain links of its text (`links`: their words and addresses, followed with navigate)."
+    description: "The page the user is on: its components, with their ids, states and actions, and the plain links of its text (`links`: their words and addresses, followed with navigate). In its answer, `hidden`: how many components the user does not see now — a closed menu, a tab not shown, a folded part —: open what holds them as the user would, then read again; `inside`: how many parts were left out for their length: read that component alone (`component`)."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -48,7 +48,7 @@ tools:
       required: [component, action]
 
   find_components:
-    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent: cheaper than inspect_page when looking for one thing, or one part of the page. It finds components, never what one holds — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them, which inspect_page lists."
+    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent: cheaper than inspect_page when looking for one thing, or one part of the page. It finds components, never what one holds — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them, which inspect_page lists. An empty `components`: nothing among what the user sees now — read the page and open what should hold it."
     annotations:
       readOnlyHint: true
     input_schema:
