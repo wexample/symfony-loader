@@ -13,6 +13,7 @@
         <span class="develop-agent-tools__spacer"></span>
         <template v-if="tab === 'page'">
             <span v-if="inspection" class="develop-agent-tools__hint">{{ 'inspection.locale' | vue_key }}</span>
+            <span v-if="inspection" class="develop-agent-tools__hint" title="The reading as inspect_page gives it, narrowed as the panel is: its length in characters">{{ 'inspectionSize()' | vue_key }} chars</span>
             <button class="develop-agent-tools__run" :class="picking ? 'develop-agent-tools__run--active' : ''" title="Pick a component on the page: the next click selects it (Escape leaves)" @click="togglePicking()">Pick</button>
             <button class="develop-agent-tools__run" :class="framesShown ? 'develop-agent-tools__run--active' : ''" @click="framesShown = !framesShown">Frames</button>
             <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" title="The page as inspect_page gives it" @click="pageRaw = !pageRaw">JSON</button>
@@ -53,6 +54,16 @@
             <div class="develop-agent-tools__filters">
                 <input class="develop-agent-tools__input" type="search" v-model="query" placeholder="Find, as find_components: compte, account" />
                 <label class="develop-agent-tools__check"><input type="checkbox" v-model="exposedOnly" /> shown only</label>
+                {#- Narrowed as an agent narrows a reading: the reading and
+                    its size follow (JSON, and the size beside the locale). -#}
+                <select class="develop-agent-tools__input" v-model="lensScope" title="Scope: the part of the application a component serves, its own or what holds it">
+                    <option value="">any scope</option>
+                    <option v-for="scope in scopes" :key="scope" :value="scope">{{ 'scope' | vue_key }}</option>
+                </select>
+                <select class="develop-agent-tools__input" v-model="lensIntent" title="Intent: what an action does — read, view (what is shown, no data), edit, destroy">
+                    <option value="">any intent</option>
+                    <option v-for="intent in intents" :key="intent" :value="intent">{{ 'intent' | vue_key }}</option>
+                </select>
             </div>
             <div v-if="!shownRows.length" class="develop-agent-tools__empty">No component. A component is shown to the agent when drawn with the option <code>agent</code>.</div>
             <div
@@ -73,6 +84,7 @@
             >
                 <span class="develop-agent-tools__type">{{ 'row.type' | vue_key }}</span>
                 <span class="develop-agent-tools__label">{{ 'row.label || ""' | vue_key }}</span>
+                <span v-for="scope in row.scope" :key="scope" class="develop-agent-tools__chip" title="Scope, its own or inherited">{{ 'scope' | vue_key }}</span>
                 <span v-if="!row.seen" class="develop-agent-tools__chip" title="What holds it says it is not shown now (isAgentChildShown): not given to the agent">hidden</span>
                 <span v-if="row.hides" class="develop-agent-tools__chip develop-agent-tools__chip--on" title="Closed: the components it holds are not given to the agent, who is told how many">hides {{ 'row.hides' | vue_key }}</span>
                 <span v-for="entry in stateEntries(row.state)" :key="entry.key" class="develop-agent-tools__chip">{{ 'entry.key' | vue_key }}: {{ 'entry.value' | vue_key }}</span>
@@ -132,6 +144,7 @@
                         >
                             <div class="develop-agent-tools__head">
                                 <span class="develop-agent-tools__name">{{ 'action.name' | vue_key }}</span>
+                                <span v-if="action.intent" class="develop-agent-tools__chip develop-agent-tools__chip--on" title="Intent: what it does — read, view, edit, destroy">{{ 'action.intent' | vue_key }}</span>
                                 <span v-for="hint in hints(action)" :key="hint" class="develop-agent-tools__hint">{{ 'hint' | vue_key }}</span>
                                 <span
                                     class="develop-agent-tools__chip"

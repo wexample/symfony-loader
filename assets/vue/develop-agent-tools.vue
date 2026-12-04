@@ -30,6 +30,12 @@ export default {
       componentRaw: false,
       query: '',
       exposedOnly: false,
+      // The reading narrowed as an agent narrows it (inspect_page,
+      // find_components): a part of the application, a kind of gesture.
+      lensScope: '',
+      lensIntent: '',
+      scopes: [],
+      intents: ['read', 'view', 'edit', 'destroy'],
       selectedId: null,
       hoveredId: null,
       // The action under the pointer in the panel, its handle framed on the page.
@@ -52,11 +58,15 @@ export default {
 
   computed: {
     shownRows() {
-      const rows = this.exposedOnly ? this.rows.filter((row) => row.exposed) : this.rows;
+      const narrowed = Boolean(this.lensScope || this.lensIntent);
+      const rows = (this.exposedOnly || narrowed ? this.rows.filter((row) => row.exposed) : this.rows)
+        .filter((row) => !this.lensScope || row.scope.includes(this.lensScope))
+        .filter((row) => !this.lensIntent || row.actions.some((action) => action.intent === this.lensIntent));
       const needles = this.query.split(',').map((text) => text.trim().toLowerCase()).filter(Boolean);
 
       if (!needles.length) {
-        return rows;
+        // Narrowed, a list as find_components gives it: the tree is the page's.
+        return narrowed ? rows.map((row) => ({ ...row, depth: 0, found: true })) : rows;
       }
 
       // Found as find_components finds: any of the texts, in its kind, label,
@@ -110,6 +120,15 @@ export default {
   },
 
   watch: {
+    // Narrowed otherwise: the reading as the agent would get it, read again.
+    lensScope() {
+      this.refreshPage();
+    },
+
+    lensIntent() {
+      this.refreshPage();
+    },
+
     visible() {
       this.placeBoxes();
     },
@@ -152,8 +171,10 @@ export default {
         return;
       }
 
-      // A reading of the panel's own: not written in the calls' log.
-      this.inspection = (await tools.call('inspect_page', {}, { quiet: true })) ?? null;
+      // A reading of the panel's own: not written in the calls' log —
+      // narrowed as the panel is, as the agent would be given it.
+      this.inspection = (await tools.call('inspect_page', this.lens(), { quiet: true })) ?? null;
+      this.scopes = tools.page().scopes();
       this.rows = this.readRows(tools.page());
       this.placeBoxes();
     },
@@ -197,6 +218,8 @@ export default {
             seen: page.isSeen(component),
             hides: page.hiddenUnder(component),
             type: status.type,
+            // The part of the application it serves, its own or inherited.
+            scope: page.scopeOf(component),
             label: described?.label ?? component.getAgentLabel?.() ?? null,
             description: described?.description ?? component.getAgentContract()?.description ?? null,
             state: described?.state ?? null,
@@ -213,6 +236,19 @@ export default {
       walk(null, 0);
 
       return rows;
+    },
+
+    // What the panel narrows the reading to, as inspect_page takes it.
+    lens() {
+      return {
+        ...(this.lensScope ? { scope: this.lensScope } : {}),
+        ...(this.lensIntent ? { intent: this.lensIntent } : {}),
+      };
+    },
+
+    // How long the reading the agent would be given is, in characters.
+    inspectionSize() {
+      return this.inspection ? JSON.stringify(this.inspection).length : 0;
     },
 
     // The log read again: each call as a line — when, what, with what, how
