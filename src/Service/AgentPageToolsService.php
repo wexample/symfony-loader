@@ -22,6 +22,9 @@ class AgentPageToolsService
 {
     final public const string FILE = '/assets/js/Services/AgentToolsService.ai.yml';
 
+    /** The tool opening a page, by a route the server lists (AgentRoutesService). */
+    final public const string TOOL_NAVIGATE = 'navigate';
+
     /**
      * @var array<string, array<string, mixed>>|null
      */
@@ -31,6 +34,7 @@ class AgentPageToolsService
     public function __construct(
         #[Autowire('%kernel.debug%')]
         private readonly bool $debug = true,
+        private readonly ?AgentRoutesService $routes = null,
     ) {
     }
 
@@ -60,7 +64,39 @@ class AgentPageToolsService
             ];
         }
 
+        if (isset($definitions[self::TOOL_NAVIGATE]) && null !== $this->routes) {
+            $definitions[self::TOOL_NAVIGATE] = $this->withRoutes($definitions[self::TOOL_NAVIGATE], $this->routes->all());
+        }
+
         return $this->definitions = $definitions;
+    }
+
+    /**
+     * `navigate` given the routes it reaches: their names as the values of
+     * `route`, each said with what it is and what it needs — never an
+     * address, which a model would take to compose others.
+     *
+     * @param array<string, mixed>                                                  $definition
+     * @param array<string, array{description: string, parameters: list<string>}> $routes
+     *
+     * @return array<string, mixed>
+     */
+    private function withRoutes(array $definition, array $routes): array
+    {
+        if ([] === $routes) {
+            return $definition;
+        }
+
+        $said = array_map(
+            static fn (string $name, array $route): string => $name.': '.$route['description'].($route['parameters'] ? ' ('.implode(', ', $route['parameters']).')' : ''),
+            array_keys($routes),
+            $routes,
+        );
+
+        $definition['inputSchema']['properties']['route']['enum'] = array_keys($routes);
+        $definition['inputSchema']['properties']['route']['description'] = implode("\n", $said);
+
+        return $definition;
     }
 
     /**

@@ -57,9 +57,8 @@ export const ERROR_UNKNOWN_SCOPE = 'unknown_scope';
 
 // What an action does, as a reading is narrowed by it (AgentContractService).
 const AGENT_INTENTS = ['read', 'view', 'edit', 'destroy'];
-export const ERROR_ADDRESS_REQUIRED = 'address_required';
-export const ERROR_ADDRESS_PARAMETER_UNFILLED = 'address_parameter_unfilled';
-export const ERROR_ADDRESS_ELSEWHERE = 'address_elsewhere';
+export const ERROR_UNKNOWN_ROUTE = 'unknown_route';
+export const ERROR_ROUTE_PARAMETER_MISSING = 'route_parameter_missing';
 
 interface AgentToolEntry {
   owner: object;
@@ -252,30 +251,40 @@ export default class AgentToolsService extends AppService {
     // as a link is.
     this.register(this, {
       name: TOOL_NAVIGATE,
-      execute: (args) => this.navigate(String(args.url ?? '')),
+      execute: (args) => this.navigate(String(args.route ?? ''), args.parameters ?? {}),
     });
   }
 
-  // An address of this application, whole: one leading elsewhere, or with
-  // a parameter left unfilled, is refused with what to do instead.
-  private navigate(url: string): AgentNavigation {
-    if (!url.trim()) {
-      throw new AgentToolError(ERROR_ADDRESS_REQUIRED);
+  // A page by its route, among those the server opens to an agent
+  // (`agentRoutes`, AgentRoutesService): the path written from the pattern
+  // Symfony gives, never from an address — a route it does not list, or a
+  // parameter left out, is refused with what there is instead.
+  private navigate(route: string, parameters: Record<string, any>): AgentNavigation {
+    const routes: Record<string, { path: string; parameters: string[]; defaults: Record<string, string> }> = (window as any).appRegistry?.layoutRenderData?.agentRoutes ?? {};
+    const known = routes[route];
+
+    if (!known) {
+      throw new AgentToolError(ERROR_UNKNOWN_ROUTE, { route, routes: Object.keys(routes) });
     }
 
-    const unfilled = url.match(/\{[^}]+\}/g);
+    const values: Record<string, string> = { ...known.defaults, _locale: document.documentElement.lang };
 
-    if (unfilled) {
-      throw new AgentToolError(ERROR_ADDRESS_PARAMETER_UNFILLED, { url, parameters: unfilled });
+    for (const [name, value] of Object.entries(parameters ?? {})) {
+      if (value !== null && value !== undefined && String(value).trim() !== '') {
+        values[name] = String(value).trim();
+      }
     }
 
-    const target = new URL(url, window.location.href);
+    const missing = known.parameters.filter((name) => values[name] === undefined);
 
-    if (target.origin !== window.location.origin) {
-      throw new AgentToolError(ERROR_ADDRESS_ELSEWHERE, { url });
+    if (missing.length) {
+      throw new AgentToolError(ERROR_ROUTE_PARAMETER_MISSING, { route, parameters: missing });
     }
 
-    return new AgentNavigation(target.href, { url: target.pathname + target.search + target.hash });
+    const path = known.path.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(values[name] ?? ''));
+    const target = new URL(path, window.location.origin);
+
+    return new AgentNavigation(target.href, { route, url: target.pathname });
   }
 
   registerComponent(component: AgentComponentProviderInterface): void {

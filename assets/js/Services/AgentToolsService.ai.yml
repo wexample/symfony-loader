@@ -72,12 +72,15 @@ tools:
       required: [components]
 
   navigate:
-    description: "Opens a page of this application."
+    description: "Opens a page of this application by its route — only the routes listed in `route`, never another address."
     annotations:
       exclusiveHint: true
     input_schema:
       properties:
-        url:
+        route:
           type: string
-          description: "Its address from the root, parameters filled in: `/models/12/edit`."
-      required: [url]
+          description: "The route: the server lists those open to you."
+        parameters:
+          type: object
+          description: "Its parameters by name: ids read on the page, in <context> or a search."
+      required: [route]
