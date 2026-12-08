@@ -58,6 +58,8 @@ export const ERROR_UNKNOWN_SCOPE = 'unknown_scope';
 // What an action does, as a reading is narrowed by it (AgentContractService).
 const AGENT_INTENTS = ['read', 'view', 'edit', 'destroy'];
 export const ERROR_UNKNOWN_ROUTE = 'unknown_route';
+// A call the same as the last one, which failed: not run again.
+export const ERROR_REPEATED_FAILURE = 'repeated_failure';
 export const ERROR_ROUTE_PARAMETER_MISSING = 'route_parameter_missing';
 
 interface AgentToolEntry {
@@ -115,6 +117,10 @@ export default class AgentToolsService extends AppService {
   // Stopped by the user: every call refused until they speak again
   // (`resume()`, a chat sending their next message).
   private stopped: boolean = false;
+
+  // The last call that failed, by its tool and arguments, and how: the same
+  // call made again fails the same way — it is refused, not run.
+  private lastFailure: { call: string; error: string } | null = null;
 
   // How many of the agent's calls are running: what the components say
   // meanwhile is the agent's doing.
@@ -457,11 +463,20 @@ export default class AgentToolsService extends AppService {
     // Read before the call: one that leaves the page takes its components with it.
     const readOnly = this.isReadOnly(name, args);
 
+    // The call that just failed, made again as it was: refused, with how it
+    // failed — an agent repeating it would loop until its turns run out.
+    const call = JSON.stringify([this.toolName(name), args]);
+
+    if (this.lastFailure?.call === call) {
+      return { error: ERROR_REPEATED_FAILURE, facts: { failed_with: this.lastFailure.error }, readOnly: true };
+    }
+
     this.acting += 1;
     this.presence.hold(`call:${callId}`);
 
     try {
       const value = await this.call(name, args, context);
+      this.lastFailure = null;
 
       return value instanceof AgentNavigation
         ? { value: value.value, navigation: this.leavingAs(value), readOnly }
@@ -469,9 +484,13 @@ export default class AgentToolsService extends AppService {
     } catch (error) {
       // A tool's own error by its code, with its facts; anything else by
       // what it says — a fault, not an answer.
-      return error instanceof AgentToolError
+      const failed = error instanceof AgentToolError
         ? { error: error.code, facts: error.facts, readOnly }
         : { error: String((error as Error)?.message ?? error), readOnly };
+
+      this.lastFailure = { call, error: failed.error };
+
+      return failed;
     } finally {
       this.acting -= 1;
       this.presence.release(`call:${callId}`);
