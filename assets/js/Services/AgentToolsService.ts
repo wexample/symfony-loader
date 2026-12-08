@@ -384,15 +384,12 @@ export default class AgentToolsService extends AppService {
     }
 
     // Written in the log as it starts, and again as it ends.
-    const owner = tool.name === TOOL_ACT ? null : this.entries.find((entry) => entry.tool === tool)?.owner;
     const record: AgentCallRecord = {
       id: ++this.callCount,
       at: Date.now(),
       name: tool.name,
       args,
       caller: context.caller ?? null,
-      ...(tool.name === TOOL_ACT && typeof args.component === 'string' ? { component: args.component } : {}),
-      ...(owner && owner !== this ? { owner: new WeakRef(owner) } : {}),
       pending: true,
     };
     this.calls.unshift(record);

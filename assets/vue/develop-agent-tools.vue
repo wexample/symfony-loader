@@ -70,6 +70,8 @@ export default {
       flashes: [],
       // The last call flashed, by its id: each flashed once.
       flashedCall: 0,
+      // The calls whose targets are framed while they run.
+      flashPending: new Set(),
     };
   },
 
@@ -302,61 +304,98 @@ export default {
       localStorage.setItem(FLASH_KEY, this.flashShown ? '1' : '0');
     },
 
-    // The calls started since the last ones flashed, each acting on a
-    // component (`component`, AgentToolsService): its frame shown while the
-    // action runs — the agent's hand travelling to it —, the action named on
-    // it, then fading once it ended.
+    // What each call touched, read from the log alone — no tool named, no
+    // tool asked: the components its arguments name (`component`,
+    // `components`, `ids`), framed while it runs — the agent's hand
+    // travelling to it —; else, once it answered, what its answer lists
+    // first (`components`, `outline`: components, regions). Faded once ended.
     flashCalls() {
       const calls = this.agentTools()?.calls ?? [];
       const fresh = calls.filter((call) => call.id > this.flashedCall);
       this.flashedCall = Math.max(this.flashedCall, ...calls.map((call) => call.id));
 
       if (this.flashShown) {
-        for (const call of fresh.filter((candidate) => candidate.component || candidate.owner)) {
-          const action = call.name === 'act' ? call.args?.action ?? null : null;
-          const component = call.component ?? this.idOfOwner(call.owner?.deref());
-          const style = component ? this.flashStyle(component, action) : null;
-
-          if (style) {
-            this.flashes.push({ key: call.id, component, action, tag: action ?? call.name, style, ending: false });
-          }
+        for (const call of fresh) {
+          this.flashTargets(call, this.namedIn(call.args), false);
         }
       }
 
-      // Ended: where the component stands now — opened, it grew —, then gone.
-      for (const flash of this.flashes.filter((candidate) => !candidate.ending)) {
-        if (calls.find((call) => call.id === flash.key)?.pending) {
-          continue;
+      // Ended: framed again where they stand now — opened, it grew —, or
+      // first framed from the answer; then gone.
+      for (const call of calls.filter((candidate) => !candidate.pending && this.flashPending.has(candidate.id))) {
+        this.flashPending.delete(call.id);
+        const flashes = this.flashes.filter((flash) => flash.key.startsWith(`${call.id}:`));
+
+        if (flashes.length) {
+          flashes.forEach((flash) => {
+            flash.style = this.flashStyle(flash.target, flash.action) ?? flash.style;
+          });
+        } else if (call.error === undefined) {
+          this.flashTargets(call, this.listedIn(call.value), true);
         }
 
-        flash.ending = true;
-        flash.style = this.flashStyle(flash.component, flash.action) ?? flash.style;
+        this.flashes.filter((flash) => flash.key.startsWith(`${call.id}:`)).forEach((flash) => {
+          flash.ending = true;
+        });
         window.setTimeout(() => {
-          this.flashes = this.flashes.filter((candidate) => candidate !== flash);
+          this.flashes = this.flashes.filter((flash) => !flash.key.startsWith(`${call.id}:`));
         }, FLASH_MS);
       }
     },
 
-    // Where a component stands, or — folded to nothing, a side menu closed —
-    // the handle of the action run on it: the button the agent's hand goes to.
-    // A component offering a tool, by the id the agent gives it — none for
-    // what is not a component of the page.
-    idOfOwner(owner) {
-      const page = owner ? this.agentTools()?.page() : null;
+    flashTargets(call, targets, ended) {
+      const action = typeof call.args?.action === 'string' ? call.args.action : null;
 
-      return page?.all().includes(owner) ? page.idOf(owner) : null;
+      if (!ended) {
+        this.flashPending.add(call.id);
+      }
+
+      targets.forEach((target, index) => {
+        const style = this.flashStyle(target, action);
+
+        if (style) {
+          this.flashes.push({ key: `${call.id}:${index}`, target, action, tag: action ?? call.name, style, ending: false });
+        }
+      });
     },
 
-    flashStyle(id, action = null) {
-      const page = this.agentTools()?.page();
-      const component = page?.get(id);
+    // The components a call's arguments name.
+    namedIn(args) {
+      const ids = [args?.component, ...(Array.isArray(args?.components) ? args.components : []), ...(Array.isArray(args?.ids) ? args.ids : [])];
+
+      return ids.filter((id) => typeof id === 'string' && id).map((id) => ({ id }));
+    },
+
+    // What an answer lists first: components by their id, regions by their
+    // name and label.
+    listedIn(value) {
+      const nodes = Array.isArray(value) ? value : (value?.components ?? value?.outline ?? []);
+
+      return (Array.isArray(nodes) ? nodes : [])
+        .map((node) => (node?.zone ? { zone: node.zone, label: node.label ?? null } : { id: node?.id }))
+        .filter((target) => target.zone || typeof target.id === 'string');
+    },
+
+    // A target's element: a region marked in the page, or a component — folded
+    // to nothing, a side menu closed, the handle of the action run on it: the
+    // button the agent's hand goes to.
+    flashStyle(target, action = null) {
       const area = (el) => {
         const rect = el?.getBoundingClientRect();
 
         return rect && rect.width && rect.height ? rect : null;
       };
-      const rect = area(component?.getAgentFrameElement?.() ?? component?.el)
-        ?? (component && action ? area(page.actionHandle(component, action).el) : null);
+      let rect = null;
+
+      if (target.zone) {
+        rect = area([...document.querySelectorAll(`[data-agent-zone="${CSS.escape(target.zone)}"]`)]
+          .find((el) => !target.label || el.getAttribute('data-agent-zone-label') === target.label));
+      } else {
+        const page = this.agentTools()?.page();
+        const component = page?.get(target.id);
+        rect = area(component?.getAgentFrameElement?.() ?? component?.el)
+          ?? (component && action ? area(page.actionHandle(component, action).el) : null);
+      }
 
       return rect ? { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` } : null;
     },
