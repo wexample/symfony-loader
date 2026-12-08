@@ -29,6 +29,11 @@ tools:
           type: string
           description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
 
+  page_outline:
+    description: "The page the user is on, at a glance: its regions and their components, each by kind, id and label."
+    annotations:
+      readOnlyHint: true
+
   act:
     description: "Runs an action on a component of the page, both named as inspect_page returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (`page`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers `saved: false` with the component that saves it (`submit`): not a failure — call its `submit` when the user asked to save."
     input_schema:

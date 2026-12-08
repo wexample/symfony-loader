@@ -6,7 +6,7 @@ import AgentPointer from '../Class/AgentPointer';
 import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
-import AgentPage, { type AgentPageComponent } from '../Class/AgentPage';
+import AgentPage, { type AgentPageComponent, type AgentPageOutlineNode } from '../Class/AgentPage';
 import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, type AgentPageNode } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
@@ -16,6 +16,7 @@ import AgentToolError from '../Class/AgentToolError';
 import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDefinition } from '../Interfaces/AgentToolInterface';
 
 export const TOOL_INSPECT = 'inspect_page';
+export const TOOL_OUTLINE = 'page_outline';
 export const TOOL_ACT = 'act';
 export const TOOL_FIND = 'find_components';
 
@@ -23,6 +24,18 @@ export const TOOL_FIND = 'find_components';
 const AGENT_PAGE_LINKS = 20;
 export const TOOL_FOCUS = 'focus';
 export const TOOL_NAVIGATE = 'navigate';
+
+// A node of the page at a glance (page_outline): a region (`zone`) or a
+// component (`type`), and what it holds.
+type AgentPageGlance = {
+  zone?: string;
+  type?: string;
+  id: string;
+  label?: string;
+  seen?: false;
+  hidden?: number;
+  children?: AgentPageGlance[];
+};
 
 // Said on the document when the user stops the agent (AgentToolsService.stop()).
 export const EVENT_AGENT_STOP = 'agent:stop';
@@ -148,6 +161,18 @@ export default class AgentToolsService extends AppService {
     this.register(this, {
       name: TOOL_INSPECT,
       execute: (args) => this.inspect(args.component, args.depth ?? Infinity, this.lensOf(args)),
+    });
+
+    // The page at a glance: its regions and the components standing in them,
+    // each by its kind, id and label — what a component holds and offers is
+    // read with it alone.
+    this.register(this, {
+      name: TOOL_OUTLINE,
+      execute: () => ({
+        title: document.title,
+        address: `${location.pathname}${location.search}`,
+        outline: this.page().outline().map(AgentToolsService.glanceOf),
+      }),
     });
 
     this.register(this, {
@@ -503,6 +528,22 @@ export default class AgentToolsService extends AppService {
       components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
       ...(links.length ? { links } : {}),
       ...(hidden ? { hidden } : {}),
+    };
+  }
+
+  // A node of the outline at a glance: a region by its name, a component by
+  // its kind; its id, its label, what the user does not see of it — no state,
+  // no action.
+  private static glanceOf(node: AgentPageOutlineNode): AgentPageGlance {
+    const children = node.children?.map(AgentToolsService.glanceOf);
+
+    return {
+      ...('zone' in node ? { zone: node.zone } : { type: node.type }),
+      id: node.id,
+      ...(node.label ? { label: node.label } : {}),
+      ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
+      ...(node.hidden ? { hidden: node.hidden } : {}),
+      ...(children?.length ? { children } : {}),
     };
   }
 
