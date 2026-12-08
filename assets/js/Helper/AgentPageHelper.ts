@@ -14,12 +14,11 @@ export type AgentPageNode = {
   state?: Record<string, any>;
   // The names of its actions: what each does, the server says.
   actions?: string[];
-  children?: AgentPageNode[];
+  // What it holds: of a component asked for by its id (find_components), at
+  // a glance — a region or a component, its id, its label.
+  children?: (AgentPageNode | Record<string, any>)[];
   path?: string[];
   hidden?: number;
-  // What a component asked for by its id holds, at a glance (page_outline's
-  // nodes: a region or a component, its id, its label).
-  holds?: Record<string, any>[];
 };
 
 // A reading of the page as the page sends it: what it alone knows. Each

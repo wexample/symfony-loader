@@ -24,8 +24,9 @@ const AGENT_PAGE_LINKS = 20;
 export const TOOL_FOCUS = 'focus';
 export const TOOL_NAVIGATE = 'navigate';
 
-// A node of the page at a glance (page_outline): a region (`zone`) or a
-// component (`type`), and what it holds.
+// A node of the page at a glance: a region (`zone`) or a component (`type`),
+// and what it holds — in the frame of the page (page_outline), the
+// components it holds that the frame leaves out, counted (`more`).
 type AgentPageGlance = {
   zone?: string;
   type?: string;
@@ -33,6 +34,7 @@ type AgentPageGlance = {
   label?: string;
   seen?: false;
   hidden?: number;
+  more?: number;
   children?: AgentPageGlance[];
 };
 
@@ -155,9 +157,10 @@ export default class AgentToolsService extends AppService {
     // its description, the schema of its arguments — is the server's to say
     // (AgentToolsService.ai.yml beside this file, read by AgentPageToolsService).
 
-    // The page at a glance: its regions and the components standing in them,
-    // each by its kind, id and label — what a component holds and offers is
-    // read with it alone —, and the plain links of its text.
+    // The frame of the page: its regions, what stands right in each, and
+    // the components holding others, each by its kind, id and label — what a
+    // component holds and offers is read with find_components —, and the
+    // plain links of its text.
     this.register(this, {
       name: TOOL_OUTLINE,
       execute: () => {
@@ -167,7 +170,7 @@ export default class AgentToolsService extends AppService {
         return {
           title: document.title,
           address: `${location.pathname}${location.search}`,
-          outline: page.outline().map(AgentToolsService.glanceOf),
+          outline: page.outline().map((node) => AgentToolsService.frameOf(node, true)).filter((node) => node !== null),
           ...(links.length ? { links } : {}),
         };
       },
@@ -202,7 +205,7 @@ export default class AgentToolsService extends AppService {
         const page = this.page().focusOn(lens);
 
         // Asked by their ids — read in the outline, in an action's `page` —:
-        // each, then what it holds at a glance (`holds`), as the outline
+        // each, then what it holds at a glance (`children`), as the outline
         // gives it under it.
         const named = ids.map((id) => {
           const component = page.get(id);
@@ -225,10 +228,10 @@ export default class AgentToolsService extends AppService {
         ]);
 
         named.forEach((component, index) => {
-          const holds = page.outline(component).map(AgentToolsService.glanceOf);
+          const children = page.outline(component).map(AgentToolsService.glanceOf);
 
-          if (holds.length) {
-            reading.components[index] = { ...reading.components[index], holds };
+          if (children.length) {
+            reading.components[index] = { ...reading.components[index], children };
           }
         });
 
@@ -550,6 +553,41 @@ export default class AgentToolsService extends AppService {
       ...(node.hidden ? { hidden: node.hidden } : {}),
       ...(children?.length ? { children } : {}),
     };
+  }
+
+  // A node of the frame of the page: a region, what stands right in it, a
+  // component holding others; the components the frame leaves out — a
+  // button, a field, deeper than a region's own — counted on what holds
+  // them (`more`). Null for one left out.
+  private static frameOf(node: AgentPageOutlineNode, inRegion: boolean): AgentPageGlance | null {
+    const isRegion = 'zone' in node;
+    const held = node.children ?? [];
+
+    if (!isRegion && !inRegion && !held.length) {
+      return null;
+    }
+
+    const framed = held.map((child) => AgentToolsService.frameOf(child, isRegion));
+    const children = framed.filter((child): child is AgentPageGlance => child !== null);
+    // Counted on the nearest node the frame keeps: what is left out right
+    // under this one, and what those hold.
+    const more = AgentToolsService.componentsIn(held.filter((_, index) => framed[index] === null));
+
+    return {
+      ...(isRegion ? { zone: node.zone } : { type: node.type }),
+      id: node.id,
+      ...(node.label ? { label: node.label } : {}),
+      ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
+      ...(node.hidden ? { hidden: node.hidden } : {}),
+      ...(more ? { more } : {}),
+      ...(children.length ? { children } : {}),
+    };
+  }
+
+  // How many components stand in these nodes, at any depth — the regions not
+  // counted.
+  private static componentsIn(nodes: AgentPageOutlineNode[]): number {
+    return nodes.reduce((total, node) => total + ('zone' in node ? 0 : 1) + AgentToolsService.componentsIn(node.children ?? []), 0);
   }
 
   // The plain links of the page — written in its text, held by no component

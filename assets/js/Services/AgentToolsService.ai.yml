@@ -9,7 +9,7 @@
 # AgentContractService.
 tools:
   page_outline:
-    description: "Overview of the page: regions, components, links."
+    description: "The frame of the page: regions and containers — `more`: components inside, read with find_components —, and its links."
     annotations:
       readOnlyHint: true
 
