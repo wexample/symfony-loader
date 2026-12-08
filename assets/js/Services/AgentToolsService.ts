@@ -54,6 +54,7 @@ export const ERROR_UNKNOWN_ACTION = 'unknown_action';
 export const ERROR_QUERIES_REQUIRED = 'queries_required';
 
 export const ERROR_UNKNOWN_ROUTE = 'unknown_route';
+export const ERROR_ROUTE_REQUIRED = 'route_required';
 // A call the same as the last one, which failed, of a tool saying the same
 // call answers the same (`deterministicHint`): not run again.
 export const ERROR_REPEATED_FAILURE = 'repeated_failure';
@@ -261,6 +262,13 @@ export default class AgentToolsService extends AppService {
   // parameter left out, is refused with what there is instead.
   private navigate(route: string, parameters: Record<string, any>): AgentNavigation {
     const routes: Record<string, { path: string; parameters: string[]; defaults: Record<string, string> }> = (window as any).appRegistry?.layoutRenderData?.agentRoutes ?? {};
+
+    // No route named: said as such — not taken from where it was put
+    // instead (`parameters`), which the agent is told of.
+    if (!route.trim()) {
+      throw new AgentToolError(ERROR_ROUTE_REQUIRED, 'route' in (parameters ?? {}) ? { found_in: 'parameters' } : {});
+    }
+
     const known = routes[route];
 
     if (!known) {
