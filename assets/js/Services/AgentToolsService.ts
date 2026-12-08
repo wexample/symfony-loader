@@ -254,7 +254,7 @@ export default class AgentToolsService extends AppService {
     // as a link is.
     this.register(this, {
       name: TOOL_NAVIGATE,
-      execute: (args) => this.navigate(String(args.route ?? ''), args.parameters ?? {}),
+      execute: (args) => this.navigate(String(args.route ?? ''), args.parameters ?? {}, args.reload === true),
     });
   }
 
@@ -262,7 +262,7 @@ export default class AgentToolsService extends AppService {
   // (`agentRoutes`, AgentRoutesService): the path written from the pattern
   // Symfony gives, never from an address — a route it does not list, or a
   // parameter left out, is refused with what there is instead.
-  private navigate(route: string, parameters: Record<string, any>): AgentNavigation {
+  private navigate(route: string, parameters: Record<string, any>, reload: boolean = false): AgentNavigation | Record<string, any> {
     const routes: Record<string, { path: string; parameters: string[]; defaults: Record<string, string> }> = (window as any).appRegistry?.layoutRenderData?.agentRoutes ?? {};
 
     // No route named: said as such — not taken from where it was put
@@ -293,6 +293,12 @@ export default class AgentToolsService extends AppService {
 
     const path = known.path.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(values[name] ?? ''));
     const target = new URL(path, window.location.origin);
+
+    // The page the user is on already: not reloaded — a form under way would
+    // be lost —, unless asked again so (`reload`).
+    if (!reload && target.pathname === window.location.pathname) {
+      return { route, url: target.pathname, already_here: true };
+    }
 
     return new AgentNavigation(target.href, { route, url: target.pathname });
   }

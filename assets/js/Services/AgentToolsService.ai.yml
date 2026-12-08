@@ -74,4 +74,7 @@ tools:
         parameters:
           type: object
           description: "Its parameters by name: ids read on the page, in <context> or a search."
+        reload:
+          type: boolean
+          description: "Reload the page the user is already on."
       required: [route]
