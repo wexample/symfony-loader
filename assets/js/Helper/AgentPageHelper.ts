@@ -17,6 +17,9 @@ export type AgentPageNode = {
   children?: AgentPageNode[];
   path?: string[];
   hidden?: number;
+  // What a component asked for by its id holds, at a glance (page_outline's
+  // nodes: a region or a component, its id, its label).
+  holds?: Record<string, any>[];
 };
 
 // A reading of the page as the page sends it: what it alone knows. Each

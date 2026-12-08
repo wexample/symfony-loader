@@ -188,16 +188,51 @@ export default class AgentToolsService extends AppService {
           .map((query) => String(query ?? '').trim())
           .filter(Boolean);
 
+        const ids = (Array.isArray(args.ids) ? args.ids : [])
+          .map((id) => String(id ?? '').trim())
+          .filter(Boolean);
+
         const lens = this.lensOf(args);
 
         // Nothing looked for, nothing narrowed: no answer worth giving.
-        if (!queries.length && !lens.intent && !lens.scope) {
+        if (!queries.length && !ids.length && !lens.intent && !lens.scope) {
           throw new AgentToolError(ERROR_QUERIES_REQUIRED);
         }
 
+        const page = this.page().focusOn(lens);
+
+        // Asked by their ids — read in the outline, in an action's `page` —:
+        // each, then what it holds at a glance (`holds`), as the outline
+        // gives it under it.
+        const named = ids.map((id) => {
+          const component = page.get(id);
+
+          if (!component || !page.describe(component)) {
+            throw this.unknownComponent(page, id);
+          }
+
+          return component;
+        });
+        const found = queries.length || !ids.length
+          ? page.find(queries, args.type).filter((component) => !ids.includes(component.id))
+          : [];
+
         // As a reading of the page: what the page knows, the contracts named
         // for the server to join (agentPageCompact).
-        return agentPageCompact(this.page().focusOn(lens).find(queries, args.type));
+        const reading = agentPageCompact([
+          ...named.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) })),
+          ...found,
+        ]);
+
+        named.forEach((component, index) => {
+          const holds = page.outline(component).map(AgentToolsService.glanceOf);
+
+          if (holds.length) {
+            reading.components[index] = { ...reading.components[index], holds };
+          }
+        });
+
+        return reading;
       },
     });
 
