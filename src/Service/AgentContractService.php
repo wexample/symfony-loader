@@ -57,6 +57,13 @@ class AgentContractService
     final public const array INTENTS = [self::INTENT_READ, self::INTENT_VIEW, self::INTENT_EDIT, self::INTENT_DESTROY];
 
     /**
+     * How an action is named: lower case, words joined by `_` — `toggle`,
+     * `pick_slot`. One norm, so that whatever drives an agent may write a name
+     * the model wrote otherwise back into it (`Toggle`, `pick slot`).
+     */
+    final public const string ACTION_NAME_PATTERN = '/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/';
+
+    /**
      * The files already read, by view, with the time they were read at: one
      * changed since — while developing, a worker serving on — is read again.
      * Out of debug the files are the ones deployed with the code, and what
@@ -223,6 +230,10 @@ class AgentContractService
         string $name,
         array $action,
     ): array {
+        if (! preg_match(self::ACTION_NAME_PATTERN, $name)) {
+            throw new InvalidArgumentException(sprintf('The agent action "%s" is not named as actions are: lower case, words joined by "_".', $name));
+        }
+
         $schema = $action['input_schema'] ?? [];
         $schema['type'] ??= 'object';
         $schema['properties'] = empty($schema['properties'])

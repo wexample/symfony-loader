@@ -1,0 +1,6 @@
+# An action named against the norm: refused.
+type: badly-named
+description: A component whose action is not named as actions are.
+actions:
+  showDetails:
+    description: Shows its details.

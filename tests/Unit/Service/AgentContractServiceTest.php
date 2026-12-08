@@ -48,6 +48,16 @@ class AgentContractServiceTest extends TestCase
         $this->assertArrayNotHasKey('annotations', $set);
     }
 
+    // One norm for every action's name — lower case, words joined by `_` —:
+    // whatever drives an agent may write a name back into it.
+    public function testAnActionNamedAgainstTheNormIsRefused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('showDetails');
+
+        $this->service->resolve($this->twig, '@Fixtures/components/badly-named/badly-named');
+    }
+
     public function testAContractExtendsAnother(): void
     {
         $contract = $this->service->resolve($this->twig, '@Fixtures/components/color-scheme-switch/color-scheme-switch');
