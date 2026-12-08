@@ -32,6 +32,9 @@ export type AgentCallRecord = {
   name: string;
   args: Record<string, any>;
   caller: string | null;
+  // The component it acts on, by the id the agent is given: the one an
+  // action is run on (`act`), or the one offering the tool.
+  component?: string;
   pending: boolean;
   ms?: number;
   value?: any;

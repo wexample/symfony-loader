@@ -18,6 +18,7 @@
             <button class="develop-agent-tools__run" :class="framesShown ? 'develop-agent-tools__run--active' : ''" @click="framesShown = !framesShown">Frames</button>
             <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" title="The page as inspect_page gives it" @click="pageRaw = !pageRaw">JSON</button>
         </template>
+        <button class="develop-agent-tools__run" :class="flashShown ? 'develop-agent-tools__run--active' : ''" title="Flash the frame of a component as an action runs on it — the agent's, or the panel's" @click="toggleFlash()">Flash</button>
         <button class="develop-agent-tools__run" @click="refresh()">Refresh</button>
     </div>
 
@@ -42,6 +43,16 @@
         </div>
         {#- Where the agent's hand goes for the action hovered in the panel. -#}
         <div v-if="handle" class="develop-agent-tools-frame develop-agent-tools-frame--handle" :style="handle.style"></div>
+        {#- A component an action just ran on, framed a moment (Flash). -#}
+        <div
+            v-for="flash in flashes"
+            :key="flash.key"
+            class="develop-agent-tools-frame develop-agent-tools-frame--flash"
+            :class="flash.ending ? 'develop-agent-tools-frame--flash-ending' : ''"
+            :style="flash.style"
+        >
+            <span class="develop-agent-tools-frame__tag">{{ 'flash.tag' | vue_key }}</span>
+        </div>
         </div>
     </teleport>
 

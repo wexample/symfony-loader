@@ -16,6 +16,12 @@ import AgentPage from '../js/Class/AgentPage';
 
 const FRAMES_REFRESH_MS = 600;
 
+// How long a component an action ran on stays framed (Flash), and where the
+// choice is kept from one page to the next.
+const FLASH_MS = 900;
+
+const FLASH_KEY = 'wexample.develop.agent-tools.flash';
+
 // The room a frame's tag takes above it.
 const TAG_HEIGHT_PX = 16;
 
@@ -53,6 +59,12 @@ export default {
       // the one opened by its id.
       calls: [],
       openedCall: null,
+      // A component framed a moment as an action runs on it, whatever the
+      // panel shows — or the panel closed: the agent's acts seen as they come.
+      flashShown: localStorage.getItem(FLASH_KEY) === '1',
+      flashes: [],
+      // The last call flashed, by its id: each flashed once.
+      flashedCall: 0,
     };
   },
 
@@ -88,6 +100,8 @@ export default {
   mounted() {
     this.refresh();
     this.stopListening = this.app?.services?.agentTools?.onChange(() => this.refresh());
+    // What was called before the panel came is not flashed.
+    this.flashedCall = Math.max(0, ...(this.agentTools()?.calls ?? []).map((call) => call.id));
     this.readCalls();
     this.stopCalls = this.app?.services?.agentTools?.onCall(() => this.readCalls());
 
@@ -254,6 +268,7 @@ export default {
     // The log read again: each call as a line — when, what, with what, how
     // it ended, how long it took, who called it.
     readCalls() {
+      this.flashCalls();
       this.calls = (this.agentTools()?.calls ?? []).map((call) => ({
         ...call,
         time: new Date(call.at).toLocaleTimeString(),
@@ -261,6 +276,61 @@ export default {
         status: call.pending ? 'running' : call.error !== undefined ? 'error' : 'done',
         by: call.caller ? 'agent' : 'panel',
       }));
+    },
+
+    toggleFlash() {
+      this.flashShown = !this.flashShown;
+      localStorage.setItem(FLASH_KEY, this.flashShown ? '1' : '0');
+    },
+
+    // The calls started since the last ones flashed, each acting on a
+    // component (`component`, AgentToolsService): its frame shown while the
+    // action runs — the agent's hand travelling to it —, the action named on
+    // it, then fading once it ended.
+    flashCalls() {
+      const calls = this.agentTools()?.calls ?? [];
+      const fresh = calls.filter((call) => call.id > this.flashedCall);
+      this.flashedCall = Math.max(this.flashedCall, ...calls.map((call) => call.id));
+
+      if (this.flashShown) {
+        for (const call of fresh.filter((candidate) => candidate.component)) {
+          const action = call.name === 'act' ? call.args?.action ?? null : null;
+          const style = this.flashStyle(call.component, action);
+
+          if (style) {
+            this.flashes.push({ key: call.id, component: call.component, action, tag: action ?? call.name, style, ending: false });
+          }
+        }
+      }
+
+      // Ended: where the component stands now — opened, it grew —, then gone.
+      for (const flash of this.flashes.filter((candidate) => !candidate.ending)) {
+        if (calls.find((call) => call.id === flash.key)?.pending) {
+          continue;
+        }
+
+        flash.ending = true;
+        flash.style = this.flashStyle(flash.component, flash.action) ?? flash.style;
+        window.setTimeout(() => {
+          this.flashes = this.flashes.filter((candidate) => candidate !== flash);
+        }, FLASH_MS);
+      }
+    },
+
+    // Where a component stands, or — folded to nothing, a side menu closed —
+    // the handle of the action run on it: the button the agent's hand goes to.
+    flashStyle(id, action = null) {
+      const page = this.agentTools()?.page();
+      const component = page?.get(id);
+      const area = (el) => {
+        const rect = el?.getBoundingClientRect();
+
+        return rect && rect.width && rect.height ? rect : null;
+      };
+      const rect = area(component?.getAgentFrameElement?.() ?? component?.el)
+        ?? (component && action ? area(page.actionHandle(component, action).el) : null);
+
+      return rect ? { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` } : null;
     },
 
     callSaid(args) {

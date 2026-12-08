@@ -412,3 +412,25 @@
     opacity: 1;
   }
 }
+
+// A component an action runs on (Flash): framed bold while it runs, fading
+// out once it ended.
+.develop-agent-tools-frame--flash {
+  border: 2px solid d.$accent;
+  background: rgba(d.$accent, 0.12);
+}
+
+.develop-agent-tools-frame--flash-ending {
+  animation: develop-agent-tools-flash 900ms ease-out forwards;
+}
+
+@keyframes develop-agent-tools-flash {
+  0%,
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
