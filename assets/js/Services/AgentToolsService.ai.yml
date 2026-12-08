@@ -70,7 +70,7 @@ tools:
       properties:
         route:
           type: string
-          description: "The route: the server lists those open to you."
+          description: "The page to open."
         parameters:
           type: object
           description: "Its parameters by name: ids read on the page, in <context> or a search."

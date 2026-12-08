@@ -72,9 +72,9 @@ class AgentPageToolsService
     }
 
     /**
-     * `navigate` given the routes it reaches: their names as the values of
-     * `route`, each said with what it is and what it needs — never an
-     * address, which a model would take to compose others.
+     * `navigate` given the routes it reaches: each a value of `route`, said
+     * beside itself — what it is, what it needs (`anyOf` of `const`s) —,
+     * never an address, which a model would take to compose others.
      *
      * @param array<string, mixed>                                                  $definition
      * @param array<string, array{description: string, parameters: list<string>}> $routes
@@ -87,14 +87,17 @@ class AgentPageToolsService
             return $definition;
         }
 
-        $said = array_map(
-            static fn (string $name, array $route): string => $name.': '.$route['description'].($route['parameters'] ? ' ('.implode(', ', $route['parameters']).')' : ''),
-            array_keys($routes),
-            $routes,
-        );
-
-        $definition['inputSchema']['properties']['route']['enum'] = array_keys($routes);
-        $definition['inputSchema']['properties']['route']['description'] = implode("\n", $said);
+        $definition['inputSchema']['properties']['route'] = [
+            'description' => $definition['inputSchema']['properties']['route']['description'] ?? '',
+            'anyOf' => array_map(
+                static fn (string $name, array $route): array => [
+                    'const' => $name,
+                    'description' => $route['description'].($route['parameters'] ? ' ('.implode(', ', $route['parameters']).')' : ''),
+                ],
+                array_keys($routes),
+                $routes,
+            ),
+        ];
 
         return $definition;
     }
