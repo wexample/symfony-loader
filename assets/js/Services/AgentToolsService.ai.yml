@@ -46,7 +46,7 @@ tools:
           type: array
           items:
             type: string
-          description: "Texts: in the user's words, the page's language and English."
+          description: "Texts in English and in the interface's language — never the user's own words."
 
   focus:
     description: "Points the user to components, without changing them."
