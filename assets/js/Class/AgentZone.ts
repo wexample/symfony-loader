@@ -7,6 +7,11 @@ export const AGENT_ZONE_ATTRIBUTE = 'data-agent-zone';
 
 export const AGENT_ZONE_LABEL_ATTRIBUTE = 'data-agent-zone-label';
 
+// How deep the page's frame shows a region whole — its components, fields and
+// buttons included, down to that many levels —: the region holding the page's
+// own content (the body), where the rest is shown folded.
+export const AGENT_ZONE_OUTLINED_ATTRIBUTE = 'data-agent-zone-outlined';
+
 // A region of the screen as the agent reads the page: where the components it
 // holds stand, which the outline of the page shows first. Not a component — it
 // offers nothing, says nothing of itself —, but placed among them as its
@@ -56,6 +61,13 @@ export default class AgentZone implements AgentComponentProviderInterface {
 
   getAgentLabel(): string | undefined {
     return this.el.getAttribute(AGENT_ZONE_LABEL_ATTRIBUTE) || undefined;
+  }
+
+  // The levels the frame shows whole in it (`data-agent-zone-outlined`): none unsaid.
+  outlinedDepth(): number {
+    const depth = parseInt(this.el.getAttribute(AGENT_ZONE_OUTLINED_ATTRIBUTE) ?? '', 10);
+
+    return depth > 0 ? depth : 0;
   }
 
   // What it holds is seen when it is: what folds or closes over a region is

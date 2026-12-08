@@ -179,7 +179,7 @@ export default class AgentToolsService extends AppService {
         return {
           title: document.title,
           address: `${location.pathname}${location.search}`,
-          outline: page.outline().map((node) => AgentToolsService.frameOf(node, true)).filter((node) => node !== null),
+          outline: page.outline().map((node) => AgentToolsService.frameOf(node, true, 0)).filter((node) => node !== null),
           ...(links.length ? { links } : {}),
         };
       },
@@ -604,16 +604,19 @@ export default class AgentToolsService extends AppService {
   // A node of the frame of the page: a region, what stands right in it, a
   // component holding others; the components the frame leaves out — a
   // button, a field, deeper than a region's own — counted on what holds
-  // them (`more`). Null for one left out.
-  private static frameOf(node: AgentPageOutlineNode, inRegion: boolean): AgentPageGlance | null {
+  // them (`more`). Null for one left out. A region saying so shows its
+  // levels whole (`outlined`: its components, fields and buttons included,
+  // that many levels down — `whole` counts what is left of them).
+  private static frameOf(node: AgentPageOutlineNode, inRegion: boolean, whole: number): AgentPageGlance | null {
     const isRegion = 'zone' in node;
     const held = node.children ?? [];
 
-    if (!isRegion && !inRegion && !held.length) {
+    if (!isRegion && !inRegion && !held.length && whole <= 0) {
       return null;
     }
 
-    const framed = held.map((child) => AgentToolsService.frameOf(child, isRegion));
+    const childrenWhole = isRegion ? Math.max(whole, ('outlined' in node && node.outlined) || 0) : Math.max(whole - 1, 0);
+    const framed = held.map((child) => AgentToolsService.frameOf(child, isRegion, childrenWhole));
     const children = framed.filter((child): child is AgentPageGlance => child !== null);
     // Counted on the nearest node the frame keeps: what is left out right
     // under this one, and what those hold.

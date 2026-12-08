@@ -25,6 +25,8 @@ export type AgentPageZone = {
   zone: string;
   id: string;
   label?: string;
+  // How many levels the page's frame shows whole in it (AgentZone.outlinedDepth).
+  outlined?: number;
   seen?: false;
   children?: AgentPageOutlineNode[];
   hidden?: number;
@@ -461,6 +463,7 @@ export default class AgentPage {
             zone: node.name,
             id: this.zoneIdOf(node, zones),
             ...(label ? { label } : {}),
+            ...(node.outlinedDepth() ? { outlined: node.outlinedDepth() } : {}),
             ...(this.isZoneSeen(node) ? {} : { seen: false as const }),
             ...(children.length ? { children } : {}),
             ...(hidden ? { hidden } : {}),
