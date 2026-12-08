@@ -31,7 +31,7 @@ export const EVENT_AGENT_STOP = 'agent:stop';
 // (AgentToolError): what each means to an agent is its scenario's to say.
 export const ERROR_STOPPED_BY_USER = 'stopped_by_user';
 export const ERROR_UNKNOWN_TOOL = 'unknown_tool';
-export const ERROR_COMPONENT_NOT_SHOWN = 'component_not_shown';
+export const ERROR_UNKNOWN_COMPONENT = 'unknown_component';
 export const ERROR_COMPONENT_REQUIRED = 'component_required';
 export const ERROR_UNKNOWN_ACTION = 'unknown_action';
 export const ERROR_QUERIES_REQUIRED = 'queries_required';
@@ -485,7 +485,7 @@ export default class AgentToolsService extends AppService {
     const from = componentId ? page.get(componentId) : null;
 
     if (componentId && !from) {
-      throw this.componentNotShown(page, componentId);
+      throw this.unknownComponent(page, componentId);
     }
 
     const hidden = page.hiddenUnder(from);
@@ -564,10 +564,10 @@ export default class AgentToolsService extends AppService {
     return lens;
   }
 
-  // A component asked for that the page does not show, with the ones of its
-  // kind it shows now — the id of what a view shows changes with it, a slot
-  // editor's with the slot opened.
-  private componentNotShown(page: AgentPage, componentId: string | undefined): AgentToolError {
+  // A component asked for by an id the page has none of — made up, or gone
+  // with what showed it —, with the ones of its kind it shows now: the id of
+  // what a view shows changes with it, a slot editor's with the slot opened.
+  private unknownComponent(page: AgentPage, componentId: string | undefined): AgentToolError {
     // Named none at all: no kind to look for, the page to read.
     if (!componentId) {
       return new AgentToolError(ERROR_COMPONENT_REQUIRED);
@@ -575,7 +575,7 @@ export default class AgentToolsService extends AppService {
 
     const type = String(componentId).split(/[:#]/)[0];
 
-    return new AgentToolError(ERROR_COMPONENT_NOT_SHOWN, {
+    return new AgentToolError(ERROR_UNKNOWN_COMPONENT, {
       component: componentId,
       shown_of_its_kind: page.all()
         .filter((candidate) => candidate.getAgentContract()?.type === type && page.isShown(candidate))
@@ -608,7 +608,7 @@ export default class AgentToolsService extends AppService {
     const described = component ? page.describe(component) : null;
 
     if (!described) {
-      throw this.componentNotShown(page, componentId);
+      throw this.unknownComponent(page, componentId);
     }
 
     const action = described.actions.find((candidate) => candidate.name === actionName);
@@ -680,7 +680,7 @@ export default class AgentToolsService extends AppService {
       const component = page.get(componentId);
 
       if (!component || !page.describe(component)) {
-        throw this.componentNotShown(page, componentId);
+        throw this.unknownComponent(page, componentId);
       }
 
       return component;

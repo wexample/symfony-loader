@@ -70,7 +70,7 @@ tools:
           description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
 
   focus:
-    description: "Shows the user components of the page: opens what hides them — a folded menu, a closed group —, scrolls to the first and outlines them all, until the user does something in the page or this tool is called again. Called with no component, takes the outlines back. Changes nothing else."
+    description: "Points the user to components of the page, read beforehand: outlines them and scrolls to the first. Changes nothing — to open or change one, act on it."
     annotations:
       idempotentHint: true
     input_schema:
@@ -79,7 +79,7 @@ tools:
           type: array
           items:
             type: string
-          description: "The ids of the components, as find_components or inspect_page returned them."
+          description: "The ids of the components, exactly as a page reading gave them — never made up."
       required: [components]
 
   navigate:
