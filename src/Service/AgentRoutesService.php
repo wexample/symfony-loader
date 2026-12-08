@@ -9,8 +9,10 @@ use Wexample\SymfonyHelpers\Attribute\WorkerSafe;
 
 /**
  * The pages an agent may open: the routes saying what they are for it
- * (`options: ['agent' => '…']`, in english), each with the pattern of its path
- * and its parameters. The only addresses `navigate` reaches — an agent
+ * (`options: ['agent' => '…']`, in english) — an application's own —, and the
+ * routes of packages the application opens in its configuration
+ * (`wexample_symfony_loader.agent_routes`, the same words by route name);
+ * each with the pattern of its path and its parameters. The only addresses `navigate` reaches — an agent
  * never composes one: it names a route and fills its parameters, the page
  * writes the path from the pattern the server gives.
  *
@@ -31,6 +33,8 @@ final readonly class AgentRoutesService
         private CacheInterface $cache,
         #[Autowire('%kernel.debug%')]
         private bool $debug = true,
+        /** @var array<string, string> by route name, what the page is for an agent */
+        private array $configured = [],
     ) {
     }
 
@@ -50,10 +54,17 @@ final readonly class AgentRoutesService
      */
     private function read(): array
     {
+        $collection = $this->router->getRouteCollection();
+
+        // A route opened by name that there is not: a slip of the configuration, said.
+        if ($unknown = array_diff(array_keys($this->configured), array_keys($collection->all()))) {
+            throw new \LogicException(sprintf('wexample_symfony_loader.agent_routes names routes there are not: %s.', implode(', ', $unknown)));
+        }
+
         $routes = [];
 
-        foreach ($this->router->getRouteCollection()->all() as $name => $route) {
-            $description = $route->getOption(self::OPTION);
+        foreach ($collection->all() as $name => $route) {
+            $description = $this->configured[$name] ?? $route->getOption(self::OPTION);
 
             if (! is_string($description) || '' === trim($description)) {
                 continue;

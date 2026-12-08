@@ -26,6 +26,16 @@ class Configuration implements ConfigurationInterface
             ->booleanNode('develop_toolbar')
             ->defaultFalse()
             ->end()
+            // The pages of the packages an application opens to its agent, by
+            // route, each with what it is for it, in english: `navigate`
+            // reaches them, beside the application's own routes saying so
+            // (option `agent`, AgentRoutesService). The application chooses;
+            // a package declares nothing.
+            ->arrayNode('agent_routes')
+            ->normalizeKeys(false)
+            ->useAttributeAsKey('name')
+            ->scalarPrototype()->cannotBeEmpty()->end()
+            ->end()
             // Themes: named sets of axis values — skin, palette, fonts, density —
             // applied together and offered to the visitor (the design system's
             // theme_select()). Never the colour scheme: light or dark stays the

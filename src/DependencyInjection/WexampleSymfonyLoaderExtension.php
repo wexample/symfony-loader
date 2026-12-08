@@ -89,6 +89,11 @@ class WexampleSymfonyLoaderExtension extends AbstractWexampleSymfonyExtension
         );
 
         $container->setParameter(
+            'loader.agent_routes',
+            $config['agent_routes'] ?? []
+        );
+
+        $container->setParameter(
             'loader.themes',
             $config['themes'] ?? []
         );

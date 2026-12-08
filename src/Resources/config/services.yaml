@@ -144,6 +144,10 @@ services:
         arguments:
             $dateLocale: '%loader.date_locale%'
 
+    Wexample\SymfonyLoader\Service\AgentRoutesService:
+        arguments:
+            $configured: '%loader.agent_routes%'
+
     Wexample\SymfonyLoader\Service\LayoutService:
         arguments:
             $layoutBases: '%loader.layout_bases%'
