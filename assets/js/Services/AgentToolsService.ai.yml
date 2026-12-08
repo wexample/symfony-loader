@@ -9,30 +9,30 @@
 # AgentContractService.
 tools:
   page_outline:
-    description: "The frame of the page: regions and containers — `more`: components inside, read with find_components —, and its links."
+    description: "The page's frame: regions, containers, links. `more`: components inside, read with find_components."
     annotations:
       readOnlyHint: true
 
   act:
-    description: "Runs an action of a component, with the arguments its schema describes."
+    description: "Runs an action of a component."
     input_schema:
       properties:
         component:
           type: string
-          description: "The id of a component, exactly as a tool gave it — page_outline, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call page_outline first."
+          description: "Its id, as a tool gave it — never made up."
         action:
           type: string
-          description: "One of the actions that component lists, by its name."
+          description: "Its name, as the component lists it."
         arguments:
           type: object
-          description: "What the action's schema asks for. An id of something else than a component — a slot's, a row's — goes here, where the action asks for it."
+          description: "What the action's schema asks for."
         label:
           type: string
-          description: "What you are doing, in a few words in the page's language — \"Archiving the report\": shown beside your pointer while you do it."
+          description: "What you are doing, in a few words in the page's language: shown to the user."
       required: [component, action]
 
   find_components:
-    description: "Finds components, with their states and actions: by their ids, each with what it holds; or by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent. It finds components, never what one holds — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them. An empty `components`: nothing among what the user sees now — read the outline (page_outline) and open what should hold it."
+    description: "Components with their states and actions: by ids, with what each holds; or by text, kind, scope or intent."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -41,25 +41,25 @@ tools:
           type: array
           items:
             type: string
-          description: "Components by their ids, exactly as a tool gave them — page_outline, an action's `page`."
+          description: "Their ids, as a tool gave them."
         queries:
           type: array
           items:
             type: string
-          description: "The texts looked for, any of them finding a component: the same thing in the user's words, the page's language and English. None needed with a `scope` or an `intent`."
+          description: "Texts in their kind, label or state: in the user's words, the page's language and English."
         type:
           type: string
-          description: "Only components of this kind: \"menu-item\", \"switch\"…"
+          description: "Only this kind: `menu-item`, `switch`…"
         intent:
           type: string
           enum: [read, view, edit, destroy]
-          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all — always, when looking for how to change something: a change most often needs something opened first (`view`)."
+          description: "Only actions of this intent: `view` shows, changes no data."
         scope:
           type: string
-          description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
+          description: "Only this part of the application: `scenario-editing`, `testing`, `navigation`…"
 
   focus:
-    description: "Points the user to components of the page, read beforehand: outlines them and scrolls to the first. Changes nothing — to open or change one, act on it."
+    description: "Points the user to components, without changing them."
     annotations:
       idempotentHint: true
     input_schema:
@@ -68,16 +68,16 @@ tools:
           type: array
           items:
             type: string
-          description: "The ids of the components, exactly as a page reading gave them — never made up."
+          description: "Their ids, as a tool gave them."
       required: [components]
 
   navigate:
-    description: "Opens a page of the application, by its address — a link's or a menu item's, its parameters filled in: \"/models/12/edit\". Answered from the page reached, with where it arrived. Only addresses of this application."
+    description: "Opens a page of this application."
     annotations:
       exclusiveHint: true
     input_schema:
       properties:
         url:
           type: string
-          description: "The address of the page, from the root of the application: \"/models/\"."
+          description: "Its address from the root, parameters filled in: `/models/12/edit`."
       required: [url]
