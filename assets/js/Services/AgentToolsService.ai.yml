@@ -35,12 +35,12 @@ tools:
       readOnlyHint: true
 
   act:
-    description: "Runs an action on a component of the page, both named as inspect_page returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (`page`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers `saved: false` with the component that saves it (`submit`): not a failure — call its `submit` when the user asked to save."
+    description: "Runs an action on a component of the page, both named as find_components returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (`page`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers `saved: false` with the component that saves it (`submit`): not a failure — call its `submit` when the user asked to save."
     input_schema:
       properties:
         component:
           type: string
-          description: "The id of a component, exactly as a tool gave it — inspect_page, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call inspect_page first."
+          description: "The id of a component, exactly as a tool gave it — page_outline, find_components, or the `page` an action answered with: `text-field:temperature`. Never one you make up from what the page is about: with none, call page_outline first."
         action:
           type: string
           description: "One of the actions that component lists, by its name."
@@ -53,7 +53,7 @@ tools:
       required: [component, action]
 
   find_components:
-    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent: cheaper than inspect_page when looking for one thing, or one part of the page. It finds components, never what one holds — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them, which inspect_page lists. An empty `components`: nothing among what the user sees now — read the page and open what should hold it."
+    description: "Finds components the user sees by a text in their kind, label, description or state — or, with no text, every component of a scope or an intent, with their states and actions. It finds components, never what one holds — the rows of a table, the slots of a graph, the entries of a list —: those are read and acted on through the actions of the component holding them. An empty `components`: nothing among what the user sees now — read the outline (page_outline) and open what should hold it."
     annotations:
       readOnlyHint: true
     input_schema:
