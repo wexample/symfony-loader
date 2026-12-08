@@ -1,6 +1,11 @@
 import AppService from '../Class/AppService';
 import MixinsAppService from '../Class/MixinsAppService';
 
+// How long a service may take over one hook before it is said slow: loading
+// a page into a panel or the dock, a page of many charts, takes seconds in
+// development — slow is worth a warning, never an error.
+const SLOW_HOOK_MS = 30000;
+
 export default class MixinsService extends AppService {
   public static serviceName: string = 'mixins';
 
@@ -8,7 +13,7 @@ export default class MixinsService extends AppService {
     method: string,
     group = 'app',
     args: unknown[] = [],
-    timeoutLimit: number = 2000,
+    timeoutLimit: number = SLOW_HOOK_MS,
     services: AppService[] = Object.values(this.app.services) as AppService[]
   ): Promise<boolean> {
     let errorTrace: AppService[] = [];
@@ -18,8 +23,10 @@ export default class MixinsService extends AppService {
     let service: AppService | undefined;
 
     while (service = services.shift()) {
+      // Said, not thrown: the hook goes on, and what it was waiting for may
+      // still come.
       let timeout = setTimeout(() => {
-        throw `Mixins invocation timeout on method "${method}", stopping at "${currentName}".`;
+        console.warn(`Mixins invocation still running after ${timeoutLimit} ms on method "${method}", at "${currentName}".`);
       }, timeoutLimit);
 
       let currentName = (service.constructor as typeof AppService).serviceName;
