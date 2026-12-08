@@ -55,6 +55,8 @@ export const ERROR_QUERIES_REQUIRED = 'queries_required';
 
 export const ERROR_UNKNOWN_ROUTE = 'unknown_route';
 export const ERROR_ROUTE_REQUIRED = 'route_required';
+// An action called without an argument its schema requires: not run.
+export const ERROR_ARGUMENT_MISSING = 'argument_missing';
 // A call the same as the last one, which failed, of a tool saying the same
 // call answers the same (`deterministicHint`): not run again.
 export const ERROR_REPEATED_FAILURE = 'repeated_failure';
@@ -713,6 +715,14 @@ export default class AgentToolsService extends AppService {
 
     if (!action) {
       throw this.unknownAction(page, component, componentId, actionName, described.actions.map((candidate) => candidate.name));
+    }
+
+    // An argument its schema requires left out: not run with a value it
+    // would make up — a switch turned off for want of `checked`.
+    const missing = ((action.inputSchema?.required ?? []) as string[]).filter((name) => args?.[name] === undefined || args?.[name] === null);
+
+    if (missing.length) {
+      throw new AgentToolError(ERROR_ARGUMENT_MISSING, { component: componentId, action: actionName, arguments: missing });
     }
 
     // The hand goes there first — to the action's handle, a button, a
