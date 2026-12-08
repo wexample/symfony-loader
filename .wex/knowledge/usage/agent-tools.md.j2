@@ -85,6 +85,14 @@ A component is shown when it says so, or, saying nothing, when what holds it is:
 - `data-agent` on an element exposes everything under it: `layout_agent = true` in a layout sets it on the body, and the whole application is read;
 - `data-agent="false"` holds a region back.
 
+## Regions of the screen
+
+The components say what they are, not where they stand. Whoever draws a region of the screen — a layout its header, its side menu, its body, its dock — marks it: `data-agent-zone="<name>"`, its label beside it when it has one to give (`data-agent-zone-label`). The name is the same on every application drawn by the same layout; an application marks its own regions the same way, without touching the layout. The design system's dashboard marks `header`, `menu-left`, `menu-right`, `body`, `footer` and `dock`, each tool of a dock `tool` labelled with the tool's name.
+
+A region is read as a component's element is (`AgentZone`): placed among the components as the elements nest, the components it holds under it. Whether the user sees it is said as for a component, never read from the document: by what holds it (`isAgentChildShown`) — a tool of the dock closed — and, drawn on a component's own element, by that component — the side menu folded. The component stays inside it, seen: its action opens the region.
+
+`AgentPage.outline(from, depth)` gives the page by its regions: each region holding an exposed component, `{ zone, id, label?, seen?: false, children?, hidden? }`, the components under it as the tree gives them. A region takes no step of the depth. `tree()`, and what `inspect_page` and `find_components` answer, are left as they are.
+
 ## Parts of a component
 
 A row, a cell, an item of a menu are not components: hundreds of them would drown the agent. They are reached through an action of the component holding them — `point_row({row})` on a table, `point({item})` on a menu —, which frames them for the agent that asked:

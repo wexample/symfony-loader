@@ -1,6 +1,7 @@
 import type AgentComponentInterface from '../Interfaces/AgentComponentInterface';
 import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
 import type { AgentToolDefinition } from '../Interfaces/AgentToolInterface';
+import AgentZone from './AgentZone';
 
 // A component as an agent is handed it: its actions without the way they run, the
 // exposed components it holds, or the way to it from the top of the page.
@@ -14,6 +15,24 @@ export type AgentPageComponent = Omit<AgentComponentInterface, 'actions'> & {
   // are read.
   hidden?: number;
 };
+
+// A region of the screen in the outline of the page (AgentZone): its name, the
+// same on every application — `header`, `menu-left`, `body` —, its label when
+// it gives one; whether the user sees it — said only when they do not —;
+// what it holds, and how many of the components it holds the user does not
+// see.
+export type AgentPageZone = {
+  zone: string;
+  id: string;
+  label?: string;
+  seen?: false;
+  children?: AgentPageOutlineNode[];
+  hidden?: number;
+};
+
+// A node of the outline: a region, or a component as the tree gives it, with
+// the regions and components it holds.
+export type AgentPageOutlineNode = AgentPageZone | (Omit<AgentPageComponent, 'children'> & { children?: AgentPageOutlineNode[] });
 
 // Where the agent's hand goes to run an action, and who said so: the
 // component itself, an element marked for it inside, or — neither — its frame.
@@ -45,10 +64,18 @@ export default class AgentPage {
 
   private readonly byId = new Map<string, AgentComponentProviderInterface>();
 
-  constructor(registered: Iterable<AgentComponentProviderInterface>) {
+  // The regions of the screen marked in the page (AgentZone), in its order,
+  // and each by its element.
+  private readonly zones: AgentZone[];
+
+  private readonly zoneByEl = new Map<Element, AgentZone>();
+
+  constructor(registered: Iterable<AgentComponentProviderInterface>, zones: Iterable<AgentZone> = AgentZone.collect()) {
     this.components = [...registered]
       .filter((component) => component.el?.isConnected)
-      .sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      .sort((a, b) => AgentPage.byDocumentOrder(a.el, b.el));
+
+    this.zones = [...zones].filter((zone) => zone.el.isConnected);
 
     for (const component of this.components) {
       if (!this.byEl.has(component.el)) {
@@ -56,19 +83,42 @@ export default class AgentPage {
       }
     }
 
-    for (const component of this.components) {
-      let el = component.el.parentElement;
-      let parent: AgentComponentProviderInterface | null = null;
-
-      while (el && !parent) {
-        parent = this.byEl.get(el) ?? null;
-        el = el.parentElement;
+    for (const zone of this.zones) {
+      if (!this.zoneByEl.has(zone.el)) {
+        this.zoneByEl.set(zone.el, zone);
       }
+    }
 
-      this.parents.set(component, parent);
+    // What holds each, nested as the elements are. A region drawn on a
+    // component's own element — the side menu's — holds that component: the
+    // component is what the region shows, and says whether it is seen.
+    for (const component of this.components) {
+      this.parents.set(component, this.zoneByEl.get(component.el) ?? this.holderAbove(component.el));
+    }
+
+    for (const zone of this.zones) {
+      this.parents.set(zone, this.holderAbove(zone.el));
     }
 
     this.nameComponents();
+  }
+
+  private static byDocumentOrder(a: Element, b: Element): number {
+    return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  }
+
+  // The nearest component or region above an element: on one element bearing
+  // both, the component, which the region holds.
+  private holderAbove(from: Element): AgentComponentProviderInterface | null {
+    for (let el = from.parentElement; el; el = el.parentElement) {
+      const holder = this.byEl.get(el) ?? this.zoneByEl.get(el);
+
+      if (holder) {
+        return holder;
+      }
+    }
+
+    return null;
   }
 
   // The ids an agent is given: a component's kind and its label —
@@ -392,6 +442,102 @@ export default class AgentPage {
       .find((el) => el.dataset.agentAction.split(/\s+/).includes(action) && this.isOwnPart(component, el));
 
     return marked ? { el: marked, from: 'marked' } : { el: component.getAgentFrameElement(), from: 'frame' };
+  }
+
+  // Whether the user sees a region now: the component drawn on its element,
+  // if one is — a side menu folded hides what it shows —, and each of what
+  // holds it, up to the page's top, say so.
+  isZoneSeen(zone: AgentZone): boolean {
+    const drawnOn = this.byEl.get(zone.el);
+
+    return (!drawnOn || drawnOn.isAgentChildShown(zone)) && this.ancestors(zone).every((ancestor) => ancestor.isAgentChildShown(zone));
+  }
+
+  // The outline of the page, under a component or region, or under the
+  // page's top: the regions of the screen, each holding the exposed components
+  // standing in it, as the tree gives them — a region the user does not see
+  // said so, what it holds that the user does not see counted. A region
+  // holding nothing exposed is left out. The regions take no step of the
+  // depth: it counts components.
+  outline(from: AgentComponentProviderInterface | null = null, depth = Infinity): AgentPageOutlineNode[] {
+    if (depth < 0) {
+      return [];
+    }
+
+    const zones = this.zones.filter((zone) => this.zoneHoldsExposed(zone));
+    const nodes: AgentComponentProviderInterface[] = [
+      ...zones,
+      ...this.components.filter((component) => this.isShown(component)),
+    ].sort((a, b) => (a.el === b.el ? (a instanceof AgentZone ? -1 : 1) : AgentPage.byDocumentOrder(a.el, b.el)));
+
+    return nodes
+      .filter((node) => this.nearestOutlined(node, zones) === from)
+      .flatMap((node): AgentPageOutlineNode[] => {
+        const hidden = this.hiddenInOutline(node, zones);
+
+        if (node instanceof AgentZone) {
+          const children = this.outline(node, depth);
+
+          if (!children.length && !hidden) {
+            return [];
+          }
+
+          const label = node.getAgentLabel();
+
+          return [{
+            zone: node.name,
+            id: this.zoneIdOf(node, zones),
+            ...(label ? { label } : {}),
+            ...(this.isZoneSeen(node) ? {} : { seen: false as const }),
+            ...(children.length ? { children } : {}),
+            ...(hidden ? { hidden } : {}),
+          }];
+        }
+
+        // Out of the reading narrowed: what it holds in its place.
+        if (!this.inLens(node)) {
+          return this.outline(node, depth);
+        }
+
+        const children = this.outline(node, depth - 1);
+
+        return [{
+          ...this.toPageComponent(node),
+          ...(children.length ? { children } : {}),
+          ...(hidden ? { hidden } : {}),
+        }];
+      });
+  }
+
+  // Whether a region holds a component shown to the agent, seen or not.
+  private zoneHoldsExposed(zone: AgentZone): boolean {
+    return this.components.some((component) => zone.el.contains(component.el) && this.describe(component));
+  }
+
+  // The nearest of what holds a component or region that the outline gives:
+  // a region holding something, or a component shown.
+  private nearestOutlined(node: AgentComponentProviderInterface, zones: AgentZone[]): AgentComponentProviderInterface | null {
+    return this.ancestors(node).find((ancestor) => (ancestor instanceof AgentZone ? zones.includes(ancestor) : this.isShown(ancestor))) ?? null;
+  }
+
+  // The components shown to the agent the user does not see now, counted on
+  // the nearest node of the outline holding them.
+  private hiddenInOutline(from: AgentComponentProviderInterface, zones: AgentZone[]): number {
+    return this.components.filter((component) => this.describe(component) && !this.isSeen(component) && this.nearestOutlined(component, zones) === from).length;
+  }
+
+  // A region's id, as a component's is made: its name and its label —
+  // `tool:knowledge` —, numbered in the page's order when several are alike.
+  private zoneIdOf(zone: AgentZone, zones: AgentZone[]): string {
+    const baseOf = (of: AgentZone) => {
+      const label = AgentPage.slug(of.getAgentLabel() ?? '');
+
+      return label ? `${of.name}:${label}` : of.name;
+    };
+    const base = baseOf(zone);
+    const count = zones.slice(0, zones.indexOf(zone) + 1).filter((other) => baseOf(other) === base).length;
+
+    return count === 1 ? base : `${base}#${count}`;
   }
 
   toPageComponent(component: AgentComponentProviderInterface): AgentPageComponent {
