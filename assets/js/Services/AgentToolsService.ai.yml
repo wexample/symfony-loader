@@ -9,7 +9,7 @@
 # AgentContractService.
 tools:
   inspect_page:
-    description: "The page the user is on: its components, with their ids, states and actions, and the plain links of its text (`links`: their words and addresses, followed with navigate). In its answer, `hidden`: how many components the user does not see now — a closed menu, a tab not shown, a folded part —: open what holds them as the user would, then read again; `inside`: how many parts were left out for their length: read that component alone (`component`)."
+    description: "The page the user is on: components, ids, states, actions, links."
     annotations:
       readOnlyHint: true
     input_schema:
