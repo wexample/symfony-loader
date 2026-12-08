@@ -9,9 +9,14 @@
 # AgentContractService.
 tools:
   page_outline:
-    description: "The page's frame: regions, containers and their actions, links. `more`: components inside, read with find_components."
+    description: "The page's frame — or a part's —: regions, components and their actions, links. `more`: what a component holds, left out — read it with its id."
     annotations:
       readOnlyHint: true
+    input_schema:
+      properties:
+        component:
+          type: string
+          description: "A component's id: the frame of that part only, what it holds included."
 
   act:
     description: "Runs an action of a component."

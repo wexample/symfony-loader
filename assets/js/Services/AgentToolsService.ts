@@ -172,8 +172,28 @@ export default class AgentToolsService extends AppService {
     // plain links of its text.
     this.register(this, {
       name: TOOL_OUTLINE,
-      execute: () => {
+      execute: (args) => {
         const page = this.page();
+
+        // A part of the page, by its id: its frame alone — the component and
+        // what it holds, all of it one level down, the containers deeper —,
+        // as a region is read; the rest of the page, its links, left out.
+        if (args.component) {
+          const component = page.get(String(args.component));
+
+          if (!component || !page.describe(component)) {
+            throw this.unknownComponent(page, String(args.component));
+          }
+
+          const part = { ...page.toPageComponent(component), children: page.outline(component) } as AgentPageOutlineNode;
+
+          return {
+            title: document.title,
+            address: `${location.pathname}${location.search}`,
+            outline: [AgentToolsService.frameOf(part, true, 2)].filter((node) => node !== null),
+          };
+        }
+
         const links = this.pageLinks(page);
 
         return {
