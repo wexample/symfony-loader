@@ -64,6 +64,19 @@ export default class AgentPage {
 
   private readonly byId = new Map<string, AgentComponentProviderInterface>();
 
+  // What is read of each component, kept for the page's moment: a reading
+  // asks the same of every component many times over — what holds it, whether
+  // it is shown —, and a component's contract, state and actions are worth
+  // reading once. Narrowed otherwise (`focusOn`), read again.
+  private readonly memo = {
+    described: new Map<AgentComponentProviderInterface, AgentComponentInterface | null>(),
+    seen: new Map<AgentComponentProviderInterface, boolean>(),
+    shown: new Map<AgentComponentProviderInterface, boolean>(),
+    nearestShown: new Map<AgentComponentProviderInterface, AgentComponentProviderInterface | null>(),
+    nearestOutlined: new Map<AgentComponentProviderInterface, AgentComponentProviderInterface | null>(),
+    outlinedZones: null as AgentZone[] | null,
+  };
+
   // The regions of the screen marked in the page (AgentZone), in its order,
   // and each by its element.
   private readonly zones: AgentZone[];
@@ -230,6 +243,10 @@ export default class AgentPage {
   // what holds them. A component left out raises what it holds to its place.
   focusOn(lens: { intent?: string; scope?: string }): this {
     this.lens = lens;
+    this.memo.described.clear();
+    this.memo.shown.clear();
+    this.memo.nearestShown.clear();
+    this.memo.nearestOutlined.clear();
 
     return this;
   }
@@ -269,6 +286,14 @@ export default class AgentPage {
   // runs each action. Null when it is not shown. An action declared and not
   // run is left out — said, in the console, for whoever wrote the component.
   describe(component: AgentComponentProviderInterface): AgentComponentInterface | null {
+    if (!this.memo.described.has(component)) {
+      this.memo.described.set(component, this.read(component));
+    }
+
+    return this.memo.described.get(component);
+  }
+
+  private read(component: AgentComponentProviderInterface): AgentComponentInterface | null {
     const exposure = this.exposureOf(component);
     const contract = exposure ? component.getAgentContract() : null;
 
@@ -374,7 +399,11 @@ export default class AgentPage {
   // component holding it says how many there are (`hidden`); opened as the user
   // would open it, they are.
   isShown(component: AgentComponentProviderInterface): boolean {
-    return Boolean(this.describe(component)) && this.isSeen(component);
+    if (!this.memo.shown.has(component)) {
+      this.memo.shown.set(component, Boolean(this.describe(component)) && this.isSeen(component));
+    }
+
+    return this.memo.shown.get(component);
   }
 
   // The ids of what the page shows the agent now, in the page's order.
@@ -389,7 +418,11 @@ export default class AgentPage {
   // components, not read from the document — a container knows whether it
   // is open, where styles only hint at it.
   isSeen(component: AgentComponentProviderInterface): boolean {
-    return this.ancestors(component).every((ancestor) => ancestor.isAgentChildShown(component));
+    if (!this.memo.seen.has(component)) {
+      this.memo.seen.set(component, this.ancestors(component).every((ancestor) => ancestor.isAgentChildShown(component)));
+    }
+
+    return this.memo.seen.get(component);
   }
 
   // The components shown to the agent the user does not see now, counted on the
@@ -464,7 +497,7 @@ export default class AgentPage {
       return [];
     }
 
-    const zones = this.zones.filter((zone) => this.zoneHoldsExposed(zone));
+    const zones = this.memo.outlinedZones ??= this.zones.filter((zone) => this.zoneHoldsExposed(zone));
     const nodes: AgentComponentProviderInterface[] = [
       ...zones,
       ...this.components.filter((component) => this.isShown(component)),
@@ -517,7 +550,11 @@ export default class AgentPage {
   // The nearest of what holds a component or region that the outline gives:
   // a region holding something, or a component shown.
   private nearestOutlined(node: AgentComponentProviderInterface, zones: AgentZone[]): AgentComponentProviderInterface | null {
-    return this.ancestors(node).find((ancestor) => (ancestor instanceof AgentZone ? zones.includes(ancestor) : this.isShown(ancestor))) ?? null;
+    if (!this.memo.nearestOutlined.has(node)) {
+      this.memo.nearestOutlined.set(node, this.ancestors(node).find((ancestor) => (ancestor instanceof AgentZone ? zones.includes(ancestor) : this.isShown(ancestor))) ?? null);
+    }
+
+    return this.memo.nearestOutlined.get(node);
   }
 
   // The components shown to the agent the user does not see now, counted on
@@ -569,6 +606,10 @@ export default class AgentPage {
   }
 
   private nearestShownAncestor(component: AgentComponentProviderInterface): AgentComponentProviderInterface | null {
-    return this.ancestors(component).find((ancestor) => this.isShown(ancestor)) ?? null;
+    if (!this.memo.nearestShown.has(component)) {
+      this.memo.nearestShown.set(component, this.ancestors(component).find((ancestor) => this.isShown(ancestor)) ?? null);
+    }
+
+    return this.memo.nearestShown.get(component);
   }
 }

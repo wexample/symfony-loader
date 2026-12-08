@@ -16,6 +16,9 @@ import AgentPage from '../js/Class/AgentPage';
 
 const FRAMES_REFRESH_MS = 600;
 
+// How long the page is left to settle before it is read again.
+const REFRESH_SETTLE_MS = 150;
+
 // How long a component an action ran on stays framed (Flash), and where the
 // choice is kept from one page to the next.
 const FLASH_MS = 900;
@@ -99,7 +102,12 @@ export default {
 
   mounted() {
     this.refresh();
-    this.stopListening = this.app?.services?.agentTools?.onChange(() => this.refresh());
+    // Read again once the page settles: components registering one after
+    // another as a page draws itself are one change, not one each.
+    this.stopListening = this.app?.services?.agentTools?.onChange(() => {
+      window.clearTimeout(this.refreshTimer);
+      this.refreshTimer = window.setTimeout(() => this.refresh(), REFRESH_SETTLE_MS);
+    });
     // What was called before the panel came is not flashed.
     this.flashedCall = Math.max(0, ...(this.agentTools()?.calls ?? []).map((call) => call.id));
     this.readCalls();
@@ -124,6 +132,7 @@ export default {
 
   beforeUnmount() {
     this.stopListening?.();
+    window.clearTimeout(this.refreshTimer);
     this.stopCalls?.();
     this.visibility?.disconnect();
     this.stopPicking();
