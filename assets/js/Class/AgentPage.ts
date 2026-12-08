@@ -538,7 +538,7 @@ export default class AgentPage {
   }
 
   // A region's id, as a component's is made: its name and its label —
-  // `tool:knowledge` —, numbered in the page's order when several are alike.
+  // `dock-panel:knowledge` —, numbered in the page's order when several are alike.
   private zoneIdOf(zone: AgentZone, zones: AgentZone[]): string {
     const baseOf = (of: AgentZone) => {
       const label = AgentPage.slug(of.getAgentLabel() ?? '');
