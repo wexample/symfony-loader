@@ -17,7 +17,7 @@ class AgentPageToolsServiceTest extends TestCase
     {
         $tools = (new AgentPageToolsService())->all();
 
-        $this->assertSame(['inspect_page', 'act', 'find_components', 'focus', 'navigate'], array_keys($tools));
+        $this->assertSame(['page_outline', 'act', 'find_components', 'focus', 'navigate'], array_keys($tools));
 
         foreach ($tools as $name => $tool) {
             $this->assertSame($name, $tool['name']);
@@ -25,7 +25,7 @@ class AgentPageToolsServiceTest extends TestCase
             $this->assertSame('object', $tool['inputSchema']['type']);
         }
 
-        $this->assertTrue($tools['inspect_page']['annotations']['readOnlyHint']);
+        $this->assertTrue($tools['page_outline']['annotations']['readOnlyHint']);
         $this->assertSame(['component', 'action'], $tools['act']['inputSchema']['required']);
         // A hint of our own beside MCP's: in one turn, the last call replaces the others.
         $this->assertTrue($tools['navigate']['annotations']['exclusiveHint']);

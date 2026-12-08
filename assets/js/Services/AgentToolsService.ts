@@ -7,7 +7,7 @@ import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent, type AgentPageOutlineNode } from '../Class/AgentPage';
-import { AGENT_PAGE_BUDGET, agentPageChange, agentPageCompact, agentPageFold, type AgentPageNode } from '../Helper/AgentPageHelper';
+import { agentPageChange, agentPageCompact } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
@@ -15,7 +15,6 @@ import type { AgentComponentProviderInterface } from '../Interfaces/AgentCompone
 import AgentToolError from '../Class/AgentToolError';
 import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDefinition } from '../Interfaces/AgentToolInterface';
 
-export const TOOL_INSPECT = 'inspect_page';
 export const TOOL_OUTLINE = 'page_outline';
 export const TOOL_ACT = 'act';
 export const TOOL_FIND = 'find_components';
@@ -156,23 +155,22 @@ export default class AgentToolsService extends AppService {
     // its description, the schema of its arguments — is the server's to say
     // (AgentToolsService.ai.yml beside this file, read by AgentPageToolsService).
 
-    // The page as a tree of what it shows the agent, each component with its state
-    // and what may be done to it — where a component sits is read from the tree.
-    this.register(this, {
-      name: TOOL_INSPECT,
-      execute: (args) => this.inspect(args.component, args.depth ?? Infinity, this.lensOf(args)),
-    });
-
     // The page at a glance: its regions and the components standing in them,
     // each by its kind, id and label — what a component holds and offers is
-    // read with it alone.
+    // read with it alone —, and the plain links of its text.
     this.register(this, {
       name: TOOL_OUTLINE,
-      execute: () => ({
-        title: document.title,
-        address: `${location.pathname}${location.search}`,
-        outline: this.page().outline().map(AgentToolsService.glanceOf),
-      }),
+      execute: () => {
+        const page = this.page();
+        const links = this.pageLinks(page);
+
+        return {
+          title: document.title,
+          address: `${location.pathname}${location.search}`,
+          outline: page.outline().map(AgentToolsService.glanceOf),
+          ...(links.length ? { links } : {}),
+        };
+      },
     });
 
     this.register(this, {
@@ -503,37 +501,6 @@ export default class AgentToolsService extends AppService {
     return Boolean(this.find(name)?.annotations?.readOnlyHint);
   }
 
-  // The components, and the language they are labelled in: the contracts are in
-  // english, what the user reads is not.
-  // The page, or one component and what it holds, as the agent reads it:
-  // the kinds described once, a long page read down to where it fits
-  // (AgentPageHelper).
-  private inspect(componentId: string | undefined, depth: number, lens: { intent?: string; scope?: string } = {}): { title?: string; address?: string; locale: string; contracts: Record<string, string>; components: AgentPageNode[]; hidden?: number } {
-    const page = this.page().focusOn(lens);
-    const from = componentId ? page.get(componentId) : null;
-
-    if (componentId && !from) {
-      throw this.unknownComponent(page, componentId);
-    }
-
-    const hidden = page.hiddenUnder(from);
-    const { contracts, components } = agentPageCompact(page.tree(from, Infinity));
-
-    // The page itself — its title, its address — when it is read whole: what
-    // the agent is told of where the user is, rather than an address handed
-    // with each message, whose ids it would take for components'.
-    const links = from ? [] : this.pageLinks(page);
-
-    return {
-      ...(from ? {} : { title: document.title, address: `${location.pathname}${location.search}` }),
-      locale: document.documentElement.lang,
-      contracts,
-      components: agentPageFold(components, AGENT_PAGE_BUDGET, depth),
-      ...(links.length ? { links } : {}),
-      ...(hidden ? { hidden } : {}),
-    };
-  }
-
   // A node of the outline at a glance: a region by its name, a component by
   // its kind; its id, its label, what the user does not see of it — no state,
   // no action.
@@ -753,7 +720,7 @@ export default class AgentToolsService extends AppService {
   }
 
   // A tool by its own name, as some models write it otherwise —
-  // `functions.inspect_page`, the namespace their own tools stand in.
+  // `functions.page_outline`, the namespace their own tools stand in.
   toolName(name: string): string {
     return String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
   }

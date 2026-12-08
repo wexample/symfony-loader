@@ -39,8 +39,8 @@ export default {
       componentRaw: false,
       query: '',
       exposedOnly: false,
-      // The reading narrowed as an agent narrows it (inspect_page,
-      // find_components): a part of the application, a kind of gesture.
+      // The rows narrowed as an agent narrows find_components: a part of
+      // the application, a kind of gesture.
       lensScope: '',
       lensIntent: '',
       scopes: [],
@@ -212,9 +212,9 @@ export default {
         return;
       }
 
-      // A reading of the panel's own: not written in the calls' log —
-      // narrowed as the panel is, as the agent would be given it.
-      this.inspection = (await tools.call('inspect_page', this.lens(), { quiet: true })) ?? null;
+      // A reading of the panel's own: not written in the calls' log — the
+      // page at a glance, as the agent is given it.
+      this.inspection = (await tools.call('page_outline', {}, { quiet: true })) ?? null;
       this.scopes = tools.page().scopes();
       this.rows = this.readRows(tools.page());
       this.placeBoxes();
@@ -277,14 +277,6 @@ export default {
       walk(null, 0);
 
       return rows;
-    },
-
-    // What the panel narrows the reading to, as inspect_page takes it.
-    lens() {
-      return {
-        ...(this.lensScope ? { scope: this.lensScope } : {}),
-        ...(this.lensIntent ? { intent: this.lensIntent } : {}),
-      };
     },
 
     // How long the reading the agent would be given is, in characters.

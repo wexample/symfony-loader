@@ -368,32 +368,6 @@ export default class AgentPage {
     });
   }
 
-  // The tree of exposed components under one of them, or under the page's top:
-  // a component not shown is skipped, what it holds raised to its place.
-  tree(from: AgentComponentProviderInterface | null, depth: number): AgentPageComponent[] {
-    if (depth < 0) {
-      return [];
-    }
-
-    return this.components
-      .filter((component) => this.isShown(component) && this.nearestShownAncestor(component) === from)
-      .flatMap((component) => {
-        // Out of the reading narrowed: what it holds in its place.
-        if (!this.inLens(component)) {
-          return this.tree(component, depth);
-        }
-
-        const children = this.tree(component, depth - 1);
-        const hidden = this.hiddenUnder(component);
-
-        return [{
-          ...this.toPageComponent(component),
-          ...(children.length ? { children } : {}),
-          ...(hidden ? { hidden } : {}),
-        }];
-      });
-  }
-
   // Shown to the agent, and seen by the user now: the agent is given what the
   // user sees. What a closed menu, a folded part hold is not given, and the
   // component holding it says how many there are (`hidden`); opened as the user

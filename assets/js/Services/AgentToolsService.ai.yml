@@ -8,29 +8,8 @@
 # answer reads is the scenario's to say. In english, never translated: see
 # AgentContractService.
 tools:
-  inspect_page:
-    description: "The page the user is on: components, ids, states, actions, links."
-    annotations:
-      readOnlyHint: true
-    input_schema:
-      properties:
-        component:
-          type: string
-          description: "Only this component and what it holds, by its id."
-        depth:
-          type: integer
-          minimum: 0
-          description: "Leave it out: the page is read as deep as it fits. Give it only to read fewer levels."
-        intent:
-          type: string
-          enum: [read, view, edit, destroy]
-          description: "Only the actions of this intent, and the components offering one: `read` reads, `view` changes what is shown and no data — opens, selects, moves through —, `edit` changes data, `destroy` takes it away. Leave it out to read them all — always, when looking for how to change something: a change most often needs something opened first (`view`)."
-        scope:
-          type: string
-          description: "Only the components of this part of the application, as the kinds of the page say theirs (`scope`): `scenario-editing`, `testing`, `navigation`… Leave it out to read them all."
-
   page_outline:
-    description: "The page the user is on, at a glance: its regions and their components, each by kind, id and label."
+    description: "The page the user is on, at a glance: its regions and their components, each by kind, id and label; the links of its text."
     annotations:
       readOnlyHint: true
 

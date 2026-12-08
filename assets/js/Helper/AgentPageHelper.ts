@@ -1,13 +1,8 @@
 import type { AgentPageComponent } from '../Class/AgentPage';
 
-// The page as `inspect_page` reads it for an agent, made to be read in full
-// without drowning it: each component carrying only what is its own, its
-// kind's contract named once; and a long page read down to where it fits,
-// the parts left out counted on what holds them (`inside`).
-
-// How many components a reading of the page holds before its deeper parts
-// are folded away.
-export const AGENT_PAGE_BUDGET = 80;
+// Components as `find_components` hands them to an agent: each carrying only
+// what is its own, its kind's contract named once; and what an action
+// changed of the page.
 
 export type AgentPageNode = {
   id: string;
@@ -22,9 +17,6 @@ export type AgentPageNode = {
   children?: AgentPageNode[];
   path?: string[];
   hidden?: number;
-  // How many components it holds that this reading leaves out: read it alone
-  // to see them.
-  inside?: number;
 };
 
 // A reading of the page as the page sends it: what it alone knows. Each
@@ -56,56 +48,6 @@ export function agentPageCompact(tree: AgentPageComponent[]): { contracts: Recor
   const components = tree.map(visit);
 
   return { contracts, components };
-}
-
-function count(nodes: AgentPageNode[]): number {
-  return nodes.reduce((total, node) => total + 1 + count(node.children ?? []), 0);
-}
-
-// The page read down to the deepest level that fits the budget — and no
-// deeper than asked —: what lies below is folded, counted on its holder.
-export function agentPageFold(nodes: AgentPageNode[], budget: number = AGENT_PAGE_BUDGET, depth: number = Infinity): AgentPageNode[] {
-  const perLevel: number[] = [];
-  const measure = (list: AgentPageNode[], level: number) => list.forEach((node) => {
-    perLevel[level] = (perLevel[level] ?? 0) + 1;
-    measure(node.children ?? [], level + 1);
-  });
-  measure(nodes, 0);
-
-  let deepest = 0;
-  let total = 0;
-
-  for (let level = 0; level < perLevel.length; level++) {
-    total += perLevel[level];
-
-    if (total > budget && level > 0) {
-      break;
-    }
-
-    deepest = level;
-  }
-
-  const cut = Math.min(deepest, depth);
-
-  if (cut >= perLevel.length - 1) {
-    return nodes;
-  }
-
-  const fold = (list: AgentPageNode[], level: number): AgentPageNode[] => list.map((node) => {
-    if (!node.children?.length) {
-      return node;
-    }
-
-    if (level < cut) {
-      return { ...node, children: fold(node.children, level + 1) };
-    }
-
-    const { children, ...kept } = node;
-
-    return { ...kept, inside: count(children) };
-  });
-
-  return fold(nodes, 0);
 }
 
 // How many components that appeared, or went, an action's answer names.

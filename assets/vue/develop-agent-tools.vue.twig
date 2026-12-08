@@ -12,11 +12,10 @@
         </template>
         <span class="develop-agent-tools__spacer"></span>
         <template v-if="tab === 'page'">
-            <span v-if="inspection" class="develop-agent-tools__hint">{{ 'inspection.locale' | vue_key }}</span>
-            <span v-if="inspection" class="develop-agent-tools__hint" title="The reading as inspect_page gives it, narrowed as the panel is: its length in characters">{{ 'inspectionSize()' | vue_key }} chars</span>
+            <span v-if="inspection" class="develop-agent-tools__hint" title="The page at a glance, as page_outline gives it: its length in characters">{{ 'inspectionSize()' | vue_key }} chars</span>
             <button class="develop-agent-tools__run" :class="picking ? 'develop-agent-tools__run--active' : ''" title="Pick a component on the page: the next click selects it (Escape leaves)" @click="togglePicking()">Pick</button>
             <button class="develop-agent-tools__run" :class="framesShown ? 'develop-agent-tools__run--active' : ''" @click="framesShown = !framesShown">Frames</button>
-            <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" title="The page as inspect_page gives it" @click="pageRaw = !pageRaw">JSON</button>
+            <button class="develop-agent-tools__run" :class="pageRaw ? 'develop-agent-tools__run--active' : ''" title="The page at a glance, as page_outline gives it" @click="pageRaw = !pageRaw">JSON</button>
         </template>
         <button class="develop-agent-tools__run" :class="flashShown ? 'develop-agent-tools__run--active' : ''" title="Flash the frame of a component as an action runs on it — the agent's, or the panel's" @click="toggleFlash()">Flash</button>
         <button class="develop-agent-tools__run" @click="refresh()">Refresh</button>
