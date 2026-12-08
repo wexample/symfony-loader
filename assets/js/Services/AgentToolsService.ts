@@ -58,7 +58,8 @@ export const ERROR_UNKNOWN_SCOPE = 'unknown_scope';
 // What an action does, as a reading is narrowed by it (AgentContractService).
 const AGENT_INTENTS = ['read', 'view', 'edit', 'destroy'];
 export const ERROR_UNKNOWN_ROUTE = 'unknown_route';
-// A call the same as the last one, which failed: not run again.
+// A call the same as the last one, which failed, of a tool saying the same
+// call answers the same (`deterministicHint`): not run again.
 export const ERROR_REPEATED_FAILURE = 'repeated_failure';
 export const ERROR_ROUTE_PARAMETER_MISSING = 'route_parameter_missing';
 
@@ -118,8 +119,9 @@ export default class AgentToolsService extends AppService {
   // (`resume()`, a chat sending their next message).
   private stopped: boolean = false;
 
-  // The last call that failed, by its tool and arguments, and how: the same
-  // call made again fails the same way — it is refused, not run.
+  // The last call that failed, by its tool and arguments, and how: made
+  // again, of a tool answering the same to the same call, it would fail the
+  // same way — it is refused, not run.
   private lastFailure: { call: string; error: string } | null = null;
 
   // How many of the agent's calls are running: what the components say
@@ -463,11 +465,13 @@ export default class AgentToolsService extends AppService {
     // Read before the call: one that leaves the page takes its components with it.
     const readOnly = this.isReadOnly(name, args);
 
-    // The call that just failed, made again as it was: refused, with how it
-    // failed — an agent repeating it would loop until its turns run out.
+    // The call that just failed, made again as it was, of a tool answering
+    // the same to the same call: refused, with how it failed — an agent
+    // repeating it would loop until its turns run out. Another tool may
+    // answer otherwise once the page has moved: run.
     const call = JSON.stringify([this.toolName(name), args]);
 
-    if (this.lastFailure?.call === call) {
+    if (this.lastFailure?.call === call && this.annotationsOf(name).deterministicHint) {
       return { error: ERROR_REPEATED_FAILURE, facts: { failed_with: this.lastFailure.error }, readOnly: true };
     }
 
@@ -564,7 +568,13 @@ export default class AgentToolsService extends AppService {
       return Boolean(action?.annotations?.readOnlyHint);
     }
 
-    return Boolean(this.find(name)?.annotations?.readOnlyHint);
+    return Boolean(this.annotationsOf(name).readOnlyHint);
+  }
+
+  // What the server declares of a tool's calls (`annotations`, handed with
+  // the page in `agentPageTools`): `readOnlyHint`, `deterministicHint`…
+  private annotationsOf(name: string): Record<string, any> {
+    return (window as any).appRegistry?.layoutRenderData?.agentPageTools?.[this.toolName(name)]?.annotations ?? {};
   }
 
   // A node of the outline at a glance: a region by its name, a component by

@@ -75,6 +75,7 @@ tools:
     description: "Opens a page of this application by its route — only the routes listed in `route`, never another address."
     annotations:
       exclusiveHint: true
+      deterministicHint: true
     input_schema:
       properties:
         route:
