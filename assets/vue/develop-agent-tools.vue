@@ -53,6 +53,8 @@ export default {
       picking: false,
       framesShown: true,
       visible: false,
+      // The page changed since it was last read: read when the panel is seen.
+      stale: true,
       boxes: [],
       forms: {},
       results: {},
@@ -101,12 +103,12 @@ export default {
   },
 
   mounted() {
-    this.refresh();
-    // Read again once the page settles: components registering one after
-    // another as a page draws itself are one change, not one each.
+    // The page is read while the panel is seen, never behind it: a change
+    // while it is not — components registering as a page draws itself — is
+    // read when it is seen again, once.
     this.stopListening = this.app?.services?.agentTools?.onChange(() => {
-      window.clearTimeout(this.refreshTimer);
-      this.refreshTimer = window.setTimeout(() => this.refresh(), REFRESH_SETTLE_MS);
+      this.stale = true;
+      this.refreshWhenSeen();
     });
     // What was called before the panel came is not flashed.
     this.flashedCall = Math.max(0, ...(this.agentTools()?.calls ?? []).map((call) => call.id));
@@ -153,6 +155,7 @@ export default {
     },
 
     visible() {
+      this.refreshWhenSeen();
       this.placeBoxes();
     },
 
@@ -175,6 +178,21 @@ export default {
   methods: {
     agentTools() {
       return this.app?.services?.agentTools ?? null;
+    },
+
+    // Read again once seen and the page settled: changes coming one after
+    // another are one reading.
+    refreshWhenSeen() {
+      window.clearTimeout(this.refreshTimer);
+
+      if (!this.visible || !this.stale) {
+        return;
+      }
+
+      this.refreshTimer = window.setTimeout(() => {
+        this.stale = false;
+        this.refresh();
+      }, REFRESH_SETTLE_MS);
     },
 
     async refresh() {
@@ -302,12 +320,13 @@ export default {
       this.flashedCall = Math.max(this.flashedCall, ...calls.map((call) => call.id));
 
       if (this.flashShown) {
-        for (const call of fresh.filter((candidate) => candidate.component)) {
+        for (const call of fresh.filter((candidate) => candidate.component || candidate.owner)) {
           const action = call.name === 'act' ? call.args?.action ?? null : null;
-          const style = this.flashStyle(call.component, action);
+          const component = call.component ?? this.idOfOwner(call.owner?.deref());
+          const style = component ? this.flashStyle(component, action) : null;
 
           if (style) {
-            this.flashes.push({ key: call.id, component: call.component, action, tag: action ?? call.name, style, ending: false });
+            this.flashes.push({ key: call.id, component, action, tag: action ?? call.name, style, ending: false });
           }
         }
       }
@@ -328,6 +347,14 @@ export default {
 
     // Where a component stands, or — folded to nothing, a side menu closed —
     // the handle of the action run on it: the button the agent's hand goes to.
+    // A component offering a tool, by the id the agent gives it — none for
+    // what is not a component of the page.
+    idOfOwner(owner) {
+      const page = owner ? this.agentTools()?.page() : null;
+
+      return page?.all().includes(owner) ? page.idOf(owner) : null;
+    },
+
     flashStyle(id, action = null) {
       const page = this.agentTools()?.page();
       const component = page?.get(id);

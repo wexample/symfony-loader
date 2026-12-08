@@ -345,14 +345,15 @@ export default class AgentToolsService extends AppService {
     }
 
     // Written in the log as it starts, and again as it ends.
-    const component = this.callTarget(tool, args);
+    const owner = tool.name === TOOL_ACT ? null : this.entries.find((entry) => entry.tool === tool)?.owner;
     const record: AgentCallRecord = {
       id: ++this.callCount,
       at: Date.now(),
       name: tool.name,
       args,
       caller: context.caller ?? null,
-      ...(component ? { component } : {}),
+      ...(tool.name === TOOL_ACT && typeof args.component === 'string' ? { component: args.component } : {}),
+      ...(owner && owner !== this ? { owner: new WeakRef(owner) } : {}),
       pending: true,
     };
     this.calls.unshift(record);
@@ -372,21 +373,6 @@ export default class AgentToolsService extends AppService {
     } finally {
       this.callListeners.forEach((listener) => listener());
     }
-  }
-
-  // The component a call acts on, by the id the agent is given: the one an
-  // action is run on (`act`), or the component offering the tool. None for
-  // a tool of the page as a whole.
-  private callTarget(tool: AgentPageTool, args: Record<string, any>): string | null {
-    if (tool.name === TOOL_ACT) {
-      return typeof args.component === 'string' ? args.component : null;
-    }
-
-    const owner = this.entries.find((entry) => entry.tool === tool)?.owner;
-
-    return owner && this.components.has(owner as AgentComponentProviderInterface)
-      ? this.page().idOf(owner as AgentComponentProviderInterface)
-      : null;
   }
 
   // A call taken by this page, once: false when it already was here — the

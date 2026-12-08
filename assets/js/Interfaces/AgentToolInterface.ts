@@ -32,9 +32,11 @@ export type AgentCallRecord = {
   name: string;
   args: Record<string, any>;
   caller: string | null;
-  // The component it acts on, by the id the agent is given: the one an
-  // action is run on (`act`), or the one offering the tool.
+  // The component it acts on: by the id the agent gave, for an action run on
+  // it (`act`); the component offering the tool else — held loosely, its id
+  // read only by whoever asks (the develop panel's Flash).
   component?: string;
+  owner?: WeakRef<object>;
   pending: boolean;
   ms?: number;
   value?: any;

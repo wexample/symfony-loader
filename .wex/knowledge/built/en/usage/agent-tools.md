@@ -129,4 +129,6 @@ The tools an application runs for the agent on its server, the pages it opens to
 
 The develop toolbar's *Agent tools* tab shows the page as `inspect_page` returns it, runs each action, and *Show on page* frames every component that has a contract: solid when the agent is shown it, dashed when it could be.
 
-*Flash* — kept from one page to the next — frames a component while an action runs on it, the agent's or the panel's, the action named on it, and fades once it ended: a component folded to nothing — a side menu closed — has the handle of the action framed instead, the button the agent's hand goes to. Each call says the component it acts on (`component` in the calls' log): the one `act` runs an action on, or the one offering the tool.
+*Flash* — kept from one page to the next — frames a component while an action runs on it, the agent's or the panel's, the action named on it, and fades once it ended: a component folded to nothing — a side menu closed — has the handle of the action framed instead, the button the agent's hand goes to. Each call says the component it acts on, without reading the page: `component`, the id `act` was given, or `owner`, the component offering the tool, held loosely — its id read by the panel alone, when it flashes.
+
+The page is read on demand only: by a tool an agent calls, and by the panel while it is seen — a change behind it, components registering as a page draws itself, is read once when it is shown again.
