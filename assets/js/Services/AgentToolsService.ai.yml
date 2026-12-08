@@ -14,7 +14,7 @@ tools:
       readOnlyHint: true
 
   act:
-    description: "Runs an action on a component of the page, both named as find_components returned them, with the arguments the action's schema describes. When the action changes what the page shows, its answer says how, once it is done (`page`): the ids of the components that appeared, and of those gone — go on from them, without reading the page again. A value written that the page holds but has not saved answers `saved: false` with the component that saves it (`submit`): not a failure — call its `submit` when the user asked to save."
+    description: "Runs an action of a component, with the arguments its schema describes."
     input_schema:
       properties:
         component:
