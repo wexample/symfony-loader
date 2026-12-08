@@ -629,6 +629,13 @@ export default class AgentToolsService extends AppService {
 
     const before = page.shownIds();
     const result = this.withSubmit(page, component, await action.execute(args, context));
+
+    // Leaving the page: answered from the page reached — what it changed
+    // of this one is gone with it, and the navigation is kept whole to run.
+    if (result instanceof AgentNavigation) {
+      return result;
+    }
+
     const change = agentPageChange(before, (await this.settled()).shownIds());
 
     if (!change) {
