@@ -32,6 +32,9 @@ type AgentPageGlance = {
   type?: string;
   id: string;
   label?: string;
+  // In the frame, the names of a component's actions — what each does,
+  // find_components says.
+  actions?: string[];
   seen?: false;
   hidden?: number;
   more?: number;
@@ -572,11 +575,13 @@ export default class AgentToolsService extends AppService {
     // Counted on the nearest node the frame keeps: what is left out right
     // under this one, and what those hold.
     const more = AgentToolsService.componentsIn(held.filter((_, index) => framed[index] === null));
+    const actions = isRegion ? [] : (node.actions ?? []).map((action) => action.name);
 
     return {
       ...(isRegion ? { zone: node.zone } : { type: node.type }),
       id: node.id,
       ...(node.label ? { label: node.label } : {}),
+      ...(actions.length ? { actions } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
       ...(node.hidden ? { hidden: node.hidden } : {}),
       ...(more ? { more } : {}),
