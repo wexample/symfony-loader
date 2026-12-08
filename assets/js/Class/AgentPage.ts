@@ -67,7 +67,7 @@ export default class AgentPage {
   // What is read of each component, kept for the page's moment: a reading
   // asks the same of every component many times over — what holds it, whether
   // it is shown —, and a component's contract, state and actions are worth
-  // reading once. Narrowed otherwise (`focusOn`), read again.
+  // reading once.
   private readonly memo = {
     described: new Map<AgentComponentProviderInterface, AgentComponentInterface | null>(),
     seen: new Map<AgentComponentProviderInterface, boolean>(),
@@ -234,23 +234,6 @@ export default class AgentPage {
     return false;
   }
 
-  // What a reading is narrowed to (`focusOn`): the actions of one intent,
-  // the components of one scope. Unsaid, the page whole.
-  private lens: { intent?: string; scope?: string } = {};
-
-  // The reading narrowed: the actions of an intent — and the components
-  // offering one —, the components of a scope — their own, or inherited from
-  // what holds them. A component left out raises what it holds to its place.
-  focusOn(lens: { intent?: string; scope?: string }): this {
-    this.lens = lens;
-    this.memo.described.clear();
-    this.memo.shown.clear();
-    this.memo.nearestShown.clear();
-    this.memo.nearestOutlined.clear();
-
-    return this;
-  }
-
   // The part of the application a component serves: its contract's, else
   // the one of the nearest component holding it that says one.
   scopeOf(component: AgentComponentProviderInterface): string[] {
@@ -265,20 +248,9 @@ export default class AgentPage {
     return [];
   }
 
-  // The scopes the components shown say, each once: what a reading may be
-  // narrowed to.
+  // The scopes the components shown say, each once.
   scopes(): string[] {
     return [...new Set(this.components.filter((component) => this.isShown(component)).flatMap((component) => this.scopeOf(component)))];
-  }
-
-  // Whether a component stands in the reading as narrowed: of the scope, and
-  // offering an action of the intent.
-  inLens(component: AgentComponentProviderInterface): boolean {
-    if (this.lens.scope && !this.scopeOf(component).includes(this.lens.scope)) {
-      return false;
-    }
-
-    return !this.lens.intent || (this.describe(component)?.actions ?? []).length > 0;
   }
 
   // What a component is to the agent, for the exposure the page settled: its
@@ -317,8 +289,7 @@ export default class AgentPage {
         }
 
         return [{ ...action, execute: implementation[action.name] }];
-      })
-      .filter((action) => !this.lens.intent || action.intent === this.lens.intent);
+      });
 
     return {
       type: contract.type,
@@ -410,9 +381,8 @@ export default class AgentPage {
   // untranslated is found all the same —, each with the way to it. Its state
   // by its values, not its keys: a graph naming its slots there is found by
   // a slot's title.
-  find(queries: string[], type?: string): AgentPageComponent[] {
+  find(queries: string[]): AgentPageComponent[] {
     const needles = queries.map((query) => query.trim().toLowerCase()).filter(Boolean);
-    const narrowed = Boolean(this.lens.intent || this.lens.scope);
 
     return this.components
       .filter((component) => {
@@ -423,11 +393,7 @@ export default class AgentPage {
 
         return described
           && this.isSeen(component)
-          && this.inLens(component)
-          && (!type || described.type === type)
-          // Narrowed, no text is needed: every component of the scope, of
-          // the intent.
-          && (needles.length ? needles.some((needle) => text.includes(needle)) : narrowed);
+          && needles.some((needle) => text.includes(needle));
       })
       .map((component) => ({ ...this.toPageComponent(component), path: this.path(component) }));
   }
@@ -499,11 +465,6 @@ export default class AgentPage {
             ...(children.length ? { children } : {}),
             ...(hidden ? { hidden } : {}),
           }];
-        }
-
-        // Out of the reading narrowed: what it holds in its place.
-        if (!this.inLens(node)) {
-          return this.outline(node, depth);
         }
 
         const children = this.outline(node, depth - 1);

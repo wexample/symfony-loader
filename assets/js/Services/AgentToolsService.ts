@@ -52,11 +52,7 @@ export const ERROR_UNKNOWN_COMPONENT = 'unknown_component';
 export const ERROR_COMPONENT_REQUIRED = 'component_required';
 export const ERROR_UNKNOWN_ACTION = 'unknown_action';
 export const ERROR_QUERIES_REQUIRED = 'queries_required';
-export const ERROR_UNKNOWN_INTENT = 'unknown_intent';
-export const ERROR_UNKNOWN_SCOPE = 'unknown_scope';
 
-// What an action does, as a reading is narrowed by it (AgentContractService).
-const AGENT_INTENTS = ['read', 'view', 'edit', 'destroy'];
 export const ERROR_UNKNOWN_ROUTE = 'unknown_route';
 // A call the same as the last one, which failed, of a tool saying the same
 // call answers the same (`deterministicHint`): not run again.
@@ -205,14 +201,12 @@ export default class AgentToolsService extends AppService {
           .map((id) => String(id ?? '').trim())
           .filter(Boolean);
 
-        const lens = this.lensOf(args);
-
-        // Nothing looked for, nothing narrowed: no answer worth giving.
-        if (!queries.length && !ids.length && !lens.intent && !lens.scope) {
+        // Nothing looked for: no answer worth giving.
+        if (!queries.length && !ids.length) {
           throw new AgentToolError(ERROR_QUERIES_REQUIRED);
         }
 
-        const page = this.page().focusOn(lens);
+        const page = this.page();
 
         // Asked by their ids — read in the outline, in an action's `page` —:
         // each, then what it holds at a glance (`children`), as the outline
@@ -226,9 +220,7 @@ export default class AgentToolsService extends AppService {
 
           return component;
         });
-        const found = queries.length || !ids.length
-          ? page.find(queries, args.type).filter((component) => !ids.includes(component.id))
-          : [];
+        const found = page.find(queries).filter((component) => !ids.includes(component.id));
 
         // As a reading of the page: what the page knows, the contracts named
         // for the server to join (agentPageCompact).
@@ -660,32 +652,6 @@ export default class AgentToolsService extends AppService {
     }
 
     return links;
-  }
-
-  // What a reading is narrowed to, as asked: an intent of those there are,
-  // a scope the page shows — any other answered with those there are.
-  private lensOf(args: Record<string, any>): { intent?: string; scope?: string } {
-    const lens: { intent?: string; scope?: string } = {};
-
-    if (args.intent !== undefined && args.intent !== null && args.intent !== '') {
-      if (!AGENT_INTENTS.includes(args.intent)) {
-        throw new AgentToolError(ERROR_UNKNOWN_INTENT, { intent: args.intent, intents: AGENT_INTENTS });
-      }
-
-      lens.intent = args.intent;
-    }
-
-    if (args.scope !== undefined && args.scope !== null && args.scope !== '') {
-      const scopes = this.page().scopes();
-
-      if (!scopes.includes(args.scope)) {
-        throw new AgentToolError(ERROR_UNKNOWN_SCOPE, { scope: args.scope, scopes });
-      }
-
-      lens.scope = args.scope;
-    }
-
-    return lens;
   }
 
   // A component asked for by an id the page has none of — made up, or gone

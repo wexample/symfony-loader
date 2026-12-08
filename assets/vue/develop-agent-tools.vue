@@ -39,7 +39,7 @@ export default {
       componentRaw: false,
       query: '',
       exposedOnly: false,
-      // The rows narrowed as an agent narrows find_components: a part of
+      // The rows narrowed by the panel: a part of
       // the application, a kind of gesture.
       lensScope: '',
       lensIntent: '',
