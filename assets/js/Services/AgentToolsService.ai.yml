@@ -4,9 +4,21 @@
 # them to the model: the page only names the tools it offers, never what they
 # are — a text a browser sends is a text anyone may have written.
 #
-# One line each: a description is sent with every turn of the model. How an
-# answer reads is the scenario's to say. In english, never translated: see
-# AgentContractService.
+# A tool says two things. Before it is called, what it is for (`description`,
+# its arguments' schema): one line each, sent with every turn of the model.
+# After it answered, how to read what it answered: by what the answer holds
+# (`answer` — a key, or a key and its value as JSON, `saved=false`) and by the
+# code it failed on (`errors`). These are never sent ahead: the server says,
+# with an answer, the ones that answer calls for (AgentToolNoticeService).
+# In english, never translated: see AgentContractService.
+
+# What any tool of the page may answer.
+answer:
+  hidden: "`hidden`: how many components the user does not see now — a closed menu, a tab not shown, a folded part —: they show once what holds them is opened."
+errors:
+  unknown_component: "`unknown_component`: the page has no component of that id — made up, or gone with what showed it. Ids come from the page's frame or a tool's answer; `shown_of_its_kind` lists those of its kind shown now."
+  repeated_failure: "`repeated_failure`: this exact call just failed (`failed_with`) and was not run again — change what you ask, or tell the user you cannot."
+
 tools:
   page_outline:
     description: "The frame of a part of the page: what a component or a region holds, `more` counted in the page's frame; a region `described` with its description."
@@ -18,6 +30,9 @@ tools:
           type: string
           description: "Its id — a component's or a region's —, as the page's frame gives it."
       required: [component]
+    answer:
+      more: "`more`: how many components a component holds, left out of this frame — page_outline with its id reads them."
+      described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: page_outline with that region's id gives them."
 
   act:
     description: "Runs an action of a component."
@@ -36,6 +51,12 @@ tools:
           type: string
           description: "What you are doing, in a few words in the page's language: shown to the user."
       required: [component, action]
+    answer:
+      page: "`page`: the components that appeared, and those gone — go on from these ids, without reading the page again."
+      saved=false: "`saved: false`: not a failure — the value is held on the page, not saved; call `submit` on the component `submit` names, when the user asked to save."
+    errors:
+      unknown_action: "`unknown_action`: the component has no action of that name — `actions` lists its own, `offered_inside_by` the components inside offering it: call one of them."
+      argument_missing: "`argument_missing`: the action was not run — it needs the arguments `missing` names, each with a value, as its schema says."
 
   find_components:
     description: "Components with their states and actions: by ids, with what each holds; or by a text in their kind, label or state."
@@ -53,6 +74,8 @@ tools:
           items:
             type: string
           description: "Texts in English and in the interface's language — never the user's own words."
+    answer:
+      components=[]: "`components` empty: nothing matches these words. The labels are in the interface's language: search again with its words. Or look in the page's frame: what you look for may stand in it, or be folded away (`more`, `hidden`)."
 
   focus:
     description: "Points the user to components, without changing them."
@@ -84,3 +107,9 @@ tools:
           type: boolean
           description: "Reload the page the user is already on."
       required: [route]
+    answer:
+      already_here=true: "`already_here`: the user is on this page already — it was not reloaded. Go on from it; call again with `reload: true` only to reload it."
+    errors:
+      route_required: "`route_required`: name the route in `route`, beside `parameters` — never inside them."
+      unknown_route: "`unknown_route`: no page of that route is open to you — `routes` lists those that are. You may open no other address: when none fits, say so to the user."
+      route_parameter_missing: "`route_parameter_missing`: the route needs these parameters — ids read on the page or with a search."

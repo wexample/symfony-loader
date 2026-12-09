@@ -23,7 +23,7 @@ use Wexample\SymfonyLoader\Exception\AgentContractUnknownException;
 class AgentPageReadingService
 {
     /** What a page names a contract by: a view, as twig names a template. */
-    private const string VIEW_PATTERN = '#^@?[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-.]+)*$#';
+    final public const string VIEW_PATTERN = '#^@?[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-.]+)*$#';
 
     /** What a component says of itself in a reading that only the server may say. */
     private const array CONTRACT_KEYS = ['description', 'knowledge'];

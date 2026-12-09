@@ -48,6 +48,31 @@ class AgentContractServiceTest extends TestCase
         $this->assertArrayNotHasKey('annotations', $set);
     }
 
+    // How to read what an action answers, never part of the contract a page
+    // is handed: the action's own notices, over its contract's, over those of
+    // the contract it extends.
+    public function testAnActionSaysHowToReadWhatItAnswers(): void
+    {
+        $notices = $this->service->notices($this->twig, '@Fixtures/components/switch/switch', 'set');
+
+        $this->assertSame(['checked'], array_keys($notices['answer']));
+        $this->assertSame('`locked`: held by someone else — ask them.', $notices['errors']['locked']);
+        $this->assertArrayHasKey('not_boolean', $notices['errors']);
+
+        // Another action of the contract: the contract's alone.
+        $this->assertSame(
+            ['answer' => [], 'errors' => ['locked' => '`locked`: the switch cannot be changed now.']],
+            $this->service->notices($this->twig, '@Fixtures/components/switch/switch', 'get'),
+        );
+
+        // Inherited by the contract extending it.
+        $this->assertArrayHasKey('checked', $this->service->notices($this->twig, '@Fixtures/components/color-scheme-switch/color-scheme-switch', 'set')['answer']);
+
+        $contract = $this->service->resolve($this->twig, '@Fixtures/components/switch/switch');
+        $this->assertArrayNotHasKey('errors', $contract);
+        $this->assertArrayNotHasKey('answer', $contract['actions']['set']);
+    }
+
     // One norm for every action's name — lower case, words joined by `_` —:
     // whatever drives an agent may write a name back into it.
     public function testAnActionNamedAgainstTheNormIsRefused(): void

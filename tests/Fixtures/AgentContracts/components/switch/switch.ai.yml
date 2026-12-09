@@ -1,5 +1,7 @@
 type: switch
 description: A switch, on or off.
+errors:
+  locked: "`locked`: the switch cannot be changed now."
 actions:
   get:
     description: Tells whether the switch is on.
@@ -12,3 +14,8 @@ actions:
         checked:
           type: boolean
       required: [checked]
+    answer:
+      checked: "`checked`: what the switch now is."
+    errors:
+      locked: "`locked`: held by someone else — ask them."
+      not_boolean: "`not_boolean`: `checked` is true or false."

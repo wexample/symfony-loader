@@ -19,10 +19,29 @@ An agent talking to the user from a chat of the page — Syrtis, Claude through 
 Three layers, each saying only what is its own:
 
 - **The page sends data.** What it alone knows: ids, labels, states, the names of tools and of actions, counts (`hidden`), what changed (`page`), the view a contract is read from. Never a sentence written for a model — a text a browser sends is a text anyone may have written, and it would reach the most listened-to place of a prompt. A call the same as the last one — tool and arguments —, which failed, of a tool saying the same call answers the same (`deterministicHint: true`, `navigate`), is not run again: it answers `repeated_failure` with how it failed (`failed_with`); a model repeating it would loop until its turns run out. A tool that may answer otherwise once the page has moved — an action on a component still loading — says nothing, and runs again. A tool that cannot do what was asked answers a code and facts (`AgentToolError`): `{error: "unknown_component", component, shown_of_its_kind: [...]}`, `{error: "unknown_action", component, action, actions, offered_inside_by}`.
-- **The server completes it** with what the application says, from files deployed with the code: what a tool is (`AgentPageToolsService`), what a kind of component is and what its actions do (`AgentPageReadingService`, joining `types` to a reading from the `.ai.yml` contracts). A tool, a view, an action it knows nothing of is refused.
-- **The scenario writes.** What `hidden` or an error code means to an agent, what to do next: said in the agent's prompt, where it is read in order, versioned, and tuned for its model.
+- **The server completes it** with what the application says, from files deployed with the code: what a tool is (`AgentPageToolsService`), what a kind of component is and what its actions do (`AgentPageReadingService`, joining `types` to a reading from the `.ai.yml` contracts), and how to use what a tool answered (`AgentToolNoticeService`, below). A tool, a view, an action it knows nothing of is refused.
+- **The scenario writes** what is its own: how its agent behaves, and what depends on the model it runs on. Nothing about a tool — a tool carries its notice wherever it is used.
 
-A tool's description is sent to the model with every turn: it says what the tool is for, in a line, and no more.
+### A tool's notice: before the call, after the answer
+
+A tool says two things, both in its declaration — a page tool in `AgentToolsService.ai.yml`, a component's action in its `.ai.yml` contract:
+
+```yaml
+rows:
+  description: "The rows shown now…"     # before: what it is for, with its arguments' schema
+  answer:                                # after: how to read what it answered
+    count: "`count`: how many rows these are… never count rows yourself."
+    partial: "`partial`: these are only the rows shown…"
+  errors:
+    unknown_column: "`unknown_column`: the table has no column of that key or label…"
+```
+
+- `description` is sent to the model with every turn: one line, what the tool is for, and no more.
+- `answer` is keyed by what the answer holds — a key (`partial`), or a key and its value written as JSON (`saved=false`, `components=[]`), looked for at any depth; `errors` by the code the answer failed on. Neither is ever sent ahead: the server says, with an answer, the ones it calls for (`usage`, a list of sentences beside `results`), so a notice is read when it serves.
+- A file's own `answer` and `errors`, beside `tools` or `actions`, hold for all of them: what any page tool may answer (`hidden`, `unknown_component`), the codes of a table's actions.
+- `act` runs a component's action: the notices of that action (its contract's, and those of the contract it extends) are said first, then `act`'s own. The page names the contract acted by (the view, as for a reading); the action is read from the call's own line.
+
+Whoever drives the agent shows `usage` beside the answer and knows nothing of the tools.
 
 A call reaches the page as a message of the conversation; `AgentToolsService.run(callId, name, args, context)` runs it once whatever publishes it twice, and the chat sends the answer back. `context.caller` names the conversation, so that what a tool leaves in the page — a frame — is that agent's beside another's.
 

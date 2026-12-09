@@ -3,6 +3,8 @@ export type AgentHeldResult = {
   callId: string;
   call: { name: string; arguments?: Record<string, any> };
   results: any[];
+  // The contract of the component the call acted on, when it acted on one.
+  contract?: string;
 };
 
 // Where the answers of calls that left the page wait for the page reached.

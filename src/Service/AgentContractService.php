@@ -149,6 +149,37 @@ class AgentContractService
     }
 
     /**
+     * How to read what an action of a view's contract answers: by what the
+     * answer holds (`answer`) and by the code it failed on (`errors`) — the
+     * action's own, over the contract's, over those of the contract it
+     * extends. Never handed to the browser nor said with the contract: said
+     * with an answer that calls for them (AgentToolNoticeService).
+     *
+     * @return array{answer: array<string, string>, errors: array<string, string>}
+     */
+    public function notices(
+        Environment $twig,
+        string $view,
+        string $action,
+    ): array {
+        $declaration = $this->read($twig, $view);
+
+        if (null === $declaration) {
+            return ['answer' => [], 'errors' => []];
+        }
+
+        $parent = isset($declaration['extends'])
+            ? $this->notices($twig, $declaration['extends'], $action)
+            : ['answer' => [], 'errors' => []];
+        $own = $declaration['actions'][$action] ?? [];
+
+        return [
+            'answer' => ($own['answer'] ?? []) + ($declaration['answer'] ?? []) + $parent['answer'],
+            'errors' => ($own['errors'] ?? []) + ($declaration['errors'] ?? []) + $parent['errors'],
+        ];
+    }
+
+    /**
      * The file beside the template — a component's, or a vue's —, null when
      * there is none.
      */

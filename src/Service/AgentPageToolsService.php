@@ -31,6 +31,12 @@ class AgentPageToolsService
     #[WorkerSafe('What a file deployed with the code says; read again at each call in debug.')]
     private ?array $definitions = null;
 
+    /**
+     * @var array<string, mixed>|null
+     */
+    #[WorkerSafe('What a file deployed with the code says; read again at each call in debug.')]
+    private ?array $file = null;
+
     public function __construct(
         #[Autowire('%kernel.debug%')]
         private readonly bool $debug = true,
@@ -51,7 +57,7 @@ class AgentPageToolsService
 
         $definitions = [];
 
-        foreach (Yaml::parseFile(dirname(__DIR__, 2).self::FILE)['tools'] ?? [] as $name => $tool) {
+        foreach ($this->file()['tools'] ?? [] as $name => $tool) {
             $schema = $tool['input_schema'] ?? [];
             $schema['type'] ??= 'object';
             $schema['properties'] = empty($schema['properties']) ? new stdClass() : $schema['properties'];
@@ -69,6 +75,38 @@ class AgentPageToolsService
         }
 
         return $this->definitions = $definitions;
+    }
+
+    /**
+     * How to read what a tool answers: by what the answer holds (`answer`)
+     * and by the code it failed on (`errors`) — the tool's own, over those
+     * any tool of the page may answer (the file's). Never sent with the
+     * tool's definition: said with an answer that calls for them
+     * (AgentToolNoticeService).
+     *
+     * @return array{answer: array<string, string>, errors: array<string, string>}
+     */
+    public function notices(string $name): array
+    {
+        $file = $this->file();
+        $tool = $file['tools'][$this->get($name)['name']] ?? [];
+
+        return [
+            'answer' => ($tool['answer'] ?? []) + ($file['answer'] ?? []),
+            'errors' => ($tool['errors'] ?? []) + ($file['errors'] ?? []),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function file(): array
+    {
+        if (null === $this->file || $this->debug) {
+            $this->file = Yaml::parseFile(dirname(__DIR__, 2).self::FILE);
+        }
+
+        return $this->file;
     }
 
     /**

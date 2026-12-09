@@ -497,7 +497,11 @@ export default class AgentToolsService extends AppService {
   // what to tell the agent, and the caller holds it before going. A call
   // that reads and changes nothing says so (`readOnly`): nothing of the page
   // is worth waiting for after it.
-  async run(callId: string, name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<{ value?: any; error?: string; facts?: Record<string, any>; navigation?: AgentNavigation; readOnly?: boolean } | null> {
+  //
+  // A call acting on a component names the contract it acted by (`contract`,
+  // the view it is read from): the server reads there how to use what the
+  // action answered.
+  async run(callId: string, name: string, args: Record<string, any> = {}, context: AgentCallContext = {}): Promise<{ value?: any; error?: string; facts?: Record<string, any>; navigation?: AgentNavigation; readOnly?: boolean; contract?: string } | null> {
     if (!(await this.take(callId, context.tab ?? null))) {
       return null;
     }
@@ -508,6 +512,7 @@ export default class AgentToolsService extends AppService {
 
     // Read before the call: one that leaves the page takes its components with it.
     const readOnly = this.isReadOnly(name, args);
+    const contract = this.contractActedBy(name, args);
 
     // The call that just failed, made again as it was, of a tool answering
     // the same to the same call: refused, with how it failed — an agent
@@ -527,14 +532,14 @@ export default class AgentToolsService extends AppService {
       this.lastFailure = null;
 
       return value instanceof AgentNavigation
-        ? { value: value.value, navigation: this.leavingAs(value), readOnly }
-        : { value, readOnly };
+        ? { value: value.value, navigation: this.leavingAs(value), readOnly, ...contract }
+        : { value, readOnly, ...contract };
     } catch (error) {
       // A tool's own error by its code, with its facts; anything else by
       // what it says — a fault, not an answer.
       const failed = error instanceof AgentToolError
-        ? { error: error.code, facts: error.facts, readOnly }
-        : { error: String((error as Error)?.message ?? error), readOnly };
+        ? { error: error.code, facts: error.facts, readOnly, ...contract }
+        : { error: String((error as Error)?.message ?? error), readOnly, ...contract };
 
       this.lastFailure = { call, error: failed.error };
 
@@ -599,6 +604,20 @@ export default class AgentToolsService extends AppService {
       summary: `Opened the page "${document.title}" (${where})`,
       detail: { url: window.location.href, title: document.title },
     });
+  }
+
+  // The contract of the component an `act` reaches, by the view it is read
+  // from; nothing for any other tool, or a component there is not.
+  private contractActedBy(name: string, args: Record<string, any>): { contract?: string } {
+    if (this.toolName(name) !== TOOL_ACT) {
+      return {};
+    }
+
+    const page = this.page();
+    const component = args.component ? page.get(args.component) : null;
+    const view = component ? page.describe(component)?.view : null;
+
+    return view ? { contract: view } : {};
   }
 
   // Whether a call only reads, as its tool says — or, through `act`, as the
