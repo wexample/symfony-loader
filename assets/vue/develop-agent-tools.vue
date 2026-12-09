@@ -214,9 +214,9 @@ export default {
         return;
       }
 
-      // A reading of the panel's own: not written in the calls' log — the
-      // page at a glance, as the agent is given it.
-      this.inspection = (await tools.call('page_outline', {}, { quiet: true })) ?? null;
+      // The page's frame, as the agent is handed it with each message
+      // (`pageOutline()`): page_outline reads a part only.
+      this.inspection = tools.pageOutline?.() ?? null;
       this.scopes = tools.page().scopes();
       this.rows = this.readRows(tools.page());
       this.placeBoxes();
