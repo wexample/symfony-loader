@@ -85,6 +85,18 @@ class AgentPageReadingService
         $completed = [];
 
         foreach ($components as $component) {
+            // A region among what a component holds is no component: kept as
+            // the page sent it, what stands in it completed.
+            if (is_array($component) && is_string($component['zone'] ?? null)) {
+                if (is_array($component['children'] ?? null)) {
+                    $component['children'] = $this->components($component['children'], $contracts, $used);
+                }
+
+                $completed[] = $component;
+
+                continue;
+            }
+
             $type = is_array($component) && is_string($component['type'] ?? null) ? $component['type'] : null;
             $contract = $contracts[$type] ?? throw new AgentContractUnknownException(sprintf('A component of kind "%s" in a reading that names no contract for it.', $type ?? get_debug_type($component)));
 

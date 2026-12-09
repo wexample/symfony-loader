@@ -67,6 +67,24 @@ class AgentPageReadingServiceTest extends TestCase
         $this->assertNotSame('', $own['description']);
     }
 
+    public function testARegionAmongWhatAComponentHoldsIsKeptAsItIs(): void
+    {
+        $reading = $this->service->complete([
+            'contracts' => ['switch' => self::SWITCH],
+            'components' => [
+                ['id' => 'switch:son', 'type' => 'switch', 'children' => [
+                    ['zone' => 'block', 'id' => 'block:theme', 'label' => 'Theme', 'children' => [
+                        ['id' => 'switch:theme', 'type' => 'switch'],
+                    ]],
+                ]],
+            ],
+        ]);
+
+        $region = $reading['components'][0]['children'][0];
+        $this->assertSame(['zone' => 'block', 'id' => 'block:theme', 'label' => 'Theme'], array_diff_key($region, ['children' => true]));
+        $this->assertSame('switch:theme', $region['children'][0]['id']);
+    }
+
     public function testOnlyTheActionsTheReadingNamesAreDescribed(): void
     {
         $reading = $this->service->complete([

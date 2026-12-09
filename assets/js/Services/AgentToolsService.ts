@@ -249,10 +249,13 @@ export default class AgentToolsService extends AppService {
         ]);
 
         named.forEach((component, index) => {
-          const children = page.outline(component).map(AgentToolsService.glanceOf);
+          const held = page.outline(component);
 
-          if (children.length) {
-            reading.components[index] = { ...reading.components[index], children };
+          if (held.length) {
+            reading.components[index] = { ...reading.components[index], children: held.map(AgentToolsService.glanceOf) };
+            // The kinds it holds named too: the server describes each kind a
+            // reading shows, and refuses one it is not told the contract of.
+            AgentToolsService.viewsIn(held, reading.contracts);
           }
         });
 
@@ -671,6 +674,18 @@ export default class AgentToolsService extends AppService {
       ...(more ? { more } : {}),
       ...(children.length ? { children } : {}),
     };
+  }
+
+  // The view each kind among these nodes reads its contract from, at any
+  // depth, added to those a reading already names.
+  private static viewsIn(nodes: AgentPageOutlineNode[], contracts: Record<string, string>): void {
+    for (const node of nodes) {
+      if (!('zone' in node)) {
+        contracts[node.type] ??= node.view ?? '';
+      }
+
+      AgentToolsService.viewsIn(node.children ?? [], contracts);
+    }
   }
 
   // How many components stand in these nodes, at any depth — the regions not
