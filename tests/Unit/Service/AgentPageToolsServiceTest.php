@@ -66,6 +66,8 @@ class AgentPageToolsServiceTest extends TestCase
         $this->assertArrayHasKey('unknown_component', $act['errors']);
 
         $this->assertArrayHasKey('more', $service->notices('page_outline')['answer']);
+        // A frame's regions said once, for the frame of the page as for a part of it.
+        $this->assertArrayHasKey('zone', $service->notices(AgentPageToolsService::TOOL_PAGE_OUTLINE)['answer']);
         $this->assertArrayNotHasKey('more', $act['answer']);
 
         // Never part of what a model is told of the tool ahead.

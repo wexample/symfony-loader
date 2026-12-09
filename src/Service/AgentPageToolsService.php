@@ -22,6 +22,9 @@ class AgentPageToolsService
 {
     final public const string FILE = '/assets/js/Services/AgentToolsService.ai.yml';
 
+    /** The tool reading a part of the page: its answer is a frame, as the page's own. */
+    final public const string TOOL_PAGE_OUTLINE = 'page_outline';
+
     /** The tool opening a page, by a route the server lists (AgentRoutesService). */
     final public const string TOOL_NAVIGATE = 'navigate';
 

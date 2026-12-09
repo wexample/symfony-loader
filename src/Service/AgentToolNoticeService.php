@@ -49,6 +49,20 @@ final readonly class AgentToolNoticeService
         return AgentToolNoticeHelper::matching($results, $notices['answer'], $notices['errors']);
     }
 
+    /**
+     * How to read the page's own frame (`pageOutline()`, handed to the agent
+     * with each turn): what page_outline answers is a frame too, its notices
+     * read both — said by the tool, never by whoever shows the frame.
+     *
+     * @param array<string, mixed> $frame
+     *
+     * @return list<string>
+     */
+    public function forFrame(array $frame): array
+    {
+        return $this->forAnswer(AgentPageToolsService::TOOL_PAGE_OUTLINE, [$frame]);
+    }
+
     /** A view as a page may name one: a text a browser sends, checked before a file is looked for. */
     private function isView(mixed $view): bool
     {

@@ -30,7 +30,10 @@ tools:
           type: string
           description: "Its id — a component's or a region's —, as the page's frame gives it."
       required: [component]
+    # Its answer is a frame, as the page's own (pageOutline(), handed to the
+    # agent with each turn): the same notices read both.
     answer:
+      zone: "`zone`: a region of the page — where things stand, never acted on."
       more: "`more`: how many components a component holds, left out of this frame — page_outline with its id reads them."
       described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: page_outline with that region's id gives them."
 

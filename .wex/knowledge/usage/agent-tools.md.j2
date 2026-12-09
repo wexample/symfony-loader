@@ -41,7 +41,7 @@ rows:
 - A file's own `answer` and `errors`, beside `tools` or `actions`, hold for all of them: what any page tool may answer (`hidden`, `unknown_component`), the codes of a table's actions.
 - `act` runs a component's action: the notices of that action (its contract's, and those of the contract it extends) are said first, then `act`'s own. The page names the contract acted by (the view, as for a reading); the action is read from the call's own line.
 
-Whoever drives the agent shows `usage` beside the answer and knows nothing of the tools.
+Whoever drives the agent shows `usage` beside the answer and knows nothing of the tools. The page's own frame (`pageOutline()`), handed to the agent with its turns, reads as what `page_outline` answers — a frame too —: its notices are `page_outline`'s (`AgentToolNoticeService::forFrame()`), shown beside it the same way.
 
 A call reaches the page as a message of the conversation; `AgentToolsService.run(callId, name, args, context)` runs it once whatever publishes it twice, and the chat sends the answer back. `context.caller` names the conversation, so that what a tool leaves in the page — a frame — is that agent's beside another's.
 
