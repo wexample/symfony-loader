@@ -1,4 +1,5 @@
 import Page from './Page';
+import { renderDataExpand } from '../Helper/RenderDataHelper';
 
 import AppService from './AppService';
 import AssetsService from '../Services/AssetsService';
@@ -67,6 +68,8 @@ class App extends AsyncConstructor {
       await this.beforeReady();
 
       const registry = this.registry = window['appRegistry'] as AppRegistryInterface;
+      // Sent compact: put back whole before anything reads it.
+      renderDataExpand(registry.layoutRenderData);
       // Save layout class definition to allow loading it as a normal render node definition.
       registry.bundles.classes[registry.layoutRenderData.view] = LayoutInitial;
 

@@ -34,7 +34,7 @@ class VueTranslationsTest extends WebTestCase
         foreach ($roots as $root) {
             $this->assertSame(self::VIEW, $root['options']['name']);
             $this->assertSame('Hello', $root['translations']['front.components.greeting.greeting::hello'] ?? null);
-            $this->assertSame('front.components.greeting.greeting', $root['translationDomains']['vue'][self::VIEW] ?? null);
+            $this->assertSame('front.components.greeting.greeting', self::domainsOf($root)['vue'][self::VIEW] ?? null);
         }
     }
 
@@ -48,7 +48,16 @@ class VueTranslationsTest extends WebTestCase
 
         foreach ($payload['page']['components'] as $root) {
             $this->assertSame('Bye', $root['translations']['front.components.greeting-child.greeting-child::bye'] ?? null);
-            $this->assertSame('front.components.greeting-child.greeting-child', $root['translationDomains']['vue'][self::CHILD_VIEW] ?? null);
+            $this->assertSame('front.components.greeting-child.greeting-child', self::domainsOf($root)['vue'][self::CHILD_VIEW] ?? null);
         }
+    }
+
+    /**
+     * The domains a node has of its own, as the response sends them: those it
+     * adds to what holds it (RenderDataCompactHelper), or all of them.
+     */
+    private static function domainsOf(array $node): array
+    {
+        return $node['translationDomainsAdded'] ?? $node['translationDomains'] ?? [];
     }
 }

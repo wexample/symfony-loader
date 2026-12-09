@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyLoader\Service;
 
+use Wexample\SymfonyLoader\Helper\RenderDataCompactHelper;
 use Exception;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -146,9 +147,12 @@ class AdaptiveRendererService
                 );
 
                 $renderData = $renderPass->getLayoutRenderNode()->toRenderData();
-                $renderArray = $renderData instanceof \Wexample\SymfonyLoader\Rendering\RenderData
-                    ? $renderData->toArray()
-                    : $renderData;
+                $renderArray = RenderDataCompactHelper::compact(
+                    $renderData instanceof \Wexample\SymfonyLoader\Rendering\RenderData
+                        ? $renderData->toArray()
+                        : $renderData,
+                    $renderPass->isAgentRead()
+                );
 
                 $finalResponse = new JsonResponse($renderArray);
                 $finalResponse->setStatusCode(

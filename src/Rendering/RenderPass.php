@@ -63,6 +63,9 @@ class RenderPass
 
     private bool $developToolbar = false;
 
+    // The layout shows the application to an agent (`layout_agent`).
+    private bool $agent = false;
+
     private string $outputType = self::OUTPUT_TYPE_RESPONSE_HTML;
 
     protected string $layoutBase = self::BASE_DEFAULT;
@@ -211,6 +214,19 @@ class RenderPass
     public function setDevelopToolbar(bool $developToolbar): void
     {
         $this->developToolbar = $developToolbar;
+    }
+
+    // Said by the layout (`layout_agent`, bases/base.html.twig): what an agent
+    // is told of the page is sent only to a page one reads — or to the
+    // develop panel, which shows it.
+    public function setAgent(bool $agent): void
+    {
+        $this->agent = $agent;
+    }
+
+    public function isAgentRead(): bool
+    {
+        return $this->agent || $this->developToolbar;
     }
 
     public function setOutputType(string $type): self

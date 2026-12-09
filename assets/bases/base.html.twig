@@ -2,4 +2,7 @@
     {%- block layout_config -%}
         {{- layout_initial_init(render_pass) -}}
     {%- endblock -%}
+    {#- Whether an agent reads the application (`layout_agent`): what it is
+        told of the page is sent only then (RenderDataCompactHelper). -#}
+    {{- render_pass.setAgent(layout_agent|default(false)) -}}
 {%- endblock -%}

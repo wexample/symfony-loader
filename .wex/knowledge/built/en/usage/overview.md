@@ -31,3 +31,15 @@ class MailRequirementProvider implements RequirementProviderInterface
 
 - in development, the container being built refuses to start (`RequirementsCacheWarmer`): the next page answers 500, naming each one, and `cache:clear` fails the same way. Not in `test`: a fixture application gives what its tests use;
 - in production, `bin/console loader:requirements` lists them and exits 1 when one is missing — run it at the container's start, before it takes requests. The cache is not checked there: an image is built where the production environment is not yet.
+
+## The render data, sent compact
+
+A layout's render data — the tree of its nodes, printed in the page (`layout_render_initial_data`) or answered as json to a page loaded into a panel, an embed, the dock — is sent compact (`RenderDataCompactHelper`), and put back whole as the page receives it (`renderDataExpand`, `Helper/RenderDataHelper.ts`): nothing that reads it sees the difference.
+
+- A node keeps the translation domains it adds to those of what holds it (`translationDomainsAdded`), and its usages only when they differ.
+- What a response says of itself (`ok`, `responseType`) is said by the whole response alone.
+- The contract an agent is told of a component is said once by its view (`agentContracts`), each instance naming it.
+- A file's description listed by several nodes is said once (`assetsShared`), each naming it by its path — a second description of the same path by its rank, `path#2`.
+- What an agent is told — the contracts, the page's tools, its routes, the vues' contracts — is sent only to a page an agent reads: a layout setting `layout_agent`, a component exposed where it is drawn (`agent`), or the develop panel.
+
+The PHP and the script of the loader go together: an application whose front was not built again since receives the tree compact and reads it wrong.

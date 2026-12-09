@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyLoader\Twig;
 
+use Wexample\SymfonyLoader\Helper\RenderDataCompactHelper;
 use Exception;
 use Twig\Environment;
 use Twig\TwigFunction;
@@ -58,8 +59,11 @@ class LayoutExtension extends AbstractExtension
             ->getLayoutRenderNode()
             ->toRenderData();
 
-        return $renderData instanceof \Wexample\SymfonyLoader\Rendering\RenderData
-            ? $renderData->toArray()
-            : $renderData;
+        return RenderDataCompactHelper::compact(
+            $renderData instanceof \Wexample\SymfonyLoader\Rendering\RenderData
+                ? $renderData->toArray()
+                : $renderData,
+            $renderPass->isAgentRead()
+        );
     }
 }

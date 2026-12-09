@@ -1,4 +1,5 @@
 import ApiHttpError from '@wexample/js-api/Common/Errors/ApiHttpError';
+import { renderDataExpand } from '../Helper/RenderDataHelper';
 import AdaptiveClient from '../Class/AdaptiveClient';
 import AppService from '../Class/AppService';
 import AdaptiveResponseInterface from '../Interfaces/AdaptiveResponseInterface';
@@ -128,6 +129,8 @@ export default class AdaptiveService extends AppService {
       return renderData;
     }
 
+    // Sent compact: put back whole before anything reads it.
+    renderDataExpand(renderData);
     renderData.requestOptions = requestOptions;
 
     // Preparing render data is executed in render node creation,
