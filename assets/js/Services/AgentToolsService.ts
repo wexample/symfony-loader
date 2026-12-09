@@ -127,6 +127,17 @@ export default class AgentToolsService extends AppService {
   // same way — it is refused, not run.
   private lastFailure: { call: string; error: string } | null = null;
 
+  // The codes refusing a call for how it is written — a tool, an id, an
+  // action, an argument there is not —: written the same, refused the same.
+  private static readonly CALL_ERRORS: Set<string> = new Set([
+    ERROR_UNKNOWN_TOOL,
+    ERROR_UNKNOWN_COMPONENT,
+    ERROR_COMPONENT_REQUIRED,
+    ERROR_UNKNOWN_ACTION,
+    ERROR_ARGUMENT_MISSING,
+    ERROR_QUERIES_REQUIRED,
+  ]);
+
   // How many of the agent's calls are running: what the components say
   // meanwhile is the agent's doing.
   private acting: number = 0;
@@ -514,13 +525,16 @@ export default class AgentToolsService extends AppService {
     const readOnly = this.isReadOnly(name, args);
     const contract = this.contractActedBy(name, args);
 
-    // The call that just failed, made again as it was, of a tool answering
-    // the same to the same call: refused, with how it failed — an agent
-    // repeating it would loop until its turns run out. Another tool may
-    // answer otherwise once the page has moved: run.
+    // The call that just failed, made again as it was: refused, with how it
+    // failed — an agent repeating it would loop until its turns run out.
+    // When it would fail the same: a tool answering the same to the same
+    // call (`deterministicHint`), or a call refused for how it is written
+    // (CALL_ERRORS), whatever the tool. Anything else may answer otherwise
+    // once the page has moved: run.
     const call = JSON.stringify([this.toolName(name), args]);
 
-    if (this.lastFailure?.call === call && this.annotationsOf(name).deterministicHint) {
+    if (this.lastFailure?.call === call
+      && (this.annotationsOf(name).deterministicHint || AgentToolsService.CALL_ERRORS.has(this.lastFailure.error))) {
       return { error: ERROR_REPEATED_FAILURE, facts: { failed_with: this.lastFailure.error }, readOnly: true };
     }
 
@@ -614,7 +628,9 @@ export default class AgentToolsService extends AppService {
     }
 
     const page = this.page();
-    const component = args.component ? page.get(args.component) : null;
+    const component = args.component
+      ? page.get(args.component) ?? this.regionHolder(page, args.component)?.component ?? null
+      : null;
     const view = component ? page.describe(component)?.view : null;
 
     return view ? { contract: view } : {};
@@ -789,6 +805,15 @@ export default class AgentToolsService extends AppService {
     const described = component ? page.describe(component) : null;
 
     if (!described) {
+      // A region has no action of its own: what holds it acts for it when
+      // it can — the user says « open the Templates panel », and the panel
+      // is a region of the dock.
+      const holder = this.regionHolder(page, componentId);
+
+      if (holder) {
+        return this.act(page.idOf(holder.component), actionName, { ...holder.arguments, ...args }, context, label);
+      }
+
       throw this.unknownComponent(page, componentId);
     }
 
@@ -836,6 +861,32 @@ export default class AgentToolsService extends AppService {
       : { ...(result !== undefined ? { result } : {}), page: change };
   }
 
+  // The component acting for a region, by the region's id: the innermost
+  // one holding it that says how its own actions name it
+  // (`getAgentRegionArguments`). Null for an id that is no region, or a
+  // region nothing acts for.
+  private regionHolder(page: AgentPage, regionId: string): { component: AgentComponentProviderInterface; arguments: Record<string, any> } | null {
+    const region = page.zoneElement(regionId);
+
+    if (!region) {
+      return null;
+    }
+
+    const holders = page.all()
+      .filter((candidate) => candidate.el && candidate.el.contains(region) && page.describe(candidate))
+      .sort((a, b) => (a.el.contains(b.el) ? 1 : -1));
+
+    for (const component of holders) {
+      const named = component.getAgentRegionArguments?.(region);
+
+      if (named) {
+        return { component, arguments: named };
+      }
+    }
+
+    return null;
+  }
+
   // A write the page holds but has not saved (`saved: false`, a field of a
   // form) names what saves it: the nearest component holding it that offers
   // `submit`.
@@ -863,29 +914,42 @@ export default class AgentToolsService extends AppService {
   // Each container holding a component, the outermost first, makes way for it;
   // then the page brings the first into view, and frames them all for the
   // agent that asked.
-  private async focus(componentIds: string[], context: AgentCallContext = {}): Promise<AgentPageComponent[]> {
+  private async focus(componentIds: string[], context: AgentCallContext = {}): Promise<(AgentPageComponent | AgentPageGlance)[]> {
     const page = this.page();
-    const components = componentIds.map((componentId) => {
-      const component = page.get(componentId);
+    // A component, or a region by its id as the frame gives it: pointed at
+    // as a component is, nothing in it to make way for.
+    const targets = componentIds.map((id) => {
+      const component = page.get(id);
 
-      if (!component || !page.describe(component)) {
-        throw this.unknownComponent(page, componentId);
+      if (component && page.describe(component)) {
+        return { component, region: null, el: component.getAgentFrameElement() };
       }
 
-      return component;
+      const region = page.readZone(id);
+      const el = region ? page.zoneElement(id) : null;
+
+      if (!region || !el) {
+        throw this.unknownComponent(page, id);
+      }
+
+      return { component: null, region, el };
     });
 
-    for (const component of components) {
-      for (const ancestor of page.ancestors(component).reverse()) {
-        await ancestor.revealAgentChild(component);
+    for (const { component } of targets) {
+      if (component) {
+        for (const ancestor of page.ancestors(component).reverse()) {
+          await ancestor.revealAgentChild(component);
+        }
       }
     }
 
     // Shown, not touched: framed and brought into view, no hand — the hand
     // means the agent acts.
-    this.pointer.point(components.map((component) => component.getAgentFrameElement()), context);
+    this.pointer.point(targets.map(({ el }) => el), context);
 
-    return components.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) }));
+    return targets.map(({ component, region }) => (component
+      ? { ...page.toPageComponent(component), path: page.path(component) }
+      : AgentToolsService.frameOf(region, true, 2)!));
   }
 
   // What the application lets the page offer (`wexample_symfony_loader.agent_tools`):

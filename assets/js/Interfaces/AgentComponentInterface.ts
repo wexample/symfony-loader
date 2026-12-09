@@ -49,6 +49,12 @@ export interface AgentComponentProviderInterface {
   // Makes a component it holds visible, before an agent points at it: a folded
   // container unfolds.
   revealAgentChild(child: AgentComponentProviderInterface): Promise<void>;
+  // A region standing in the component, when the component acts for it — a
+  // dock opening the panel a region is —: the arguments naming that region
+  // in the component's own actions. An action asked of the region is then
+  // the component's; null, or the method left out, for a region it does not
+  // act for.
+  getAgentRegionArguments?(region: HTMLElement): Record<string, any> | null;
   // The part of the component a frame goes round: the component, unless the reader
   // sees it as one of its parts — the link of a menu entry.
   getAgentFrameElement(): HTMLElement | null;

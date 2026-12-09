@@ -513,6 +513,14 @@ export default class AgentPage {
     return { ...read, ...(described ? { description: zone.getAgentDescription() } : {}) };
   }
 
+  // The element a region of the outline stands on, by its id: what points
+  // the user to it.
+  zoneElement(id: string): HTMLElement | null {
+    const zones = this.outlinedZones();
+
+    return zones.find((candidate) => this.zoneIdOf(candidate, zones) === id)?.el ?? null;
+  }
+
   // The regions the outline gives: those holding a component shown to the
   // agent, and those saying something of themselves where the agent is shown
   // the page.

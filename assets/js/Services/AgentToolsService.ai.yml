@@ -33,7 +33,7 @@ tools:
     # Its answer is a frame, as the page's own (pageOutline(), handed to the
     # agent with each turn): the same notices read both.
     answer:
-      zone: "`zone`: a region of the page — where things stand, never acted on."
+      zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
       more: "`more`: how many components a component holds, left out of this frame — page_outline with its id reads them."
       described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: page_outline with that region's id gives them."
 
@@ -81,7 +81,7 @@ tools:
       components=[]: "`components` empty: nothing matches these words. The labels are in the interface's language: search again with its words. Or look in the page's frame: what you look for may stand in it, or be folded away (`more`, `hidden`)."
 
   focus:
-    description: "Points the user to components, without changing them."
+    description: "Points the user to components or regions, without changing them."
     annotations:
       idempotentHint: true
     input_schema:
@@ -90,7 +90,7 @@ tools:
           type: array
           items:
             type: string
-          description: "Their ids, as the page's frame or a tool gave them."
+          description: "Their ids — components' or regions' —, as the page's frame or a tool gave them."
       required: [components]
 
   navigate:
