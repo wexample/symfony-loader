@@ -9,14 +9,14 @@
 # AgentContractService.
 tools:
   page_outline:
-    description: "The frame of a part of the page: what a component holds, `more` counted in the page's frame."
+    description: "The frame of a part of the page: what a component or a region holds, `more` counted in the page's frame; a region `described` with its description."
     annotations:
       readOnlyHint: true
     input_schema:
       properties:
         component:
           type: string
-          description: "Its id, as the page's frame gives it."
+          description: "Its id — a component's or a region's —, as the page's frame gives it."
       required: [component]
 
   act:

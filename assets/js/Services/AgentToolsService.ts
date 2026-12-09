@@ -36,6 +36,10 @@ type AgentPageGlance = {
   // find_components says.
   actions?: string[];
   seen?: false;
+  // A region saying something of itself: flagged in the page's frame, its
+  // words given when it is read (page_outline on it).
+  described?: true;
+  description?: string;
   hidden?: number;
   more?: number;
   children?: AgentPageGlance[];
@@ -168,13 +172,21 @@ export default class AgentToolsService extends AppService {
 
     // The frame of a part of the page, by its component's id: the component
     // and what it holds, all of it one level down, the containers deeper —
-    // as a region is read. The page's own frame is not asked for: whoever
-    // drives the agent is handed it with each message and each answer
-    // (pageOutline()), the agent shown the page as it stands.
+    // as a region is read. By a region's id, the region, what it holds as
+    // the page's frame shows a region, and what it says of itself. The
+    // page's own frame is not asked for: whoever drives the agent is handed
+    // it with each message and each answer (pageOutline()), the agent shown
+    // the page as it stands.
     this.register(this, {
       name: TOOL_OUTLINE,
       execute: (args) => {
         const page = this.page();
+        const region = args.component ? page.readZone(String(args.component)) : null;
+
+        if (region) {
+          return { outline: [AgentToolsService.frameOf(region, true, 2)] };
+        }
+
         const component = args.component ? page.get(String(args.component)) : null;
 
         if (!component || !page.describe(component)) {
@@ -617,6 +629,7 @@ export default class AgentToolsService extends AppService {
       id: node.id,
       ...(node.label ? { label: node.label } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
+      ...('described' in node && node.described ? { described: true as const } : {}),
       ...(node.hidden ? { hidden: node.hidden } : {}),
       ...(children?.length ? { children } : {}),
     };
@@ -650,6 +663,10 @@ export default class AgentToolsService extends AppService {
       ...(node.label ? { label: node.label } : {}),
       ...(actions.length ? { actions } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
+      ...('described' in node && node.described ? { described: true as const } : {}),
+      // A region read whole (page_outline on it); a component's contract
+      // is never in a frame.
+      ...(isRegion && node.description ? { description: node.description } : {}),
       ...(node.hidden ? { hidden: node.hidden } : {}),
       ...(more ? { more } : {}),
       ...(children.length ? { children } : {}),

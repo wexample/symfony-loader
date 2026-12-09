@@ -28,6 +28,11 @@ export type AgentPageZone = {
   // How many levels the page's frame shows whole in it (AgentZone.outlinedDepth).
   outlined?: number;
   seen?: false;
+  // Whether it says something of itself (AgentZone.getAgentDescription):
+  // flagged in the page's frame, given whole when the region is read
+  // (`readZone()`).
+  described?: true;
+  description?: string;
   children?: AgentPageOutlineNode[];
   hidden?: number;
 };
@@ -439,7 +444,7 @@ export default class AgentPage {
       return [];
     }
 
-    const zones = this.memo.outlinedZones ??= this.zones.filter((zone) => this.zoneHoldsExposed(zone));
+    const zones = this.outlinedZones();
     const nodes: AgentComponentProviderInterface[] = [
       ...zones,
       ...this.components.filter((component) => this.isShown(component)),
@@ -451,23 +456,9 @@ export default class AgentPage {
         const hidden = this.hiddenInOutline(node, zones);
 
         if (node instanceof AgentZone) {
-          const children = this.outline(node, depth);
+          const zone = this.zoneNode(node, zones, depth, hidden);
 
-          if (!children.length && !hidden) {
-            return [];
-          }
-
-          const label = node.getAgentLabel();
-
-          return [{
-            zone: node.name,
-            id: this.zoneIdOf(node, zones),
-            ...(label ? { label } : {}),
-            ...(node.outlinedDepth() ? { outlined: node.outlinedDepth() } : {}),
-            ...(this.isZoneSeen(node) ? {} : { seen: false as const }),
-            ...(children.length ? { children } : {}),
-            ...(hidden ? { hidden } : {}),
-          }];
+          return zone ? [zone] : [];
         }
 
         const children = this.outline(node, depth - 1);
@@ -478,6 +469,56 @@ export default class AgentPage {
           ...(hidden ? { hidden } : {}),
         }];
       });
+  }
+
+  // A region in the outline: what it holds, and that it says something of
+  // itself — its words are the region's to give when it is read. Left out
+  // when it holds nothing and says nothing.
+  private zoneNode(zone: AgentZone, zones: AgentZone[], depth: number, hidden: number): AgentPageZone | null {
+    const children = this.outline(zone, depth);
+    const described = Boolean(zone.getAgentDescription());
+
+    if (!children.length && !hidden && !described) {
+      return null;
+    }
+
+    const label = zone.getAgentLabel();
+
+    return {
+      zone: zone.name,
+      id: this.zoneIdOf(zone, zones),
+      ...(label ? { label } : {}),
+      ...(zone.outlinedDepth() ? { outlined: zone.outlinedDepth() } : {}),
+      ...(this.isZoneSeen(zone) ? {} : { seen: false as const }),
+      ...(described ? { described: true as const } : {}),
+      ...(children.length ? { children } : {}),
+      ...(hidden ? { hidden } : {}),
+    };
+  }
+
+  // A region by the id the outline gives it, read whole: what it holds, as
+  // the outline gives it, and what it says of itself. Null for an id no
+  // region of the outline bears.
+  readZone(id: string): AgentPageZone | null {
+    const zones = this.outlinedZones();
+    const zone = zones.find((candidate) => this.zoneIdOf(candidate, zones) === id);
+    const node = zone ? this.zoneNode(zone, zones, Infinity, this.hiddenInOutline(zone, zones)) : null;
+
+    if (!node) {
+      return null;
+    }
+
+    const { described, ...read } = node;
+
+    return { ...read, ...(described ? { description: zone.getAgentDescription() } : {}) };
+  }
+
+  // The regions the outline gives: those holding a component shown to the
+  // agent, and those saying something of themselves where the agent is shown
+  // the page.
+  private outlinedZones(): AgentZone[] {
+    return this.memo.outlinedZones ??= this.zones.filter((zone) => this.zoneHoldsExposed(zone)
+      || (zone.getAgentDescription() !== undefined && this.inheritedExposure(zone.el)));
   }
 
   // Whether a region holds a component shown to the agent, seen or not.

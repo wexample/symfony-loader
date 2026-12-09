@@ -7,6 +7,12 @@ export const AGENT_ZONE_ATTRIBUTE = 'data-agent-zone';
 
 export const AGENT_ZONE_LABEL_ATTRIBUTE = 'data-agent-zone-label';
 
+// What a region says in a sentence or two, written by whoever draws it from
+// what it was given — a block's introduction, a page's lead —: read when the
+// agent reads the region (page_outline), never in the page's frame, which
+// only says there is one.
+export const AGENT_ZONE_DESCRIPTION_ATTRIBUTE = 'data-agent-zone-description';
+
 // How deep the page's frame shows a region whole — its components, fields and
 // buttons included, down to that many levels —: the region holding the page's
 // own content (the body), where the rest is shown folded.
@@ -61,6 +67,10 @@ export default class AgentZone implements AgentComponentProviderInterface {
 
   getAgentLabel(): string | undefined {
     return this.el.getAttribute(AGENT_ZONE_LABEL_ATTRIBUTE) || undefined;
+  }
+
+  getAgentDescription(): string | undefined {
+    return this.el.getAttribute(AGENT_ZONE_DESCRIPTION_ATTRIBUTE)?.trim() || undefined;
   }
 
   // The levels the frame shows whole in it (`data-agent-zone-outlined`): none unsaid.
