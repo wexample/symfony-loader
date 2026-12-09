@@ -55,7 +55,7 @@ tools:
           description: "What you are doing, in a few words in the page's language: shown to the user."
       required: [component, action]
     answer:
-      page: "`page`: the components that appeared, and those gone — go on from these ids, without reading the page again."
+      page: "`page`: what the action changed of the page — `appeared`, the components now shown; `gone`, those no longer there."
       saved=false: "`saved: false`: not a failure — the value is held on the page, not saved; call `submit` on the component `submit` names, when the user asked to save."
     errors:
       unknown_action: "`unknown_action`: the component has no action of that name — `actions` lists its own, `offered_inside_by` the components inside offering it: call one of them."
