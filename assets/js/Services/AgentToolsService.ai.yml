@@ -27,7 +27,7 @@ tools:
           description: "Its id, as a tool gave it — never made up."
         action:
           type: string
-          description: "Its name, as the component lists it."
+          description: "Its name, as the component lists it: lowercase, words joined by `_` — `click`, `open` —, never a label."
         arguments:
           type: object
           description: "What the action's schema asks for."
