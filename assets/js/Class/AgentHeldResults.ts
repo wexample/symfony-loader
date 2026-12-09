@@ -27,6 +27,12 @@ export default class AgentHeldResults {
     return this.read().some((entry) => entry.conversation === conversation);
   }
 
+  // The answers held for a conversation, left where they are: what the page
+  // says it holds as it goes.
+  of(conversation: string): AgentHeldResult[] {
+    return this.read().filter((entry) => entry.conversation === conversation).map((entry) => entry.result);
+  }
+
   // The answers held for a conversation, given once: taken, they are gone.
   take(conversation: string): AgentHeldResult[] {
     const held = this.read();
