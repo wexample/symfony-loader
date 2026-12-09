@@ -2,11 +2,11 @@
 
 namespace Wexample\SymfonyLoader\Twig;
 
-use Wexample\SymfonyLoader\Helper\RenderDataCompactHelper;
 use Exception;
 use Twig\Environment;
 use Twig\TwigFunction;
 use Wexample\SymfonyHelpers\Twig\AbstractExtension;
+use Wexample\SymfonyLoader\Helper\RenderDataCompactHelper;
 use Wexample\SymfonyLoader\Rendering\RenderPass;
 use Wexample\SymfonyLoader\Service\LayoutService;
 

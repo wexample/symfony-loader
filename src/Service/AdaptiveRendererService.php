@@ -2,7 +2,6 @@
 
 namespace Wexample\SymfonyLoader\Service;
 
-use Wexample\SymfonyLoader\Helper\RenderDataCompactHelper;
 use Exception;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -15,6 +14,7 @@ use Wexample\SymfonyLoader\Exception\AssetsNotBuiltException;
 use Wexample\SymfonyLoader\Helper\AdaptiveRequestHelper;
 use Wexample\SymfonyLoader\Helper\ErrorPageHelper;
 use Wexample\SymfonyLoader\Helper\FallbackPageHelper;
+use Wexample\SymfonyLoader\Helper\RenderDataCompactHelper;
 use Wexample\SymfonyLoader\Helper\RenderingHelper;
 use Wexample\SymfonyLoader\Interface\UsageChoiceReaderInterface;
 use Wexample\SymfonyLoader\Rendering\AssetsRegistry;
