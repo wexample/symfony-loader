@@ -166,41 +166,25 @@ export default class AgentToolsService extends AppService {
     // its description, the schema of its arguments — is the server's to say
     // (AgentToolsService.ai.yml beside this file, read by AgentPageToolsService).
 
-    // The frame of the page: its regions, what stands right in each, and
-    // the components holding others, each by its kind, id and label — what a
-    // component holds and offers is read with find_components —, and the
-    // plain links of its text.
+    // The frame of a part of the page, by its component's id: the component
+    // and what it holds, all of it one level down, the containers deeper —
+    // as a region is read. The page's own frame is not asked for: whoever
+    // drives the agent is handed it with each message and each answer
+    // (pageOutline()), the agent shown the page as it stands.
     this.register(this, {
       name: TOOL_OUTLINE,
       execute: (args) => {
         const page = this.page();
+        const component = args.component ? page.get(String(args.component)) : null;
 
-        // A part of the page, by its id: its frame alone — the component and
-        // what it holds, all of it one level down, the containers deeper —,
-        // as a region is read; the rest of the page, its links, left out.
-        if (args.component) {
-          const component = page.get(String(args.component));
-
-          if (!component || !page.describe(component)) {
-            throw this.unknownComponent(page, String(args.component));
-          }
-
-          const part = { ...page.toPageComponent(component), children: page.outline(component) } as AgentPageOutlineNode;
-
-          return {
-            title: document.title,
-            address: `${location.pathname}${location.search}`,
-            outline: [AgentToolsService.frameOf(part, true, 2)].filter((node) => node !== null),
-          };
+        if (!component || !page.describe(component)) {
+          throw this.unknownComponent(page, args.component ? String(args.component) : undefined);
         }
 
-        const links = this.pageLinks(page);
+        const part = { ...page.toPageComponent(component), children: page.outline(component) } as AgentPageOutlineNode;
 
         return {
-          title: document.title,
-          address: `${location.pathname}${location.search}`,
-          outline: page.outline().map((node) => AgentToolsService.frameOf(node, true, 0)).filter((node) => node !== null),
-          ...(links.length ? { links } : {}),
+          outline: [AgentToolsService.frameOf(part, true, 2)].filter((node) => node !== null),
         };
       },
     });
@@ -276,6 +260,23 @@ export default class AgentToolsService extends AppService {
       name: TOOL_NAVIGATE,
       execute: (args) => this.navigate(String(args.route ?? ''), args.parameters ?? {}, args.reload === true),
     });
+  }
+
+  // The frame of the page as it stands: its title and address, its regions
+  // — what stands right in each, the components holding others; a region
+  // saying so shown whole, levels down (`data-agent-zone-outlined`) —, the
+  // plain links of its text. What a chat hands whoever drives its agent with
+  // each message and each answer, never asked for by the agent.
+  pageOutline(): { title: string; address: string; outline: AgentPageGlance[]; links?: { link: string; href: string }[] } {
+    const page = this.page();
+    const links = this.pageLinks(page);
+
+    return {
+      title: document.title,
+      address: `${location.pathname}${location.search}`,
+      outline: page.outline().map((node) => AgentToolsService.frameOf(node, true, 0)).filter((node): node is AgentPageGlance => node !== null),
+      ...(links.length ? { links } : {}),
+    };
   }
 
   // A page by its route, among those the server opens to an agent

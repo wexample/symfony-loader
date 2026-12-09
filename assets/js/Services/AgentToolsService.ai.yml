@@ -9,14 +9,15 @@
 # AgentContractService.
 tools:
   page_outline:
-    description: "The page's frame — or a part's —: regions, components and their actions, links. `more`: what a component holds, left out — read it with its id."
+    description: "The frame of a part of the page: what a component holds, `more` counted in the page's frame."
     annotations:
       readOnlyHint: true
     input_schema:
       properties:
         component:
           type: string
-          description: "A component's id: the frame of that part only, what it holds included."
+          description: "Its id, as the page's frame gives it."
+      required: [component]
 
   act:
     description: "Runs an action of a component."
@@ -24,7 +25,7 @@ tools:
       properties:
         component:
           type: string
-          description: "Its id, as a tool gave it — never made up."
+          description: "Its id, as the page's frame or a tool gave it — never made up."
         action:
           type: string
           description: "Its name, as the component lists it: lowercase, words joined by `_` — `click`, `open` —, never a label."
@@ -46,7 +47,7 @@ tools:
           type: array
           items:
             type: string
-          description: "Their ids, as a tool gave them."
+          description: "Their ids, as the page's frame or a tool gave them."
         queries:
           type: array
           items:
@@ -63,7 +64,7 @@ tools:
           type: array
           items:
             type: string
-          description: "Their ids, as a tool gave them."
+          description: "Their ids, as the page's frame or a tool gave them."
       required: [components]
 
   navigate:
