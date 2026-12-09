@@ -497,13 +497,19 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
 
     this.usages[usageName] = usageValue;
 
-    classList.forEach((className: string) => {
-      if (className.startsWith(`usage-${usageKebab}-`)) {
-        classList.remove(className);
-      }
-    });
+    // Written only when it changes: every node mounting says its usages
+    // again, and a class taken off the body and put back invalidates the
+    // style of the whole page — the next box read laid it all out again.
+    const usageClass = `usage-${usageKebab}-${usageValue}`;
+    const stale = Array.from(classList).filter((className: string) => className.startsWith(`usage-${usageKebab}-`) && className !== usageClass);
 
-    classList.add(`usage-${usageKebab}-${usageValue}`);
+    if (stale.length) {
+      classList.remove(...stale);
+    }
+
+    if (!classList.contains(usageClass)) {
+      classList.add(usageClass);
+    }
 
     // Propagate
     this.forEachTreeChildRenderNode((renderNode: RenderNode) => {
