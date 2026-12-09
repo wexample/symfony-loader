@@ -59,7 +59,7 @@ function renderDataExpandNode(node: Record<string, any>, parent: Record<string, 
         const described = typeof asset === 'string' ? { ...tables.assets[asset] } : asset;
 
         return described && typeof described === 'object'
-          ? { ok: true, responseType: 'render', ...described }
+          ? { ok: true, responseType: 'render', ...renderDataAssetDerived(described.path), ...described }
           : described;
       });
     }
@@ -101,4 +101,31 @@ function renderDataMergeDomains(inherited: Record<string, any>, added: Record<st
   }
 
   return merged;
+}
+
+// What a file's description says that its path says already, dropped as it
+// was sent when exactly this (RenderDataCompactHelper::derivedFromPath, its
+// twin): its type, the view it serves, its public address when it is the
+// path itself.
+export function renderDataAssetDerived(path: unknown): Record<string, string> {
+  if (typeof path !== 'string') {
+    return {};
+  }
+
+  const slash = path.lastIndexOf('/');
+  const dot = path.lastIndexOf('.');
+  const hasExtension = dot !== -1 && dot > slash;
+  let identity = hasExtension ? path.slice(0, dot) : path;
+
+  if (identity.startsWith('build/')) {
+    identity = identity.slice('build/'.length);
+  }
+
+  const parts = identity.split('/');
+
+  return {
+    type: hasExtension ? path.slice(dot + 1) : '',
+    view: [parts[0], ...parts.slice(2)].join('/'),
+    publicPath: `/${path}`,
+  };
 }

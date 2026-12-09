@@ -40,6 +40,7 @@ A layout's render data — the tree of its nodes, printed in the page (`layout_r
 - What a response says of itself (`ok`, `responseType`) is said by the whole response alone.
 - The contract an agent is told of a component is said once by its view (`agentContracts`), each instance naming it.
 - A file's description listed by several nodes is said once (`assetsShared`), each naming it by its path — a second description of the same path by its rank, `path#2`.
+- What a file's path says already — its `type`, the `view` it serves, its `publicPath` when it is the path itself (a build not versioned) — is dropped, and only when the page's rule puts back exactly that value (`derivedFromPath` / `renderDataAssetDerived`, twins). Its `domId` stays: built from the path by a slug the two sides do not share.
 - What an agent is told — the contracts, the page's tools, its routes, the vues' contracts — is sent only to a page an agent reads: a layout setting `layout_agent`, a component exposed where it is drawn (`agent`), or the develop panel.
 
 The PHP and the script of the loader go together: an application whose front was not built again since receives the tree compact and reads it wrong.

@@ -128,4 +128,19 @@ class RenderDataCompactHelperTest extends TestCase
         $this->assertSame($link['translationDomains'], $compact['components'][0]['translationDomains']);
         $this->assertArrayNotHasKey(RenderDataCompactHelper::KEY_DOMAINS_ADDED, $compact['components'][0]);
     }
+
+    public function testWhatAFilesPathSaysIsDroppedOnlyWhenItSaysExactlyThat(): void
+    {
+        $layout = self::layout([]);
+        $layout['assets']['js'] = [
+            ['path' => 'build/@Bundle/js/components/link/link.js', 'type' => 'js', 'view' => '@Bundle/components/link/link', 'publicPath' => '/build/@Bundle/js/components/link/link.js'],
+            // Versioned: its public address is not its path, and stays.
+            ['path' => 'build/@Bundle/js/components/tab/tab.js', 'type' => 'js', 'view' => '@Bundle/components/tab/tab', 'publicPath' => '/build/@Bundle/js/components/tab/tab.6dc78917.js'],
+        ];
+
+        $assets = RenderDataCompactHelper::compact($layout, true)['assets']['js'];
+
+        $this->assertSame(['path' => 'build/@Bundle/js/components/link/link.js'], $assets[0]);
+        $this->assertSame(['path' => 'build/@Bundle/js/components/tab/tab.js', 'publicPath' => '/build/@Bundle/js/components/tab/tab.6dc78917.js'], $assets[1]);
+    }
 }

@@ -190,6 +190,56 @@ final class RenderDataCompactHelper
     }
 
     /**
+     * What a file's description says that its path says already — its type,
+     * the view it serves, its public address when it is the path itself (a
+     * build not versioned) —, dropped only when the page puts back exactly
+     * the same (`renderDataAssetDerived`, RenderDataHelper.ts): a value the
+     * rule does not give stays.
+     */
+    private static function dropDerived(array $asset): array
+    {
+        $path = $asset['path'] ?? null;
+
+        if (! is_string($path)) {
+            return $asset;
+        }
+
+        foreach (self::derivedFromPath($path) as $key => $value) {
+            if (array_key_exists($key, $asset) && $asset[$key] === $value) {
+                unset($asset[$key]);
+            }
+        }
+
+        return $asset;
+    }
+
+    /**
+     * The twin of `renderDataAssetDerived` (RenderDataHelper.ts): plain cuts
+     * of the path, the same on both sides.
+     *
+     * @return array{type: string, view: string, publicPath: string}
+     */
+    private static function derivedFromPath(string $path): array
+    {
+        $slash = strrpos($path, '/');
+        $dot = strrpos($path, '.');
+        $hasExtension = false !== $dot && (false === $slash || $dot > $slash);
+        $identity = $hasExtension ? substr($path, 0, $dot) : $path;
+
+        if (str_starts_with($identity, 'build/')) {
+            $identity = substr($identity, strlen('build/'));
+        }
+
+        $parts = explode('/', $identity);
+
+        return [
+            'type' => $hasExtension ? substr($path, $dot + 1) : '',
+            'view' => implode('/', array_merge([$parts[0]], array_slice($parts, 2))),
+            'publicPath' => '/'.$path,
+        ];
+    }
+
+    /**
      * A file's description as it is compared: without what a response says
      * of itself.
      */
@@ -214,6 +264,8 @@ final class RenderDataCompactHelper
         foreach (self::RESPONSE_KEYS as $key) {
             unset($asset[$key]);
         }
+
+        $asset = self::dropDerived($asset);
 
         $content = json_encode($asset);
 
