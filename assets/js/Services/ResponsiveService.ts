@@ -14,6 +14,7 @@ export class ResponsiveServiceEvents {
 export type RenderNodeResponsiveType = {
   responsiveSizeCurrent?: string;
   responsiveSizePrevious?: string;
+  responsiveDependsOnSize(): boolean;
   responsiveSupportsBreakpoint(letter: string): boolean;
   responsiveDetect(): string;
   responsiveBreakpointSupported(): object;
@@ -39,6 +40,14 @@ export default class ResponsiveService extends AppService {
 
       renderNode: {
         async hookMounted(renderNode: RenderNode | any) {
+          // Measured only when its size chooses something: reading a box
+          // makes the browser lay the page out, and each node then marked
+          // with its size makes the next reading lay it out again — seconds
+          // on a page of a few hundred components.
+          if (!renderNode.responsiveDependsOnSize()) {
+            return;
+          }
+
           await renderNode.responsiveUpdate(
             // Do not propagate as children might not be created.
             false
@@ -51,6 +60,16 @@ export default class ResponsiveService extends AppService {
   registerMethods(object: any, group: string) {
     const methods = {
       renderNode: {
+        // Whether its size chooses something: the layout and the pages —
+        // their displays, their class read by sheets —, or a node with sheets
+        // or scripts of a size (`usages.responsive`). A node that has none
+        // keeps the size it is told when the window is resized.
+        responsiveDependsOnSize(): boolean {
+          return this === this.app.layout || this instanceof Page || Object.values(this.renderData?.assets ?? {}).some(
+            (assets: any) => Array.isArray(assets) && assets.some((asset) => asset?.usages?.responsive)
+          );
+        },
+
         responsiveSupportsBreakpoint(letter: string): boolean {
           return this.responsiveBreakpointSupported().hasOwnProperty(letter);
         },

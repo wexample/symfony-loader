@@ -97,6 +97,8 @@ Six usage services, all subclassing {{ path("src/Service/Usage/AbstractAssetUsag
 
 {{ path("src/Service/AssetsService.php") }} wires the seven services in CSS-loading order (default → color_scheme → responsive → density → skin → animations → fonts) and exposes `assetsDetect()`: for each file extension and each usage service, it walks the render node's inheritance stack and registers the first matching asset it finds. Assets are attached to `renderNode->assets` and added to `AssetsRegistryService`.
 
+On the page, a node's responsive tier (`responsive-<size>` on its element, and its sheets of that size) follows its own width, measured as it mounts — only for the layout, the pages and the nodes with assets of a size (`ResponsiveService`, `responsiveDependsOnSize`). Reading a box makes the browser lay the page out, and each node then marked with its size dirties it again: measured one by one, a page of a few hundred components took seconds. A node's size is read when asked (`getElWidth()`), never stored ahead.
+
 `buildTags()` in `AssetsService` decides which assets to server-side-render on an HTML response. For each type/context/usage combination it emits an `AssetTag` carrying the asset, or a placeholder tag when no asset was resolved. The placeholder tags let the front-end loader fill in usage variants that were not rendered server-side.
 
 ### Component management

@@ -37,8 +37,6 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
   public cssClassName: string;
   public el: HTMLElement;
   public elements: { [key: string]: HTMLElement } = {};
-  public elHeight: number = 0;
-  public elWidth: number = 0;
   public id: string;
   public isMounted: null | boolean = null;
   public parentRenderNode: RenderNode;
@@ -227,13 +225,8 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
     this.isMounted = true;
 
     this.attachHtmlElements();
-    this.updateElSize();
     await this.activateListeners();
     await this.activateTools();
-
-    if (this.parentRenderNode) {
-      this.parentRenderNode.childMounted(this);
-    }
 
     await this.mounted();
     void this.afterVisible();
@@ -315,19 +308,15 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
     }
   }
 
-  updateElSize() {
-    let rect = this.el.getBoundingClientRect();
-
-    this.elWidth = rect.width;
-    this.elHeight = rect.height;
-  }
-
+  // Measured when asked, never ahead: reading a box makes the browser lay
+  // the page out, and a node measuring itself as it mounted did it once per
+  // node — seconds on a page of a few hundred.
   getElWidth(): number {
-    return this.elWidth;
+    return this.el.getBoundingClientRect().width;
   }
 
   getElHeight(): number {
-    return this.elHeight;
+    return this.el.getBoundingClientRect().height;
   }
 
   protected getElListeners(): { [key: string]: string | string[] } {
@@ -475,13 +464,6 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
       args,
       this.el
     );
-  }
-
-  childMounted(renderNode: RenderNode) {
-    // When mounting child render node,
-    // it size may change or turn accessible,
-    // it will be used to chose proper responsive assets.
-    this.updateElSize();
   }
 
   protected childUnmounted(renderNode: RenderNode) {
