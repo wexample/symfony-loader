@@ -752,7 +752,7 @@ export default class AgentToolsService extends AppService {
     const missing = ((action.inputSchema?.required ?? []) as string[]).filter((name) => args?.[name] === undefined || args?.[name] === null);
 
     if (missing.length) {
-      throw new AgentToolError(ERROR_ARGUMENT_MISSING, { component: componentId, action: actionName, arguments: missing });
+      throw new AgentToolError(ERROR_ARGUMENT_MISSING, { component: componentId, action: actionName, missing });
     }
 
     // The hand goes there first — to the action's handle, a button, a
