@@ -499,7 +499,13 @@ export default class Form extends Component implements FieldRegistryInterface {
 
   // The hand goes to its button to send it, as the vue's form does.
   public getAgentActionElement(action: string): HTMLElement | null {
-    return action === 'submit' ? this.el.querySelector<HTMLElement>('[type="submit"]') : null;
+    return action === 'submit' ? this.submitter() ?? null : null;
+  }
+
+  // The button sending it — in it, or outside it naming it (`form=`), in a
+  // card's or a modal's foot.
+  private submitter(): HTMLButtonElement | undefined {
+    return Array.from((this.el as HTMLFormElement).elements).find((element) => (element as HTMLInputElement).type === 'submit') as HTMLButtonElement | undefined;
   }
 
   public getAgentActions(): AgentActionsImplementation {
@@ -539,7 +545,7 @@ export default class Form extends Component implements FieldRegistryInterface {
   // the page reached.
   private async submitForAgent(context?: AgentCallContext): Promise<AgentNavigation | Record<string, any>> {
     const form = this.el as HTMLFormElement;
-    const submitter = Array.from(form.elements).find((element) => (element as HTMLInputElement).type === 'submit') as HTMLButtonElement | undefined;
+    const submitter = this.submitter();
     const isEmbedded = this.options?.embedType && this.options.embedType !== 'default';
     const press = await this.pressSubmitter(submitter, context);
 
