@@ -3,7 +3,7 @@
   "description": "A dynamic rendering system for Symfony",
   "type": "library",
   "license": "MIT",
-  "version": "31.4.0",
+  "version": "32.0.0",
   "keywords": [
     "symfony-ux"
   ],
