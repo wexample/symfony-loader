@@ -87,8 +87,10 @@ export default class DevelopToolbar extends Component {
 
     this.el.style.height = dock === 'right' ? '' : (sizes.height ? `${sizes.height}px` : '');
     this.el.style.width = dock === 'bottom' ? '' : (sizes.width ? `${sizes.width}px` : '');
-    this.el.style.left = dock === 'floating' && sizes.left !== undefined ? `${sizes.left}px` : '';
-    this.el.style.top = dock === 'floating' && sizes.top !== undefined ? `${sizes.top}px` : '';
+    // Where it was left, kept in the window as dragging keeps it: left on a
+    // larger screen, or zoomed out, it would open out of sight.
+    this.el.style.left = dock === 'floating' && sizes.left !== undefined ? `${Math.max(0, Math.min(window.innerWidth - 80, sizes.left))}px` : '';
+    this.el.style.top = dock === 'floating' && sizes.top !== undefined ? `${Math.max(0, Math.min(window.innerHeight - 40, sizes.top))}px` : '';
 
     this.updateTaken();
 

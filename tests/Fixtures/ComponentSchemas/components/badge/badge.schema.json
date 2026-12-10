@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "badge.schema.json",
+  "description": "A word in a tone: the fixture of a schema standing beside its template.",
+  "type": "object",
+  "properties": {
+    "label": { "type": "string", "minLength": 1 },
+    "tone": { "enum": ["info", "error"] },
+    "compact": { "type": "boolean" }
+  },
+  "required": ["label"],
+  "additionalProperties": false
+}

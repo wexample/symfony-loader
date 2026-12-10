@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pill.schema.json",
+  "type": "object",
+  "properties": {
+    "label": { "type": "string" },
+    "icon_only": { "type": "boolean" }
+  },
+  "required": ["label"],
+  "additionalProperties": false
+}

@@ -35,6 +35,11 @@ class ComponentService extends AbstractRenderNodeService
 
     public const COMPONENT_NAME_VUE = 'components/vue';
 
+    // What the agent is told of a component, beside its contract: its name
+    // (`label`), and what a component says of itself (a marker's tone, a
+    // figure's value). Read in the browser (Component.ts), never a parameter.
+    public const OPTION_AGENT_SAID = 'agent_said';
+
     public const COMPONENT_NAME_MODAL = 'components/modal';
 
     public const COMPONENT_NAME_PANEL = 'components/panel';
@@ -46,6 +51,7 @@ class ComponentService extends AbstractRenderNodeService
         protected readonly ComponentManagerLocatorService $componentManagerLocatorService,
         protected readonly Translator $translator,
         protected readonly AgentContractService $agentContractService,
+        protected readonly ComponentSchemaService $componentSchemaService,
     ) {
         parent::__construct(
             $assetsService,
@@ -238,6 +244,28 @@ class ComponentService extends AbstractRenderNodeService
         }
     }
 
+    /**
+     * What the agent is told the component is called (`agent_said.label`):
+     * the parameter its contract names it by, unless the caller said it.
+     */
+    private function nameForAgent(
+        Environment $twig,
+        ComponentRenderNode $component,
+        array $parameters,
+    ): void {
+        $parameter = $this->agentContractService->namedBy(
+            $twig,
+            $component->options[AgentContractService::OPTION_AGENT_CONTRACT] ?? $component->getView()
+        );
+        $name = null === $parameter ? null : ($this->componentSchemaService->parametersOf($parameters)[$parameter] ?? null);
+
+        if (! is_scalar($name) || '' === (string) $name || isset($component->options[self::OPTION_AGENT_SAID]['label'])) {
+            return;
+        }
+
+        $component->options[self::OPTION_AGENT_SAID]['label'] = $this->translator->trans((string) $name);
+    }
+
     public function registerComponent(
         Environment $twig,
         RenderPass $renderPass,
@@ -259,6 +287,14 @@ class ComponentService extends AbstractRenderNodeService
             ($options['frontend'] ?? false) === true
                 ? '.front' . TemplateHelper::TEMPLATE_FILE_EXTENSION
                 : TemplateHelper::TEMPLATE_FILE_EXTENSION
+        );
+
+        // What the template will be handed — `$options` over `$templateVars`,
+        // as the node renders —, checked against what the component takes.
+        $this->componentSchemaService->check(
+            $twig,
+            $name,
+            $options + $templateVars
         );
 
         $componentManager = $this
@@ -289,6 +325,12 @@ class ComponentService extends AbstractRenderNodeService
             $twig,
             $component
         );
+
+        // Its name, read from the parameter its contract says names it — the
+        // one its schema made sure of —, as the page says it: translated.
+        if (null !== $component->agent) {
+            $this->nameForAgent($twig, $component, $options + $templateVars);
+        }
 
         if ($renderBody) {
             $this->componentRenderBody(

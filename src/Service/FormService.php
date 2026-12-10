@@ -20,6 +20,7 @@ class FormService extends ComponentService
         ComponentManagerLocatorService $componentManagerLocatorService,
         Translator $translator,
         AgentContractService $agentContractService,
+        ComponentSchemaService $componentSchemaService,
         private readonly AssetsRegistryService $assetsRegistryService,
         private readonly DefaultAssetUsageService $defaultAssetUsageService,
     ) {
@@ -27,7 +28,8 @@ class FormService extends ComponentService
             $assetsService,
             $componentManagerLocatorService,
             $translator,
-            $agentContractService
+            $agentContractService,
+            $componentSchemaService
         );
     }
 

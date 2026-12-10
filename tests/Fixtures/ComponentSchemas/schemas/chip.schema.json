@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chip.schema.json",
+  "type": "object",
+  "allOf": [{ "$ref": "named.schema.json" }],
+  "properties": {
+    "removable": { "type": "boolean" }
+  },
+  "unevaluatedProperties": false
+}

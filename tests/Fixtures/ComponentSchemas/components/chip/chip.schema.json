@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chip.schema.json",
+  "description": "The fixture of a schema pointing into a directory of schemas, as the design system's point into its copy of the norm.",
+  "$ref": "../../schemas/chip.schema.json"
+}

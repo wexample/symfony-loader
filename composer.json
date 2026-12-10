@@ -27,6 +27,7 @@
     "php": ">=8.5",
     "wexample/php-date": ">=3.1.0",
     "wexample/php-html": ">=0.2.0",
+    "wexample/php-json-schema": ">=2.1.0",
     "wexample/symfony-dev": ">=6.1.0",
     "wexample/symfony-helpers": ">=19.3.0",
     "wexample/symfony-translations": ">=23.0.0",

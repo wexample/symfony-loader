@@ -149,6 +149,28 @@ class AgentContractService
     }
 
     /**
+     * The parameter a component of this view is named by for an agent
+     * (`named_by`, `label` most often) — its own, else the contract it
+     * extends —, null when its name is made of what it holds (a table by its
+     * columns) or it needs none. Never handed to the browser: the loader
+     * reads the parameter, checked against the component's schema, into
+     * what the agent is told (`agent_said.label`).
+     */
+    public function namedBy(
+        Environment $twig,
+        string $view,
+    ): ?string {
+        $declaration = $this->read($twig, $view);
+
+        if (null === $declaration) {
+            return null;
+        }
+
+        return $declaration['named_by']
+            ?? (isset($declaration['extends']) ? $this->namedBy($twig, $declaration['extends']) : null);
+    }
+
+    /**
      * How to read what an action of a view's contract answers: by what the
      * answer holds (`answer`) and by the code it failed on (`errors`) — the
      * action's own, over the contract's, over those of the contract it

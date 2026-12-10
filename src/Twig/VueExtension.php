@@ -11,6 +11,7 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Wexample\SymfonyHelpers\Twig\AbstractExtension;
 use Wexample\SymfonyLoader\Rendering\RenderPass;
+use Wexample\SymfonyLoader\Service\ComponentSchemaService;
 use Wexample\SymfonyLoader\Service\VueService;
 
 class VueExtension extends AbstractExtension
@@ -24,7 +25,8 @@ class VueExtension extends AbstractExtension
     final public const ASSET_DIRECTORY = 'vue';
 
     public function __construct(
-        private readonly VueService $vueService
+        private readonly VueService $vueService,
+        private readonly ComponentSchemaService $componentSchemaService,
     ) {
     }
 
@@ -99,6 +101,10 @@ class VueExtension extends AbstractExtension
         ?array $twigContext = [],
         ?array $options = []
     ): string {
+        // A vue drawn with its props — not one only declared for others to
+        // draw (`vue_require`, `vue_include`) —: they are checked.
+        $this->componentSchemaService->checkVue($env, $path, $props ?? []);
+
         return $this->vueService->vueRender(
             twig: $env,
             renderPass: $renderPass,

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "toggle.schema.json",
+  "description": "The fixture of a field whose kind the schema fixes, as the norm's fields do.",
+  "type": "object",
+  "properties": {
+    "type": { "const": "toggle" },
+    "name": { "type": "string" },
+    "value": { "type": "boolean" }
+  },
+  "required": ["type", "name"],
+  "additionalProperties": false
+}

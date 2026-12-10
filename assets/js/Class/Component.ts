@@ -124,6 +124,17 @@ export default abstract class Component extends RenderNode {
     return this.agentContract;
   }
 
+  // What the server told of it for an agent (ComponentService::OPTION_AGENT_SAID):
+  // its name — the parameter its contract names it by, checked against its
+  // schema —, and what a component says of itself beside.
+  protected get agentSaid(): Record<string, any> {
+    return this.options.agent_said ?? {};
+  }
+
+  public getAgentLabel(): string | undefined {
+    return this.agentSaid.label || undefined;
+  }
+
   public getRenderNodeType(): string {
     return 'component';
   }
