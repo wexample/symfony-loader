@@ -19,6 +19,9 @@ use Wexample\SymfonyLoader\Helper\AgentToolNoticeHelper;
 #[WorkerSafe('Holds services only.')]
 final readonly class AgentToolNoticeService
 {
+    /** The code the page answers an action asked without arguments its schema requires. */
+    public const string ERROR_ARGUMENT_MISSING = 'argument_missing';
+
     public function __construct(
         private AgentPageToolsService $tools,
         private AgentContractService $contracts,
@@ -47,6 +50,36 @@ final readonly class AgentToolNoticeService
         }
 
         return AgentToolNoticeHelper::matching($results, $notices['answer'], $notices['errors']);
+    }
+
+    /**
+     * An action refused for want of arguments (`argument_missing`, `missing`
+     * naming them), given what each is, as the action's contract declares
+     * it (`expects`): the agent is shown an action's name in the frame, never
+     * its arguments — what it lacks, it learns here, in the same answer.
+     * Read from the server's files, never from what the page sent.
+     *
+     * @param array<int, mixed> $results
+     *
+     * @return array<int, mixed>
+     */
+    public function withExpectedArguments(array $results, mixed $contract, mixed $action): array
+    {
+        if (! $this->isView($contract) || ! is_string($action)) {
+            return $results;
+        }
+
+        $properties = (array) ($this->contracts->resolve($this->twig, $contract)['actions'][$action]['inputSchema']['properties'] ?? []);
+
+        return array_map(static function (mixed $result) use ($properties): mixed {
+            if (! is_array($result) || self::ERROR_ARGUMENT_MISSING !== ($result['error'] ?? null) || ! is_array($result['missing'] ?? null)) {
+                return $result;
+            }
+
+            $expects = array_intersect_key($properties, array_flip(array_filter($result['missing'], is_string(...))));
+
+            return $expects ? $result + ['expects' => $expects] : $result;
+        }, $results);
     }
 
     /**

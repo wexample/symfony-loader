@@ -59,7 +59,7 @@ tools:
       saved=false: "`saved: false`: not a failure — the value is held on the page, not saved; call `submit` on the component `submit` names, when the user asked to save."
     errors:
       unknown_action: "`unknown_action`: the component has no action of that name — `actions` lists its own, `offered_inside_by` the components inside offering it: call one of them."
-      argument_missing: "`argument_missing`: the action was not run — it needs the arguments `missing` names, each with a value, as its schema says."
+      argument_missing: "`argument_missing`: the action was not run — call it again with each argument `missing` names, as `expects` describes it."
 
   find_components:
     description: "Components with their states and actions: by ids, with what each holds; or by a text in their kind, label or state."
