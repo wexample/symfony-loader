@@ -119,6 +119,9 @@ export default class AgentToolsService extends AppService {
   // Its hand comes out of its presence, and waits there while it lasts.
   public readonly cursor: AgentCursor = new AgentCursor(() => this.presence.origin, () => this.presence.shown);
 
+  // The presence going, the hand goes back into it.
+  private readonly cursorHome = this.presence.onHidden((origin) => void this.cursor.returnHome(origin));
+
   // Stopped by the user: every call refused until they speak again
   // (`resume()`, a chat sending their next message).
   private stopped: boolean = false;

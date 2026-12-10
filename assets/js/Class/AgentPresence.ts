@@ -19,6 +19,10 @@ export default class AgentPresence {
 
   private releaseTimer: number | null = null;
 
+  // Told as it goes, with where its pill stood: the agent's hand goes back
+  // into it (AgentCursor.returnHome).
+  private hiddenListeners: Set<(origin: { x: number; y: number } | null) => void> = new Set();
+
   constructor(
     private readonly labels: () => { working: string; stop: string },
     private readonly onStop: () => void,
@@ -71,8 +75,23 @@ export default class AgentPresence {
     requestAnimationFrame(() => el.classList.add('agent-presence--shown'));
   }
 
+  // Told each time it goes, with where its pill stood. Returns the way to
+  // stop being told.
+  onHidden(listener: (origin: { x: number; y: number } | null) => void): () => void {
+    this.hiddenListeners.add(listener);
+
+    return () => this.hiddenListeners.delete(listener);
+  }
+
   private hide(): void {
+    // Read before it goes, its pill still drawn — nothing holds it any more,
+    // so `origin` already says none.
+    const box = this.el?.classList.contains('agent-presence--shown')
+      ? this.el.querySelector('.agent-presence--pill')?.getBoundingClientRect()
+      : null;
+    const origin = box && box.width ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
     this.el?.classList.remove('agent-presence--shown');
+    this.hiddenListeners.forEach((listener) => listener(origin));
   }
 
   private cancelRelease(): void {

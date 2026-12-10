@@ -20,6 +20,10 @@ export default class AgentCursor {
 
   private agentHand: AgentHand | null = null;
 
+  // How many acts the hand was given: going home gives way to one started
+  // meanwhile.
+  private acts: number = 0;
+
   constructor(
     private readonly origin: () => Point | null = () => null,
     private readonly working: () => boolean = () => false,
@@ -41,6 +45,7 @@ export default class AgentCursor {
       return;
     }
 
+    this.acts++;
     await this.hand.moveTo(target, options);
   }
 
@@ -51,18 +56,21 @@ export default class AgentCursor {
 
   // A click where it stands: left or right, once or more (`count: 2`).
   async click(options: { button?: PointerButton; count?: number } = {}): Promise<void> {
+    this.acts++;
     await this.hand.click(options);
   }
 
   // Drag and drop: onto what it takes, to where it puts it. `carried(at)`:
   // told each frame it carries.
   async drag(from: HTMLElement | Point, to: HTMLElement | Point, options: { label?: string | null; carried?: (at: Point) => void } = {}): Promise<void> {
+    this.acts++;
     await this.hand.drag(from, to, options);
   }
 
   // Showing what it talks about: encircling a zone, underlining a line of
   // text, framing a paragraph.
   async show(kind: AgentHandShowKind, el: Element, options: { label?: string | null } = {}): Promise<void> {
+    this.acts++;
     await this.hand.show(kind, el, options);
   }
 
@@ -79,5 +87,27 @@ export default class AgentCursor {
 
   hide(): void {
     this.agentHand?.hide();
+  }
+
+  // The agent done, its presence going: the hand goes back into its pill
+  // (`origin`, where the pill stood) and fades there — unless the agent acts
+  // again meanwhile. Out of the window, or without motion, it fades where it
+  // is.
+  async returnHome(origin: Point | null): Promise<void> {
+    const hand = this.agentHand;
+
+    if (!hand?.pointer.position || !origin || this.settings.reducedMotion || document.hidden) {
+      hand?.hide();
+
+      return;
+    }
+
+    const acts = this.acts;
+    hand.say(null);
+    await hand.pointer.moveTo(origin, { reveal: false });
+
+    if (acts === this.acts) {
+      hand.hide();
+    }
   }
 }
