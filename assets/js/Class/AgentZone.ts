@@ -9,7 +9,7 @@ export const AGENT_ZONE_LABEL_ATTRIBUTE = 'data-agent-zone-label';
 
 // What a region says in a sentence or two, written by whoever draws it from
 // what it was given — a block's introduction, a page's lead —: read when the
-// agent reads the region (page_outline), never in the page's frame, which
+// agent reads the region (find_components on its id), never in the page's frame, which
 // only says there is one.
 export const AGENT_ZONE_DESCRIPTION_ATTRIBUTE = 'data-agent-zone-description';
 

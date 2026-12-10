@@ -15,7 +15,6 @@ import type { AgentComponentProviderInterface } from '../Interfaces/AgentCompone
 import AgentToolError from '../Class/AgentToolError';
 import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDefinition, AgentToolDefinition } from '../Interfaces/AgentToolInterface';
 
-export const TOOL_OUTLINE = 'page_outline';
 export const TOOL_ACT = 'act';
 export const TOOL_FIND = 'find_components';
 
@@ -25,7 +24,7 @@ export const TOOL_FOCUS = 'focus';
 export const TOOL_NAVIGATE = 'navigate';
 
 // A node of the page at a glance: a region (`zone`) or a component (`type`),
-// and what it holds — in the frame of the page (page_outline), the
+// and what it holds — in the frame of the page (find_components by id), the
 // components it holds that the frame leaves out, counted (`more`).
 type AgentPageGlance = {
   zone?: string;
@@ -38,7 +37,7 @@ type AgentPageGlance = {
   actions?: Record<string, string[]>;
   seen?: false;
   // A region saying something of itself: flagged in the page's frame, its
-  // words given when it is read (page_outline on it).
+  // words given when it is read (find_components on its id).
   described?: true;
   description?: string;
   hidden?: number;
@@ -183,37 +182,6 @@ export default class AgentToolsService extends AppService {
     // its description, the schema of its arguments — is the server's to say
     // (AgentToolsService.ai.yml beside this file, read by AgentPageToolsService).
 
-    // The frame of a part of the page, by its component's id: the component
-    // and what it holds, all of it one level down, the containers deeper —
-    // as a region is read. By a region's id, the region, what it holds as
-    // the page's frame shows a region, and what it says of itself. The
-    // page's own frame is not asked for: whoever drives the agent is handed
-    // it with each message and each answer (pageOutline()), the agent shown
-    // the page as it stands.
-    this.register(this, {
-      name: TOOL_OUTLINE,
-      execute: (args) => {
-        const page = this.page();
-        const region = args.component ? page.readZone(String(args.component)) : null;
-
-        if (region) {
-          return { outline: [AgentToolsService.frameOf(region, true, 2)] };
-        }
-
-        const component = args.component ? page.get(String(args.component)) : null;
-
-        if (!component || !page.describe(component)) {
-          throw this.unknownComponent(page, args.component ? String(args.component) : undefined);
-        }
-
-        const part = { ...page.toPageComponent(component), children: page.outline(component) } as AgentPageOutlineNode;
-
-        return {
-          outline: [AgentToolsService.frameOf(part, true, 2)].filter((node) => node !== null),
-        };
-      },
-    });
-
     this.register(this, {
       name: TOOL_ACT,
       // Arguments given flat beside the component and the action are taken as
@@ -240,37 +208,63 @@ export default class AgentToolsService extends AppService {
 
         const page = this.page();
 
-        // Asked by their ids — read in the outline, in an action's `page` —:
-        // each, then what it holds at a glance (`children`), as the outline
-        // gives it under it.
+        // Asked by their ids — read in the page's frame, in an action's
+        // `page` —: a component with its state and actions, a region with
+        // what it says of itself; each with what it holds two levels down,
+        // as the frame shows a part (`more` for what is further).
         const named = ids.map((id) => {
           const component = page.get(id);
 
-          if (!component || !page.describe(component)) {
+          if (component && page.describe(component)) {
+            return { component, region: null };
+          }
+
+          const region = page.readZone(id);
+
+          if (!region) {
             throw this.unknownComponent(page, id);
           }
 
-          return component;
+          return { component: null, region };
         });
+        const components = named.flatMap(({ component }) => (component ? [component] : []));
         const found = page.find(queries).filter((component) => !ids.includes(component.id));
 
         // As a reading of the page: what the page knows, the contracts named
         // for the server to join (agentPageCompact).
         const reading = agentPageCompact([
-          ...named.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) })),
+          ...components.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) })),
           ...found,
         ]);
 
-        named.forEach((component, index) => {
+        components.forEach((component, index) => {
           const held = page.outline(component);
+          const part = AgentToolsService.frameOf({ ...page.toPageComponent(component), children: held } as AgentPageOutlineNode, true, 2);
 
-          if (held.length) {
-            reading.components[index] = { ...reading.components[index], children: held.map(AgentToolsService.glanceOf) };
+          if (part?.children?.length || part?.more) {
+            reading.components[index] = {
+              ...reading.components[index],
+              ...(part.children?.length ? { children: part.children } : {}),
+              ...(part.more ? { more: part.more } : {}),
+            };
             // The kinds it holds named too: the server describes each kind a
             // reading shows, and refuses one it is not told the contract of.
             AgentToolsService.viewsIn(held, reading.contracts);
           }
         });
+
+        // The regions asked for, after the components: each as the frame
+        // shows a part, its description with it.
+        for (const { region } of named) {
+          if (region) {
+            const framed = AgentToolsService.frameOf(region, true, 2);
+
+            if (framed) {
+              reading.components.push(framed as any);
+              AgentToolsService.viewsIn(region.children ?? [], reading.contracts);
+            }
+          }
+        }
 
         return reading;
       },
@@ -658,23 +652,6 @@ export default class AgentToolsService extends AppService {
     return (window as any).appRegistry?.layoutRenderData?.agentPageTools?.[this.toolName(name)]?.annotations ?? {};
   }
 
-  // A node of the outline at a glance: a region by its name, a component by
-  // its kind; its id, its label, what the user does not see of it — no state,
-  // no action.
-  private static glanceOf(node: AgentPageOutlineNode): AgentPageGlance {
-    const children = node.children?.map(AgentToolsService.glanceOf);
-
-    return {
-      ...('zone' in node ? { zone: node.zone } : { type: node.type }),
-      id: node.id,
-      ...(node.label ? { label: node.label } : {}),
-      ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
-      ...('described' in node && node.described ? { described: true as const } : {}),
-      ...(node.hidden ? { hidden: node.hidden } : {}),
-      ...(children?.length ? { children } : {}),
-    };
-  }
-
   // A node of the frame of the page: a region, what stands right in it, a
   // component holding others; the components the frame leaves out — a
   // button, a field, deeper than a region's own — counted on what holds
@@ -704,7 +681,7 @@ export default class AgentToolsService extends AppService {
       ...(actions.length ? { actions: Object.fromEntries(actions) } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
       ...('described' in node && node.described ? { described: true as const } : {}),
-      // A region read whole (page_outline on it); a component's contract
+      // A region read whole (find_components on its id); a component's contract
       // is never in a frame.
       ...(isRegion && node.description ? { description: node.description } : {}),
       ...(node.hidden ? { hidden: node.hidden } : {}),
@@ -974,7 +951,7 @@ export default class AgentToolsService extends AppService {
   }
 
   // A tool by its own name, as some models write it otherwise —
-  // `functions.page_outline`, the namespace their own tools stand in.
+  // `functions.find_components`, the namespace their own tools stand in.
   toolName(name: string): string {
     return String(name ?? '').replace(AgentToolsService.MODEL_NAMESPACE, '');
   }

@@ -24,23 +24,6 @@ errors:
   not_run_page_left: "`not_run_page_left`: this call was not run — a call before it in the same turn left the page, and it was asked of the page left behind. The page reached is in that call's answer: ids read before it may be gone."
 
 tools:
-  page_outline:
-    description: "The frame of a part of the page: what a component or a region holds, `more` counted in the page's frame; a region `described` with its description."
-    annotations:
-      readOnlyHint: true
-    input_schema:
-      properties:
-        component:
-          type: string
-          description: "Its id — a component's or a region's —, as the page's frame gives it."
-      required: [component]
-    # Its answer is a frame, as the page's own (pageOutline(), handed to the
-    # agent with each turn): the same notices read both.
-    answer:
-      zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
-      more: "`more`: how many components a component holds, left out of this frame — page_outline with its id reads them."
-      described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: page_outline with that region's id gives them."
-
   act:
     description: "Runs an action of a component."
     input_schema:
@@ -66,7 +49,7 @@ tools:
       argument_missing: "`argument_missing`: the action was not run — its arguments go in `arguments`, by name: `act` again with `arguments` holding each one `missing` names, as `expects` describes it — `{\"tab\": \"API tokens\"}`."
 
   find_components:
-    description: "Components with their states and actions: by ids, with what each holds; or by a text in their kind, label or state."
+    description: "A closer look at the page. By ids — components' or regions', as the frame gives them —: each with its state and actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -75,13 +58,19 @@ tools:
           type: array
           items:
             type: string
-          description: "Their ids, as the page's frame or a tool gave them."
+          description: "Their ids — components' or regions' —, as the page's frame or a tool gave them."
         queries:
           type: array
           items:
             type: string
           description: "Texts in English and in the interface's language — never the user's own words."
+    # Its answer by ids holds a part of the page as the frame shows it, the
+    # page's own (pageOutline(), handed to the agent with each turn): the
+    # same notices read both.
     answer:
+      zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
+      more: "`more`: how many components a component holds, left out of this frame — find_components with its id shows them."
+      described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: find_components with that region's id gives them."
       components=[]: "`components` empty: nothing matches these words. The labels are in the interface's language: search again with its words. Or look in the page's frame: what you look for may stand in it, or be folded away (`more`, `hidden`)."
     errors:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."

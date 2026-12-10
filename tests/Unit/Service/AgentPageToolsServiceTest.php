@@ -17,7 +17,7 @@ class AgentPageToolsServiceTest extends TestCase
     {
         $tools = (new AgentPageToolsService())->all();
 
-        $this->assertSame(['page_outline', 'act', 'find_components', 'focus', 'navigate'], array_keys($tools));
+        $this->assertSame(['act', 'find_components', 'focus', 'navigate'], array_keys($tools));
 
         foreach ($tools as $name => $tool) {
             $this->assertSame($name, $tool['name']);
@@ -25,7 +25,7 @@ class AgentPageToolsServiceTest extends TestCase
             $this->assertSame('object', $tool['inputSchema']['type']);
         }
 
-        $this->assertTrue($tools['page_outline']['annotations']['readOnlyHint']);
+        $this->assertTrue($tools['find_components']['annotations']['readOnlyHint']);
         $this->assertSame(['component', 'action'], $tools['act']['inputSchema']['required']);
         // A hint of our own beside MCP's: in one turn, the last call replaces the others.
         $this->assertTrue($tools['navigate']['annotations']['exclusiveHint']);
@@ -65,9 +65,9 @@ class AgentPageToolsServiceTest extends TestCase
         $this->assertArrayHasKey('argument_missing', $act['errors']);
         $this->assertArrayHasKey('unknown_component', $act['errors']);
 
-        $this->assertArrayHasKey('more', $service->notices('page_outline')['answer']);
+        $this->assertArrayHasKey('more', $service->notices('find_components')['answer']);
         // A frame's regions said once, for the frame of the page as for a part of it.
-        $this->assertArrayHasKey('zone', $service->notices(AgentPageToolsService::TOOL_PAGE_OUTLINE)['answer']);
+        $this->assertArrayHasKey('zone', $service->notices(AgentPageToolsService::TOOL_FIND_COMPONENTS)['answer']);
         $this->assertArrayNotHasKey('more', $act['answer']);
 
         // Never part of what a model is told of the tool ahead.

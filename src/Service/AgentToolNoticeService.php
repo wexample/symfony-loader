@@ -84,7 +84,7 @@ final readonly class AgentToolNoticeService
 
     /**
      * How to read the page's own frame (`pageOutline()`, handed to the agent
-     * with each turn): what page_outline answers is a frame too, its notices
+     * with each turn): what find_components answers by ids holds a frame too, its notices
      * read both — said by the tool, never by whoever shows the frame.
      *
      * @param array<string, mixed> $frame
@@ -93,7 +93,7 @@ final readonly class AgentToolNoticeService
      */
     public function forFrame(array $frame): array
     {
-        return $this->forAnswer(AgentPageToolsService::TOOL_PAGE_OUTLINE, [$frame]);
+        return $this->forAnswer(AgentPageToolsService::TOOL_FIND_COMPONENTS, [$frame]);
     }
 
     /** A view as a page may name one: a text a browser sends, checked before a file is looked for. */

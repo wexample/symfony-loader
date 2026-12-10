@@ -117,7 +117,11 @@ class AgentPageReadingService
                 unset($component['contract']);
             }
 
-            foreach (is_array($component['actions'] ?? null) ? $component['actions'] : [] as $action) {
+            // Its actions by name — a list, or, as a frame gives them, by name
+            // with their arguments.
+            $actions = is_array($component['actions'] ?? null) ? $component['actions'] : [];
+
+            foreach (array_is_list($actions) ? $actions : array_keys($actions) as $action) {
                 if (! is_string($action) || ! isset($contract['actions'][$action])) {
                     throw new AgentContractUnknownException(sprintf('No action "%s" in the contract of "%s".', is_string($action) ? $action : get_debug_type($action), $type));
                 }
