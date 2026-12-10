@@ -5,6 +5,10 @@
 # AgentContractService.
 type: form
 description: "A form: its fields stand inside it, each a component of its own. Its state names its fields, says `unsaved` while something written is not sent, `readonly` when it cannot be sent, and the errors of its last sending. `fill` writes several fields at once; nothing is saved until `submit` sends it as its button does."
+# What its actions answer when something cannot be done: said with the answer
+# holding the code (symfony-loader, AgentToolNoticeService), never ahead.
+errors:
+  not_editable: "`not_editable`: the form is read-only (`readonly` in its state) — nothing was written or sent."
 actions:
   fill:
     description: "Writes values in the fields named, one after the other, as a person would: `values` maps field names — as the fields' state says them, or their labels — to what to write, each as its field takes it: a text, a choice's value or label, true or false for a box, a list of words for tags. Writing saves nothing: `submit` does."
@@ -14,6 +18,11 @@ actions:
           type: object
           additionalProperties: true
       required: [values]
+    errors:
+      unknown_field: "`unknown_field`: no field of the form answers to the names in `fields_asked` — nothing was written; `fields` gives its fields, by name and label: call again naming them as given there."
+      unknown_choice: "`unknown_choice`: a field was given a choice it does not have — `choices` names some of its own. The fields named before it were written, it and those after were not."
+      list_full: "`list_full`: a list field takes no more items — it and the fields named after it were not written."
+      not_removable: "`not_removable`: a list field lets no item be taken off — it and the fields named after it were not written."
   submit:
     description: "Sends the form, as its submit button does. A form asking for confirmation asks the user first (`refused` when they declined). Answered in place, it says whether it was saved (`saved`), the errors when it was not — for the form and for each field —, what the page told the user (`notification`) and where it sends them (`redirect`). Leaving the page, the answer comes from the page reached."
   errors:

@@ -18,6 +18,10 @@ answer:
 errors:
   unknown_component: "`unknown_component`: the page has no component of that id — made up, or gone with what showed it. Ids come from the page's frame or a tool's answer; `shown_of_its_kind` lists those of its kind shown now."
   repeated_failure: "`repeated_failure`: this exact call just failed (`failed_with`) and was not run again — change what you ask, or tell the user you cannot."
+  component_required: "`component_required`: no component was named — its id goes in `component`, as the page's frame or a tool's answer gives it."
+  unknown_tool: "`unknown_tool`: the page has no tool of that name — `tools` lists those it has."
+  stopped_by_user: "`stopped_by_user`: the user stopped you — this call was not run, and none will be until they write again. Say where things stand, and wait for them."
+  not_run_page_left: "`not_run_page_left`: this call was not run — a call before it in the same turn left the page, and it was asked of the page left behind. The page reached is in that call's answer: ids read before it may be gone."
 
 tools:
   page_outline:
@@ -79,6 +83,8 @@ tools:
           description: "Texts in English and in the interface's language — never the user's own words."
     answer:
       components=[]: "`components` empty: nothing matches these words. The labels are in the interface's language: search again with its words. Or look in the page's frame: what you look for may stand in it, or be folded away (`more`, `hidden`)."
+    errors:
+      queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
 
   focus:
     description: "Points the user to components or regions, without changing them."
