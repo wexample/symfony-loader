@@ -13,7 +13,7 @@ import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
 import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
 import AgentToolError from '../Class/AgentToolError';
-import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDefinition } from '../Interfaces/AgentToolInterface';
+import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDefinition, AgentToolDefinition } from '../Interfaces/AgentToolInterface';
 
 export const TOOL_OUTLINE = 'page_outline';
 export const TOOL_ACT = 'act';
@@ -32,9 +32,10 @@ type AgentPageGlance = {
   type?: string;
   id: string;
   label?: string;
-  // In the frame, the names of a component's actions — what each does,
-  // find_components says.
-  actions?: string[];
+  // In the frame, a component's actions by name, each with the arguments it
+  // takes — `{"open": ["tab"], "tabs": []}`, an optional one marked `?` —:
+  // what each does, find_components says.
+  actions?: Record<string, string[]>;
   seen?: false;
   // A region saying something of itself: flagged in the page's frame, its
   // words given when it is read (page_outline on it).
@@ -694,13 +695,13 @@ export default class AgentToolsService extends AppService {
     // Counted on the nearest node the frame keeps: what is left out right
     // under this one, and what those hold.
     const more = AgentToolsService.componentsIn(held.filter((_, index) => framed[index] === null));
-    const actions = isRegion ? [] : (node.actions ?? []).map((action) => action.name);
+    const actions = isRegion ? [] : (node.actions ?? []).map((action) => [action.name, AgentToolsService.argumentsOf(action)] as const);
 
     return {
       ...(isRegion ? { zone: node.zone } : { type: node.type }),
       id: node.id,
       ...(node.label ? { label: node.label } : {}),
-      ...(actions.length ? { actions } : {}),
+      ...(actions.length ? { actions: Object.fromEntries(actions) } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
       ...('described' in node && node.described ? { described: true as const } : {}),
       // A region read whole (page_outline on it); a component's contract
@@ -722,6 +723,16 @@ export default class AgentToolsService extends AppService {
 
       AgentToolsService.viewsIn(node.children ?? [], contracts);
     }
+  }
+
+  // The arguments an action takes, as the frame shows them beside its name —
+  // `["tab"]`, `["column", "direction?"]`, an optional one marked `?` —, for
+  // a model to fill them at its first call: it reads an action's name, never
+  // its schema.
+  private static argumentsOf(action: AgentToolDefinition): string[] {
+    const required: string[] = action.inputSchema?.required ?? [];
+
+    return Object.keys(action.inputSchema?.properties ?? {}).map((name) => (required.includes(name) ? name : `${name}?`));
   }
 
   // How many components stand in these nodes, at any depth — the regions not

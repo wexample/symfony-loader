@@ -53,7 +53,7 @@ tools:
           description: "Its name, as the component lists it: lowercase, words joined by `_` — `click`, `open` —, never a label."
         arguments:
           type: object
-          description: "What the action's schema asks for."
+          description: "Its arguments, by the names the component lists beside the action — `\"open\": [\"tab\"]`: `{\"tab\": …}`; one marked `?` may be left out."
         label:
           type: string
           description: "What you are doing, in a few words in the page's language: shown to the user."
