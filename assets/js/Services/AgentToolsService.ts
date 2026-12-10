@@ -49,7 +49,8 @@ type AgentPageGlance = {
 export const EVENT_AGENT_STOP = 'agent:stop';
 
 // What a tool answers when it cannot do what was asked, by code
-// (AgentToolError): what each means to an agent is its scenario's to say.
+// (AgentToolError): what each means to an agent, the tool's declaration says
+// (`errors` in AgentToolsService.ai.yml, or the contract of the action).
 export const ERROR_STOPPED_BY_USER = 'stopped_by_user';
 export const ERROR_UNKNOWN_TOOL = 'unknown_tool';
 export const ERROR_UNKNOWN_COMPONENT = 'unknown_component';
