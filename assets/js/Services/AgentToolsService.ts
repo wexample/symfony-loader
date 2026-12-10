@@ -625,7 +625,7 @@ export default class AgentToolsService extends AppService {
 
     const page = this.page();
     const component = args.component
-      ? page.get(args.component) ?? this.regionHolder(page, args.component)?.component ?? null
+      ? page.get(args.component) ?? this.regionHolder(page, args.component, args.action ?? null)?.component ?? null
       : null;
     const view = component ? page.describe(component)?.view : null;
 
@@ -797,7 +797,7 @@ export default class AgentToolsService extends AppService {
       // A region has no action of its own: what holds it acts for it when
       // it can — the user says « open the Templates panel », and the panel
       // is a region of the dock.
-      const holder = this.regionHolder(page, componentId);
+      const holder = this.regionHolder(page, componentId, actionName);
 
       if (holder) {
         return this.act(page.idOf(holder.component), actionName, { ...holder.arguments, ...args }, context, label);
@@ -852,13 +852,24 @@ export default class AgentToolsService extends AppService {
 
   // The component acting for a region, by the region's id: the innermost
   // one holding it that says how its own actions name it
-  // (`getAgentRegionArguments`). Null for an id that is no region, or a
-  // region nothing acts for.
-  private regionHolder(page: AgentPage, regionId: string): { component: AgentComponentProviderInterface; arguments: Record<string, any> } | null {
+  // (`getAgentRegionArguments`) — a dock for its panel —; else the one
+  // component in it offering the action asked — the side menu, alone in the
+  // region of the left. Null for an id that is no region, or a region
+  // nothing acts for.
+  private regionHolder(page: AgentPage, regionId: string, actionName: string | null = null): { component: AgentComponentProviderInterface; arguments: Record<string, any> } | null {
     const region = page.zoneElement(regionId);
 
     if (!region) {
       return null;
+    }
+
+    if (actionName) {
+      const inside = page.all().filter((candidate) => candidate.el && region.contains(candidate.el) && page.isShown(candidate)
+        && page.describe(candidate)?.actions.some((action) => action.name === actionName));
+
+      if (inside.length === 1) {
+        return { component: inside[0], arguments: {} };
+      }
     }
 
     const holders = page.all()
