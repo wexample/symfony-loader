@@ -40,13 +40,68 @@ export default class AgentCursor {
   // To the element — brought into view first —, or a point of the window.
   // Resolves on arrival. `label`: what the agent is doing, in a few words,
   // shown beside the hand as it goes (`say()`).
+  // On an element, it lands where it hides the least of it (`spotOf`).
   async moveTo(target: HTMLElement | Point | null | undefined, options: { label?: string | null } = {}): Promise<void> {
     if (!target) {
       return;
     }
 
     this.acts++;
-    await this.hand.moveTo(target, options);
+    await this.hand.moveTo(target, {
+      ...options,
+      ...(target instanceof HTMLElement ? { spot: AgentCursor.spotOf(target) } : {}),
+    });
+  }
+
+  // Where on an element the hand lands, as fractions of its box — never its
+  // middle, where it would hide what the element says:
+  // - where the element says (`data-agent-spot`): `end`, `start`, `center`,
+  //   or two fractions, `0.8,0.5` — a dropdown on its arrow;
+  // - a field one types in or picks from: at its end, where its text is not;
+  // - anything small enough to be covered whole anyway: its middle;
+  // - anything else: two thirds along, a third down.
+  static spotOf(el: HTMLElement): Point {
+    const box = el.getBoundingClientRect();
+    // The fraction of the width that stands `px` before its end.
+    const end = (px: number): number => (box.width > px * 2 ? (box.width - px) / box.width : 0.5);
+    const said = el.dataset.agentSpot?.trim();
+
+    if (said === 'end') {
+      return { x: end(18), y: 0.5 };
+    }
+
+    if (said === 'start') {
+      return { x: box.width > 36 ? 18 / box.width : 0.5, y: 0.5 };
+    }
+
+    if (said === 'center') {
+      return { x: 0.5, y: 0.5 };
+    }
+
+    if (said) {
+      const [x, y] = said.split(',').map((part) => parseFloat(part));
+
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        return { x, y };
+      }
+    }
+
+    const typed = (candidate: Element): boolean => candidate instanceof HTMLTextAreaElement
+      || candidate instanceof HTMLSelectElement
+      || (candidate instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file', 'hidden'].includes(candidate.type));
+    // A field drawn with what goes round it — a search with its glass —:
+    // one field in a box no taller than a line is that field.
+    const fields = typed(el) ? [el] : [...el.querySelectorAll('input, select, textarea')].filter(typed);
+
+    if (fields.length === 1 && (fields[0] === el || box.height < 64)) {
+      return { x: end(18), y: fields[0] instanceof HTMLTextAreaElement ? 0.25 : 0.5 };
+    }
+
+    if (box.width < 48 && box.height < 48) {
+      return { x: 0.5, y: 0.5 };
+    }
+
+    return { x: 2 / 3, y: 1 / 3 };
   }
 
   // A press where it stands, released after the set time.

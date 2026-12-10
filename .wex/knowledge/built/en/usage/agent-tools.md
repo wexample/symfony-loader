@@ -121,6 +121,19 @@ A region may say what it is about in a sentence or two, written by whoever draws
 
 A titled group of a page is a region, not a component: it offers nothing, and a region takes no level of the frame — the components it holds are shown as they were without it, where a component holding them would push them a level down, out of the two the body shows.
 
+## Where the hand lands
+
+The agent's hand (`AgentCursor`, drawn by `@wexample/js-pointer`) never lands in the middle of what it acts on, where it would hide what the element says (`AgentCursor.spotOf`):
+
+- where the element says, `data-agent-spot`: `end`, `start`, `center`, or two fractions of its box — `0.8,0.5`, a dropdown on its arrow;
+- a field one types in or picks from — an input, a select, a textarea, or a box no taller than a line holding one of them, a search with its glass —: at its end, where its text is not;
+- anything small enough to be covered whole anyway: its middle;
+- anything else: two thirds along, a third down.
+
+The element itself is the action's handle (`AgentPage.actionHandle()`): a component whose action is better shown on one of its parts — its arrow — marks that part (`data-agent-action`) or names it (`getAgentActionElement`).
+
+As the agent's presence goes, the hand goes back into its pill and fades there — unless the agent acts again meanwhile.
+
 ## Parts of a component
 
 A row, a cell, an item of a menu are not components: hundreds of them would drown the agent. They are reached through an action of the component holding them — `point_row({row})` on a table, `point({item})` on a menu —, which frames them for the agent that asked:
