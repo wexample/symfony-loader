@@ -36,7 +36,7 @@ tools:
           description: "Its name, as the component lists it: lowercase, words joined by `_` — `click`, `open` —, never a label."
         arguments:
           type: object
-          description: "Its arguments, by the names the component lists beside the action — `\"open\": [\"tab\"]`: `{\"tab\": …}`; one marked `?` may be left out."
+          description: "Its arguments, by the names the component lists beside the action — `\"open\": [\"tab\"]`: `{\"tab\": …}` —, those it needs; one it may take besides is said in the action's description."
         label:
           type: string
           description: "What you are doing, in a few words in the page's language: shown to the user."
@@ -71,7 +71,7 @@ tools:
       zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
       more: "`more`: how many components a component holds, left out of this frame — find_components with its id shows them."
       described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: find_components with that region's id gives them."
-      matches: "`matches`: what the component shows that holds the words — a table's rows, each with its `row`, its cells by column, what may be done to it (`actions`): read the answer there, or act on one by its row or its name (`run_row_action`)."
+      matches: "`matches`: what the component shows that holds the words — a table's rows, each with its `row`, its cells by column, what may be done to it (`actions`); a list's items, by name (`item`): read the answer there, or act on one by its name (`run_row_action`, `open`)."
       components=[]: "`components` empty: nothing matches these words. The labels are in the interface's language: search again with its words. Or look in the page's frame: what you look for may stand in it, or be folded away (`more`, `hidden`)."
     errors:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."

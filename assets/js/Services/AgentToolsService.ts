@@ -705,14 +705,16 @@ export default class AgentToolsService extends AppService {
     }
   }
 
-  // The arguments an action takes, as the frame shows them beside its name —
-  // `["tab"]`, `["column", "direction?"]`, an optional one marked `?` —, for
-  // a model to fill them at its first call: it reads an action's name, never
-  // its schema.
+  // The arguments an action needs, as the frame shows them beside its name —
+  // `["tab"]`, `["column"]` —, for a model to fill them at its first call: it
+  // reads an action's name, never its schema. Those it may leave out are not
+  // shown: listed, they were filled for the sake of it — a `where` looked up
+  // before reading rows that needed none, a `"where?": ""` —; an action's
+  // own description says them.
   private static argumentsOf(action: AgentToolDefinition): string[] {
     const required: string[] = action.inputSchema?.required ?? [];
 
-    return Object.keys(action.inputSchema?.properties ?? {}).map((name) => (required.includes(name) ? name : `${name}?`));
+    return Object.keys(action.inputSchema?.properties ?? {}).filter((name) => required.includes(name));
   }
 
   // How many components stand in these nodes, at any depth — the regions not
