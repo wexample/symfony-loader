@@ -17,6 +17,7 @@ import type { AgentCallContext, AgentCallRecord, AgentPageTool, AgentPageToolDef
 
 export const TOOL_ACT = 'act';
 export const TOOL_FIND = 'find_components';
+export const TOOL_FIND_TEXT = 'find_text';
 
 // How many plain links of a page an agent is told, the first ones.
 const AGENT_PAGE_LINKS = 20;
@@ -190,6 +191,25 @@ export default class AgentToolsService extends AppService {
       // Arguments given flat beside the component and the action are taken as
       // the action's, as they were meant.
       execute: ({ component, action, arguments: given, label, ...flat }, context) => this.act(component, action, given ?? flat, context, label),
+    });
+
+    // What the page says, searched as `grep` searches files: the passages the
+    // user sees holding the words, where each stands (AgentPage.findText).
+    this.register(this, {
+      name: TOOL_FIND_TEXT,
+      execute: (args) => {
+        const queries = (Array.isArray(args.queries) ? args.queries : [])
+          .map((query) => String(query ?? '').trim())
+          .filter(Boolean);
+
+        if (!queries.length) {
+          throw new AgentToolError(ERROR_QUERIES_REQUIRED);
+        }
+
+        const { found, more } = this.page().findText(queries);
+
+        return { found, ...(more ? { more } : {}) };
+      },
     });
 
     this.register(this, {

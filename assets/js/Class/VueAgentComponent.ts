@@ -53,8 +53,8 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
     return this.instance.getAgentLabel?.();
   }
 
-  findAgentMatches(words: string[]): Record<string, any>[] {
-    return this.instance.findAgentMatches?.(words) ?? [];
+  getAgentText(): Record<string, any>[] {
+    return this.instance.getAgentText?.() ?? [];
   }
 
   isAgentChildShown(child: AgentComponentProviderInterface): boolean {

@@ -55,11 +55,12 @@ export interface AgentComponentProviderInterface {
   // the component's; null, or the method left out, for a region it does not
   // act for.
   getAgentRegionArguments?(region: HTMLElement): Record<string, any> | null;
-  // What it holds that holds words looked for (find_components by texts) —
-  // a table's rows holding a name —, each as its own reading gives it: the
-  // data a component shows found where it is, never its kind alone. Empty,
-  // or the method left out, when nothing it holds is data of its own.
-  findAgentMatches?(words: string[]): Record<string, any>[];
+  // What it shows to be read — a table's rows, a list's items, the keys and
+  // values of properties, a figure —, each entry as its own reading gives
+  // it, read by `find_text` (its words searched) where it stands: from what
+  // it was given, never from its markup. Left out when it shows nothing of
+  // its own to read.
+  getAgentText?(): Record<string, any>[];
   // The part of the component a frame goes round: the component, unless the reader
   // sees it as one of its parts — the link of a menu entry.
   getAgentFrameElement(): HTMLElement | null;

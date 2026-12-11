@@ -19,8 +19,6 @@ export type AgentPageNode = {
   children?: (AgentPageNode | Record<string, any>)[];
   path?: string[];
   hidden?: number;
-  // What it holds that holds the words a search looked for.
-  matches?: Record<string, any>[];
 };
 
 // A reading of the page as the page sends it: what it alone knows. Each
@@ -46,7 +44,6 @@ export function agentPageCompact(tree: AgentPageComponent[]): { contracts: Recor
       ...(component.path?.length ? { path: component.path } : {}),
       ...(component.children?.length ? { children: component.children.map(visit) } : {}),
       ...(component.hidden ? { hidden: component.hidden } : {}),
-      ...(component.matches?.length ? { matches: component.matches } : {}),
     };
   };
 
