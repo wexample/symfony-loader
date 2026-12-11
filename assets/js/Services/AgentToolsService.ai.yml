@@ -31,7 +31,7 @@ tools:
       properties:
         component:
           type: string
-          description: "Its id, as the page's frame or a tool gave it — never made up."
+          description: "Its id, as the page's frame or a tool gave it — never made up; a row's own (`table/row:…`), as find_text gives it."
         action:
           type: string
           description: "Its name, as the component lists it: lowercase, words joined by `_` — `click`, `open` —, never a label."
@@ -50,7 +50,7 @@ tools:
       argument_missing: "`argument_missing`: the action was not run — its arguments go in `arguments`, by name: `act` again with `arguments` holding each one `missing` names, as `expects` describes it — `{\"tab\": \"API tokens\"}`."
 
   find_text:
-    description: "Searches what the page shows, as grep searches files: the passages the user sees holding one of the words — a table's rows, a list's items, properties, figures, a region's words —, each with where it stands (`in`: the id of the component or region showing it) and, for a row, what may be done to it (`actions`). The way to a row, an item or a value — to read it or to act on it."
+    description: "Searches what the page shows, as grep searches files: the passages the user sees holding one of the words — a table's rows, a list's items, properties, figures, a region's words —, each with where it stands (`in`: the id of the component or region showing it) and, for a row, its own id and what may be done to it (`actions`). The way to a row, an item or a value — to read it or to act on it."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -65,7 +65,7 @@ tools:
           description: "The words exactly as written, case and accents aside: no word a slip off."
       required: [queries]
     answer:
-      found: "`found`: the passages holding the words, each with where it stands (`in`). Answer from them. To act on one, call `act` on its `in`: a row's action is pressed with `run_row_action` — `{\"row\": its row key, \"action\": one of its actions}` —, never named as `act`'s own action; anything else, named as the passage does (its `item`)."
+      found: "`found`: the passages holding the words, each with where it stands (`in`). Answer from them. One with an `id` — a row — is acted on as a component: `act` on that id with one of its `actions` — `{\"component\": its id, \"action\": \"open\"}`; anything else, on its `in`, naming it as the passage does (its `item`)."
       found=[]: "`found` empty: nothing the user sees on this page says these words. Try the interface's words, or a part of them; what is folded or in another tab is not searched. What is not on this page is not found here: say so, or go where it is."
       more: "`more`: how many passages were left out — search with more precise words."
     errors:

@@ -70,7 +70,11 @@ export default class AgentPage {
   public static readonly TEXT_MAX: number = 20;
 
   // What a passage carries besides its words: where it is, what may be done to it.
-  private static readonly TEXT_UNREAD: string[] = ['row', 'actions', 'in'];
+  private static readonly TEXT_UNREAD: string[] = ['row', 'actions', 'in', 'part'];
+
+  // Between a component's id and one of its parts', in the id a part is
+  // acted on by (`table/row:01a1…`): no component's id holds it.
+  static readonly PART_SEPARATOR = '/';
 
   private readonly components: AgentComponentProviderInterface[];
 
@@ -209,6 +213,21 @@ export default class AgentPage {
   // A component's id as the agent is given it.
   idOf(component: AgentComponentProviderInterface): string {
     return this.ids.get(component) ?? component.id;
+  }
+
+  // The id a part of a component is acted on by, as on a component of its
+  // own (getAgentPartAction).
+  partIdOf(component: AgentComponentProviderInterface, part: string): string {
+    return `${this.idOf(component)}${AgentPage.PART_SEPARATOR}${part}`;
+  }
+
+  // The component and the part an id names, null for an id naming no part
+  // of a component the page has.
+  partOf(id: string): { component: AgentComponentProviderInterface; part: string } | null {
+    const at = String(id ?? '').indexOf(AgentPage.PART_SEPARATOR);
+    const component = at > 0 ? this.get(id.slice(0, at)) : null;
+
+    return component ? { component, part: id.slice(at + AgentPage.PART_SEPARATOR.length) } : null;
   }
 
   all(): AgentComponentProviderInterface[] {
@@ -458,8 +477,9 @@ export default class AgentPage {
         continue;
       }
 
-      for (const entry of component.getAgentText()) {
-        keep({ in: this.idOf(component), ...entry }, holds(entry));
+      for (const { part, ...entry } of component.getAgentText()) {
+        // A part it acts on as on a component of its own — a row —: by its id.
+        keep({ in: this.idOf(component), ...(part ? { id: this.partIdOf(component, part) } : {}), ...entry }, holds(entry));
       }
     }
 

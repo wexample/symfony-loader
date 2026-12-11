@@ -67,7 +67,14 @@ export interface AgentComponentProviderInterface {
   // it, read by `find_text` (its words searched) where it stands: from what
   // it was given, never from its markup. Left out when it shows nothing of
   // its own to read.
+  // An entry naming a part of it (`part`: `row:<key>`) is one the agent acts
+  // on as on a component: find_text gives it an id of its own.
   getAgentText?(): Record<string, any>[];
+  // A part of it acted on as a component of its own — a table's row, by the
+  // id find_text gives it (`table/row:<key>`) —: which of its own actions
+  // runs the one asked of that part, with what arguments. Null for a part it
+  // has none of: the id is then unknown.
+  getAgentPartAction?(part: string, action: string): { action: string; arguments: Record<string, any> } | null;
   // The part of the component a frame goes round: the component, unless the reader
   // sees it as one of its parts — the link of a menu entry.
   getAgentFrameElement(): HTMLElement | null;

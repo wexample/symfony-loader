@@ -652,7 +652,10 @@ export default class AgentToolsService extends AppService {
 
     const page = this.page();
     const component = args.component
-      ? page.get(args.component) ?? this.regionHolder(page, args.component, args.action ?? null)?.component ?? null
+      ? page.get(args.component)
+        ?? this.regionHolder(page, args.component, args.action ?? null)?.component
+        ?? this.partTarget(page, args.component, args.action ?? '')?.component
+        ?? null
       : null;
     const view = component ? page.describe(component)?.view : null;
 
@@ -664,8 +667,10 @@ export default class AgentToolsService extends AppService {
   private isReadOnly(name: string, args: Record<string, any>): boolean {
     if (name === TOOL_ACT) {
       const page = this.page();
-      const component = args.component ? page.get(args.component) : null;
-      const action = component ? page.describe(component)?.actions.find((candidate) => candidate.name === args.action) : null;
+      const part = args.component ? this.partTarget(page, args.component, args.action ?? '') : null;
+      const component = part?.component ?? (args.component ? page.get(args.component) : null);
+      const actionName = part?.action ?? args.action;
+      const action = component ? page.describe(component)?.actions.find((candidate) => candidate.name === actionName) : null;
 
       return Boolean(action?.annotations?.readOnlyHint);
     }
@@ -790,7 +795,7 @@ export default class AgentToolsService extends AppService {
       return new AgentToolError(ERROR_COMPONENT_REQUIRED);
     }
 
-    const type = String(componentId).split(/[:#]/)[0];
+    const type = String(componentId).split(/[:#/]/)[0];
 
     return new AgentToolError(ERROR_UNKNOWN_COMPONENT, {
       component: componentId,
@@ -832,6 +837,13 @@ export default class AgentToolsService extends AppService {
 
       if (holder) {
         return this.act(page.idOf(holder.component), actionName, { ...holder.arguments, ...args }, context, label);
+      }
+
+      // A part of a component — a row —: the component runs the action asked of it.
+      const part = this.partTarget(page, componentId, actionName);
+
+      if (part) {
+        return this.act(page.idOf(part.component), part.action, { ...args, ...part.arguments }, context, label);
       }
 
       throw this.unknownComponent(page, componentId);
@@ -879,6 +891,16 @@ export default class AgentToolsService extends AppService {
     return result && typeof result === 'object' && !Array.isArray(result)
       ? { ...result, page: change }
       : { ...(result !== undefined ? { result } : {}), page: change };
+  }
+
+  // The component a part belongs to, by the part's id (`table/row:01a1…`,
+  // AgentPage.partIdOf), and the action of its own running the one asked of
+  // that part, with its arguments. Null for an id naming no part.
+  private partTarget(page: AgentPage, partId: string, actionName: string): { component: AgentComponentProviderInterface; action: string; arguments: Record<string, any> } | null {
+    const found = page.get(partId) ? null : page.partOf(partId);
+    const run = found?.component.getAgentPartAction?.(found.part, actionName) ?? null;
+
+    return found && run ? { component: found.component, ...run } : null;
   }
 
   // The component acting for a region, by the region's id: the innermost
