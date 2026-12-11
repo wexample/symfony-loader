@@ -967,7 +967,7 @@ export default class AgentToolsService extends AppService {
   // Each container holding a component, the outermost first, makes way for it;
   // then the page brings the first into view, and frames them all for the
   // agent that asked.
-  private async focus(componentIds: string[], context: AgentCallContext = {}): Promise<(AgentPageComponent | AgentPageGlance)[]> {
+  private async focus(componentIds: string[], context: AgentCallContext = {}): Promise<(AgentPageComponent | AgentPageGlance | { id: string; in: string })[]> {
     const page = this.page();
     // A component, or a region by its id as the frame gives it: pointed at
     // as a component is, nothing in it to make way for.
@@ -976,6 +976,14 @@ export default class AgentToolsService extends AppService {
 
       if (component && page.describe(component)) {
         return { component, region: null, el: component.getAgentFrameElement() };
+      }
+
+      // A part of a component — a row —: where the component says it stands.
+      const part = page.partOf(id);
+      const partEl = part ? part.component.getAgentPartElement?.(part.part) ?? null : null;
+
+      if (part && partEl) {
+        return { component: part.component, region: null, el: partEl, part: id };
       }
 
       const region = page.readZone(id);
@@ -1000,9 +1008,11 @@ export default class AgentToolsService extends AppService {
     // means the agent acts.
     this.pointer.point(targets.map(({ el }) => el), context);
 
-    return targets.map(({ component, region }) => (component
-      ? { ...page.toPageComponent(component), path: page.path(component) }
-      : AgentToolsService.frameOf(region, true, 2)!));
+    return targets.map((target) => ('part' in target
+      ? { id: target.part, in: page.idOf(target.component!) }
+      : target.component
+        ? { ...page.toPageComponent(target.component), path: page.path(target.component) }
+        : AgentToolsService.frameOf(target.region, true, 2)!));
   }
 
   // What the application lets the page offer (`wexample_symfony_loader.agent_tools`):

@@ -104,7 +104,7 @@ tools:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
 
   focus:
-    description: "Points the user to components or regions, without changing them."
+    description: "Points the user to components, regions, or a row or an item by its own id (find_text gives it), without changing them."
     annotations:
       idempotentHint: true
     input_schema:
@@ -113,7 +113,7 @@ tools:
           type: array
           items:
             type: string
-          description: "Their ids — components' or regions' —, as the page's frame or a tool gave them."
+          description: "Their ids — components', regions', rows' or items' —, as the page's frame or a tool gave them."
       required: [components]
 
   navigate:

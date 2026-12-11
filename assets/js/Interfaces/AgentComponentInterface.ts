@@ -75,6 +75,9 @@ export interface AgentComponentProviderInterface {
   // runs the one asked of that part, with what arguments. Null for a part it
   // has none of: the id is then unknown.
   getAgentPartAction?(part: string, action: string): { action: string; arguments: Record<string, any> } | null;
+  // Where a part of it stands, for `focus` to point the user to it — a
+  // table's row —: null for a part it has none of, or does not show.
+  getAgentPartElement?(part: string): HTMLElement | null;
   // The part of the component a frame goes round: the component, unless the reader
   // sees it as one of its parts — the link of a menu entry.
   getAgentFrameElement(): HTMLElement | null;
