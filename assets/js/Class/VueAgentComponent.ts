@@ -59,6 +59,10 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
     return this.instance.agentDescription ?? this.instance.$attrs?.agentDescription ?? this.instance.$attrs?.['agent-description'] ?? undefined;
   }
 
+  getAgentOverview(): Record<string, any> | undefined {
+    return this.instance.getAgentOverview?.();
+  }
+
   getAgentText(): Record<string, any>[] {
     return this.instance.getAgentText?.() ?? [];
   }

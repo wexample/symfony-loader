@@ -17,7 +17,7 @@ class AgentPageToolsServiceTest extends TestCase
     {
         $tools = (new AgentPageToolsService())->all();
 
-        $this->assertSame(['act', 'find_components', 'focus', 'navigate'], array_keys($tools));
+        $this->assertSame(['act', 'find_text', 'find_components', 'focus', 'navigate'], array_keys($tools));
 
         foreach ($tools as $name => $tool) {
             $this->assertSame($name, $tool['name']);

@@ -318,6 +318,7 @@ export default class AgentPage {
       label: component.getAgentLabel(),
       description: contract.description,
       ...(component.getAgentDescription?.() ? { about: component.getAgentDescription() } : {}),
+      ...(component.getAgentOverview?.() ? { overview: component.getAgentOverview() } : {}),
       ...(contract.knowledge?.length ? { knowledge: contract.knowledge } : {}),
       state: component.getAgentState(),
       actions,
