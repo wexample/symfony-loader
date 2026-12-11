@@ -14,6 +14,8 @@ export type AgentPageComponent = Omit<AgentComponentInterface, 'actions'> & {
   // closed, a tab not shown, a part folded —: opened as the user would, they
   // are read.
   hidden?: number;
+  // What it holds that holds the words looked for (findAgentMatches).
+  matches?: Record<string, any>[];
 };
 
 // A region of the screen in the outline of the page (AgentZone): its name, the
@@ -58,6 +60,9 @@ export type AgentActionHandle = {
 // marked `data-agent` (`="false"` to hold back): exposing the side menu
 // exposes its items, marking the body exposes the application.
 export default class AgentPage {
+  // How many of what a component holds a search names at most: the rest read through its own actions.
+  public static readonly MATCHES_MAX: number = 10;
+
   private readonly components: AgentComponentProviderInterface[];
 
   private readonly parents = new Map<AgentComponentProviderInterface, AgentComponentProviderInterface | null>();
@@ -388,21 +393,28 @@ export default class AgentPage {
   // untranslated is found all the same —, each with the way to it. Its state
   // by its values, not its keys: a graph naming its slots there is found by
   // a slot's title.
+  // The components the words name — by their kind, label or state —, and
+  // those holding data that holds them, with it (`matches`): a project
+  // looked for by its name found in the table listing it, its row with it.
   find(queries: string[]): AgentPageComponent[] {
     const needles = queries.map((query) => query.trim().toLowerCase()).filter(Boolean);
 
-    return this.components
-      .filter((component) => {
-        const described = this.describe(component);
-        const text = described
-          ? `${described.type} ${described.label ?? ''} ${described.description ?? ''} ${AgentPage.valuesOf(component.getAgentState()).join(' ')}`.toLowerCase()
-          : '';
+    return this.components.flatMap((component) => {
+      const described = this.describe(component);
 
-        return described
-          && this.isSeen(component)
-          && needles.some((needle) => text.includes(needle));
-      })
-      .map((component) => ({ ...this.toPageComponent(component), path: this.path(component) }));
+      if (!described || !this.isSeen(component)) {
+        return [];
+      }
+
+      const text = `${described.type} ${described.label ?? ''} ${described.description ?? ''} ${AgentPage.valuesOf(component.getAgentState()).join(' ')}`.toLowerCase();
+      const matches = (component.findAgentMatches?.(needles) ?? []).slice(0, AgentPage.MATCHES_MAX);
+
+      if (!matches.length && !needles.some((needle) => text.includes(needle))) {
+        return [];
+      }
+
+      return [{ ...this.toPageComponent(component), path: this.path(component), ...(matches.length ? { matches } : {}) }];
+    });
   }
 
   // Where the agent's hand goes to run an action of a component: where the

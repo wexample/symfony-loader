@@ -35,8 +35,10 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
     return this.contract;
   }
 
+  // Said where it is drawn (`agent`), else by the vue itself when it has
+  // nothing to offer now — a pager of one page —, else nothing.
   getAgentExposure(): boolean | string[] | undefined {
-    return this.instance.agent ?? undefined;
+    return this.instance.agent ?? this.instance.getAgentExposure?.() ?? undefined;
   }
 
   getAgentActions(): AgentActionsImplementation {
@@ -49,6 +51,10 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
 
   getAgentLabel(): string | undefined {
     return this.instance.getAgentLabel?.();
+  }
+
+  findAgentMatches(words: string[]): Record<string, any>[] {
+    return this.instance.findAgentMatches?.(words) ?? [];
   }
 
   isAgentChildShown(child: AgentComponentProviderInterface): boolean {

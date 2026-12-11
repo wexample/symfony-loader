@@ -49,7 +49,7 @@ tools:
       argument_missing: "`argument_missing`: the action was not run — its arguments go in `arguments`, by name: `act` again with `arguments` holding each one `missing` names, as `expects` describes it — `{\"tab\": \"API tokens\"}`."
 
   find_components:
-    description: "A closer look at the page. By ids — components' or regions', as the frame gives them —: each with its state and actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one."
+    description: "A closer look at the page. By ids — components' or regions', as the frame gives them —: each with its state and actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one, and those showing data that holds one — a table's rows holding a name —, with it (`matches`)."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -63,7 +63,7 @@ tools:
           type: array
           items:
             type: string
-          description: "Texts in English and in the interface's language — never the user's own words."
+          description: "Texts in English and in the interface's language — never the user's own words —, or a name, a value, as the page writes it."
     # Its answer by ids holds a part of the page as the frame shows it, the
     # page's own (pageOutline(), handed to the agent with each turn): the
     # same notices read both.
@@ -71,6 +71,7 @@ tools:
       zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
       more: "`more`: how many components a component holds, left out of this frame — find_components with its id shows them."
       described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: find_components with that region's id gives them."
+      matches: "`matches`: what the component shows that holds the words — a table's rows, each with its `row`, its cells by column, what may be done to it (`actions`): read the answer there, or act on one by its row or its name (`run_row_action`)."
       components=[]: "`components` empty: nothing matches these words. The labels are in the interface's language: search again with its words. Or look in the page's frame: what you look for may stand in it, or be folded away (`more`, `hidden`)."
     errors:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
