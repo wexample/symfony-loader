@@ -25,3 +25,16 @@ export const FORM_ABANDONED = 'form:abandoned';
 export const FORM_FIELD_REGISTER = 'form-field:register';
 export const FORM_FIELD_UNREGISTER = 'form-field:unregister';
 export const FORM_FIELD_COLLECT = 'form-field:collect';
+
+/**
+ * The same handshake between a field and what extends it — a button at its
+ * end, a strip under it —, drawn inside it by another hand.
+ *
+ * What extends a field asks whose it is (`form-field:host`, bubbling from
+ * itself: the field it stands in answers by putting itself in the event's
+ * `detail.field`); a field ready after it says so (`form-field:ready`, on the
+ * document, `detail.field`), for the one that asked too early. Neither looks
+ * the other up: the field is the one the extension stands in.
+ */
+export const FORM_FIELD_HOST = 'form-field:host';
+export const FORM_FIELD_READY = 'form-field:ready';
