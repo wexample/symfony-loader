@@ -22,7 +22,7 @@ export const TOOL_FIND_TEXT = 'find_text';
 
 // How many plain links of a page an agent is told, the first ones.
 const AGENT_PAGE_LINKS = 20;
-export const TOOL_FOCUS = 'focus';
+export const TOOL_POINT = 'point';
 export const TOOL_NAVIGATE = 'navigate';
 
 // A node of the page at a glance: a region (`zone`) or a component (`type`),
@@ -308,8 +308,8 @@ export default class AgentToolsService extends AppService {
     });
 
     this.register(this, {
-      name: TOOL_FOCUS,
-      execute: (args, context) => this.focus(args.components ?? [], context),
+      name: TOOL_POINT,
+      execute: (args, context) => this.point(args.components ?? [], context),
     });
 
     // Straight to a page, its address read on the page — a link, a menu
@@ -995,7 +995,7 @@ export default class AgentToolsService extends AppService {
   // Each container holding a component, the outermost first, makes way for it;
   // then the page brings the first into view, and frames them all for the
   // agent that asked.
-  private async focus(componentIds: string[], context: AgentCallContext = {}): Promise<(AgentPageComponent | AgentPageGlance | { id: string; in: string })[]> {
+  private async point(componentIds: string[], context: AgentCallContext = {}): Promise<(AgentPageComponent | AgentPageGlance | { id: string; in: string })[]> {
     const page = this.page();
     // A component, or a region by its id as the frame gives it: pointed at
     // as a component is, nothing in it to make way for.

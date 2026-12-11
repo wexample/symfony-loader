@@ -103,7 +103,7 @@ tools:
     errors:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
 
-  focus:
+  point:
     description: "Points the user to components, regions, or a row or an item by its own id (find_text gives it), without changing them."
     annotations:
       idempotentHint: true
