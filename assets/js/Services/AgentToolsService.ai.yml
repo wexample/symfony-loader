@@ -122,6 +122,16 @@ tools:
           description: "What you show, in a few words in the page's language: written beside your hand."
       required: [target]
 
+  focus:
+    description: "Sets where you work, for the steps to come: the page's frame then shows this component or region whole — what it holds, every level, its actions —, and the rest of the page folded, each region with how many components it holds. One at a time: kept until you focus elsewhere, leave it (`target` left out), or it is gone. find_text and find_components still search the whole page."
+    annotations:
+      idempotentHint: true
+    input_schema:
+      properties:
+        target:
+          type: string
+          description: "Its id — a component's or a region's —, as the page's frame or a tool gave it. Left out: the whole page again."
+
   navigate:
     description: "Opens a page of this application by its route — only the routes listed in `route`, never another address."
     annotations:

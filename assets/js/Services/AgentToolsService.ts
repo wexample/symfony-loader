@@ -24,6 +24,7 @@ export const TOOL_FIND_TEXT = 'find_text';
 // How many plain links of a page an agent is told, the first ones.
 const AGENT_PAGE_LINKS = 20;
 export const TOOL_SHOW = 'show';
+export const TOOL_FOCUS = 'focus';
 
 // How the hand shows something (js-pointer's AgentHand), when said; unsaid,
 // the hand chooses from what it is on screen.
@@ -31,6 +32,10 @@ const SHOW_KINDS: AgentHandShowKind[] = ['frame', 'circle', 'underline', 'side']
 
 // How long a scroll to what is shown may take before the hand goes anyway.
 const SCROLL_SETTLE_MS = 700;
+
+// How many levels down the frame shows what the agent focuses: all it holds,
+// in practice.
+const FOCUS_WHOLE = 12;
 export const TOOL_NAVIGATE = 'navigate';
 
 // A node of the page at a glance: a region (`zone`) or a component (`type`),
@@ -109,6 +114,10 @@ export default class AgentToolsService extends AppService {
 
   // Frames drawn on the layer of the page their element stands on: an
   // overlay's, or the page's.
+  // Where the agent works (`focus`): the id of what it focuses, and the page
+  // it was on — another page, and it is gone.
+  private focused: { id: string; address: string } | null = null;
+
   public readonly pointer: AgentPointer = new AgentPointer((el) => this.app.services.overlay?.layerOf(el) ?? null);
 
   // The components an agent's call acts on — named by its arguments —,
@@ -320,6 +329,13 @@ export default class AgentToolsService extends AppService {
       execute: (args, context) => this.show(String(args.target ?? ''), args.how, args.label ?? null, context),
     });
 
+    // Where the agent works: the page's frame then shows it whole, the rest
+    // folded (pageOutline). Without a target, the whole page again.
+    this.register(this, {
+      name: TOOL_FOCUS,
+      execute: (args) => this.focus(args.target ? String(args.target) : null),
+    });
+
     // Straight to a page, its address read on the page — a link, a menu
     // item — or given by whatever lists them: answered from the page reached,
     // as a link is.
@@ -334,16 +350,117 @@ export default class AgentToolsService extends AppService {
   // saying so shown whole, levels down (`data-agent-zone-outlined`) —, the
   // plain links of its text. What a chat hands whoever drives its agent with
   // each message and each answer, never asked for by the agent.
-  pageOutline(): { title: string; address: string; outline: AgentPageGlance[]; links?: { link: string; href: string }[] } {
+  //
+  // While the agent focuses something (`focus`), that one is shown whole —
+  // every level of it —, with the way down to it; the rest of the page
+  // folded, each region by its name and how many components it holds
+  // (`more`), its plain links left out. Gone — the page changed, or it is
+  // no longer there —, the focus is dropped and the frame says so once
+  // (`focus_lost`).
+  pageOutline(): { title: string; address: string; outline: AgentPageGlance[]; links?: { link: string; href: string }[]; focused?: string; focus_lost?: string } {
     const page = this.page();
+    const address = `${location.pathname}${location.search}`;
+    const nodes = page.outline();
+    const focused = this.focused;
+    const along = focused && focused.address === address ? AgentToolsService.pathTo(nodes, focused.id) : null;
+
+    if (focused && !along) {
+      this.focused = null;
+    }
+
+    if (along) {
+      return {
+        title: document.title,
+        address,
+        focused: focused!.id,
+        outline: nodes.map((node) => (node === along[0] ? AgentToolsService.frameAlong(along) : AgentToolsService.folded(node))),
+      };
+    }
+
     const links = this.pageLinks(page);
 
     return {
       title: document.title,
-      address: `${location.pathname}${location.search}`,
-      outline: page.outline().map((node) => AgentToolsService.frameOf(node, true, 0)).filter((node): node is AgentPageGlance => node !== null),
+      address,
+      ...(focused ? { focus_lost: focused.id } : {}),
+      outline: nodes.map((node) => AgentToolsService.frameOf(node, true, 0)).filter((node): node is AgentPageGlance => node !== null),
       ...(links.length ? { links } : {}),
     };
+  }
+
+  // The nodes from the top of the frame down to the one of this id, null
+  // when the frame holds none.
+  private static pathTo(nodes: AgentPageOutlineNode[], id: string): AgentPageOutlineNode[] | null {
+    for (const node of nodes) {
+      if (node.id === id) {
+        return [node];
+      }
+
+      const below = AgentToolsService.pathTo(node.children ?? [], id);
+
+      if (below) {
+        return [node, ...below];
+      }
+    }
+
+    return null;
+  }
+
+  // The way down to what is focused, each node with the next one alone —
+  // the others counted (`more`) —, and the focused one whole.
+  private static frameAlong(path: AgentPageOutlineNode[]): AgentPageGlance {
+    const [node, ...rest] = path;
+
+    if (!rest.length) {
+      return AgentToolsService.frameOf(node, true, FOCUS_WHOLE)!;
+    }
+
+    const others = (node.children ?? []).filter((child) => child !== rest[0]);
+    const more = AgentToolsService.componentsIn(others);
+
+    return {
+      ...AgentToolsService.frameOf({ ...node, children: [] }, true, 0)!,
+      ...(more ? { more } : {}),
+      children: [AgentToolsService.frameAlong(rest)],
+    };
+  }
+
+  // A node away from what is focused: its name, and how many components it
+  // holds.
+  private static folded(node: AgentPageOutlineNode): AgentPageGlance {
+    const more = AgentToolsService.componentsIn(node.children ?? []);
+
+    return {
+      ...('zone' in node ? { zone: node.zone } : { type: node.type }),
+      id: node.id,
+      ...(node.label ? { label: node.label } : {}),
+      ...(more ? { more } : {}),
+    };
+  }
+
+  // Where the agent works, by an id the frame or a tool gave: a component or
+  // a region, made visible — what holds it opened. Null: the whole page.
+  private async focus(targetId: string | null): Promise<Record<string, any>> {
+    if (!targetId) {
+      this.focused = null;
+
+      return { focused: null };
+    }
+
+    const page = this.page();
+    const component = page.get(targetId);
+
+    if (component && page.describe(component)) {
+      for (const ancestor of page.ancestors(component).reverse()) {
+        await ancestor.revealAgentChild(component);
+      }
+    } else if (!page.readZone(targetId)) {
+      throw this.unknownComponent(page, targetId);
+    }
+
+    this.focused = { id: targetId, address: `${location.pathname}${location.search}` };
+
+    return { focused: targetId };
   }
 
   // A page by its route, among those the server opens to an agent
