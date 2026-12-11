@@ -50,7 +50,7 @@ tools:
       argument_missing: "`argument_missing`: the action was not run — its arguments go in `arguments`, by name: `act` again with `arguments` holding each one `missing` names, as `expects` describes it — `{\"tab\": \"API tokens\"}`."
 
   find_text:
-    description: "What the page says, searched as grep searches files: the passages the user sees holding one of the words — a table's rows, a list's items, properties, figures, a region's words —, each with where it stands (`in`: a component's or a region's id, as the frame gives them) and, for a row, what may be done to it (`actions`). To read the page, not to find what to act on: that is find_components."
+    description: "Searches what the page shows, as grep searches files: the passages the user sees holding one of the words — a table's rows, a list's items, properties, figures, a region's words —, each with where it stands (`in`: the id of the component or region showing it) and, for a row, what may be done to it (`actions`). The way to a row, an item or a value — to read it or to act on it."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -65,14 +65,14 @@ tools:
           description: "The words exactly as written, case and accents aside: no word a slip off."
       required: [queries]
     answer:
-      found: "`found`: the passages holding the words, each with where it stands (`in`). Answer from them; to act on one — a row's action, an item opened —, call `act` on its `in`, naming it as the passage does (its `row`, its `item`)."
+      found: "`found`: the passages holding the words, each with where it stands (`in`). Answer from them. To act on one, call `act` on its `in`: a row's action is pressed with `run_row_action` — `{\"row\": its row key, \"action\": one of its actions}` —, never named as `act`'s own action; anything else, named as the passage does (its `item`)."
       found=[]: "`found` empty: nothing the user sees on this page says these words. Try the interface's words, or a part of them; what is folded or in another tab is not searched. What is not on this page is not found here: say so, or go where it is."
       more: "`more`: how many passages were left out — search with more precise words."
     errors:
       queries_required: "`queries_required`: nothing was looked for — give words in `queries`."
 
   find_components:
-    description: "A closer look at the page. By ids — components' or regions', as the frame gives them —: each with its state and actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one — what to act on; what the page says is find_text's."
+    description: "Finds components: the controls of the page — buttons, fields, menus, tabs, tables, lists —, not what they show. By ids, as the frame gives them: each with its state and actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one. A name or a value the page shows — a row, an item, a figure — is find_text's."
     annotations:
       readOnlyHint: true
     input_schema:
