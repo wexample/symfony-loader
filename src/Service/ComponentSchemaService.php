@@ -63,6 +63,15 @@ class ComponentSchemaService
     // What a vue holds through `v-model`, the value the schema names.
     private const string VUE_MODEL_VALUE = 'model_value';
 
+    /**
+     * What a vue is told about drawing itself, not about what it is: whether
+     * it translates its own labels (`translate`, false when the page already
+     * did). No schema names it.
+     */
+    private const array VUE_NOT_PARAMETERS = [
+        'translate',
+    ];
+
     private const string VALUE = 'value';
 
     /**
@@ -106,6 +115,10 @@ class ComponentSchemaService
         $parameters = [];
 
         foreach ($props as $name => $value) {
+            if (in_array($name, self::VUE_NOT_PARAMETERS, true)) {
+                continue;
+            }
+
             $name = is_string($name) ? $this->snakeCase($name) : $name;
             $parameters[self::VUE_MODEL_VALUE === $name ? self::VALUE : $name] = $value;
         }
