@@ -208,7 +208,7 @@ export default class AgentToolsService extends AppService {
           throw new AgentToolError(ERROR_QUERIES_REQUIRED);
         }
 
-        const { found, more } = this.page().findText(queries);
+        const { found, more } = this.page().findText(queries, args.strict === true);
 
         return { found, ...(more ? { more } : {}) };
       },
@@ -253,7 +253,7 @@ export default class AgentToolsService extends AppService {
           return { component: null, region };
         });
         const components = named.flatMap(({ component }) => (component ? [component] : []));
-        const found = page.find(queries).filter((component) => !ids.includes(component.id));
+        const found = page.find(queries, args.strict === true).filter((component) => !ids.includes(component.id));
 
         // As a reading of the page: what the page knows, the contracts named
         // for the server to join (agentPageCompact).

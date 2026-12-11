@@ -10,6 +10,8 @@ export type AgentPageNode = {
   label?: string;
   // What this one is, said where it is drawn.
   about?: string;
+  // Found a slip off what was looked for: the words found.
+  near?: string;
   // The view its contract is read from, when it is not its kind's: a kind
   // of field saying what it is for. The server reads it (AgentPageReadingService).
   contract?: string;
@@ -41,6 +43,7 @@ export function agentPageCompact(tree: AgentPageComponent[]): { contracts: Recor
       type: component.type,
       ...(component.label ? { label: component.label } : {}),
       ...(component.about ? { about: component.about } : {}),
+      ...(component.near ? { near: component.near } : {}),
       ...(component.view && component.view !== contracts[component.type] ? { contract: component.view } : {}),
       ...(component.state && Object.keys(component.state).length ? { state: component.state } : {}),
       ...(component.actions?.length ? { actions: component.actions.map((action) => action.name) } : {}),

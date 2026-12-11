@@ -1,3 +1,4 @@
+import { agentMatchAny } from '../Helper/AgentMatchHelper';
 import type AgentComponentInterface from '../Interfaces/AgentComponentInterface';
 import type { AgentComponentProviderInterface } from '../Interfaces/AgentComponentInterface';
 import type { AgentToolDefinition } from '../Interfaces/AgentToolInterface';
@@ -14,6 +15,8 @@ export type AgentPageComponent = Omit<AgentComponentInterface, 'actions'> & {
   // closed, a tab not shown, a part folded —: opened as the user would, they
   // are read.
   hidden?: number;
+  // Found a slip off what was looked for: the words found (AgentMatchHelper).
+  near?: string;
 };
 
 // A passage of the page holding words looked for (find_text): where it
@@ -401,22 +404,22 @@ export default class AgentPage {
   // by its values, not its keys: a graph naming its slots there is found by
   // a slot's title.
   // The components the words name: by their kind, label or state — what to
-  // act on. What they show to be read is find_text's.
-  find(queries: string[]): AgentPageComponent[] {
+  // act on. What they show to be read is find_text's. A word a slip off is
+  // found too, said so (`near`), unless the exact words are asked (`strict`).
+  find(queries: string[], strict: boolean = false): AgentPageComponent[] {
     const needles = AgentPage.needles(queries);
 
-    return this.components
-      .filter((component) => {
-        const described = this.describe(component);
-        const text = described
-          ? `${described.type} ${described.label ?? ''} ${described.description ?? ''} ${AgentPage.valuesOf(component.getAgentState()).join(' ')}`.toLowerCase()
-          : '';
+    return this.components.flatMap((component) => {
+      const described = this.describe(component);
 
-        return described
-          && this.isSeen(component)
-          && needles.some((needle) => text.includes(needle));
-      })
-      .map((component) => ({ ...this.toPageComponent(component), path: this.path(component) }));
+      if (!described || !this.isSeen(component)) {
+        return [];
+      }
+
+      const match = agentMatchAny(`${described.type} ${described.label ?? ''} ${described.about ?? ''} ${described.description ?? ''} ${AgentPage.valuesOf(component.getAgentState()).join(' ')}`, needles, strict);
+
+      return match ? [{ ...this.toPageComponent(component), path: this.path(component), ...(match.near ? { near: match.near } : {}) }] : [];
+    });
   }
 
   // The passages of the page the user sees holding one of the words, as
@@ -424,19 +427,28 @@ export default class AgentPage {
   // (getAgentText), and each region seen, by its name and its words — where
   // each stands, so that what is found can be acted on. At most TEXT_MAX,
   // how many more are left counted.
-  findText(queries: string[]): { found: AgentPageText[]; more: number } {
+  findText(queries: string[], strict: boolean = false): { found: AgentPageText[]; more: number } {
     const needles = AgentPage.needles(queries);
     // Its words, never its key nor what may be done to it: « open » names no row.
-    const holds = (entry: Record<string, any>): boolean => AgentPage.valuesOf(Object.fromEntries(Object.entries(entry).filter(([key]) => !AgentPage.TEXT_UNREAD.includes(key))))
-      .some((value) => needles.some((needle) => value.toLowerCase().includes(needle)));
-    const found: AgentPageText[] = [];
+    const holds = (entry: Record<string, any>) => agentMatchAny(
+      AgentPage.valuesOf(Object.fromEntries(Object.entries(entry).filter(([key]) => !AgentPage.TEXT_UNREAD.includes(key)))).join(' '),
+      needles,
+      strict
+    );
+    const exact: AgentPageText[] = [];
+    const near: AgentPageText[] = [];
+    const keep = (passage: AgentPageText, match: ReturnType<typeof holds>): void => {
+      if (match) {
+        (match.near ? near : exact).push(match.near ? { ...passage, near: match.near } : passage);
+      }
+    };
     const zones = this.outlinedZones();
 
     for (const zone of zones) {
-      const read = { label: zone.getAgentLabel(), description: zone.getAgentDescription() };
+      const read = Object.fromEntries(Object.entries({ label: zone.getAgentLabel(), description: zone.getAgentDescription() }).filter(([, value]) => value));
 
-      if (this.isZoneSeen(zone) && holds(read)) {
-        found.push({ in: this.zoneIdOf(zone, zones), ...Object.fromEntries(Object.entries(read).filter(([, value]) => value)) });
+      if (this.isZoneSeen(zone)) {
+        keep({ in: this.zoneIdOf(zone, zones), ...read }, holds(read));
       }
     }
 
@@ -445,16 +457,19 @@ export default class AgentPage {
         continue;
       }
 
-      for (const entry of component.getAgentText().filter(holds)) {
-        found.push({ in: this.idOf(component), ...entry });
+      for (const entry of component.getAgentText()) {
+        keep({ in: this.idOf(component), ...entry }, holds(entry));
       }
     }
+
+    // What holds the words as written first, a slip off after.
+    const found = [...exact, ...near];
 
     return { found: found.slice(0, AgentPage.TEXT_MAX), more: Math.max(found.length - AgentPage.TEXT_MAX, 0) };
   }
 
   private static needles(queries: string[]): string[] {
-    return queries.map((query) => query.trim().toLowerCase()).filter(Boolean);
+    return queries.map((query) => query.trim()).filter(Boolean);
   }
 
   // Where the agent's hand goes to run an action of a component: where the

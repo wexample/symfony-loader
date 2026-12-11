@@ -14,6 +14,7 @@
 
 # What any tool of the page may answer.
 answer:
+  near: "`near`: found a slip off what was asked — these words, not the ones written (a letter swapped, missing, added). Say which you took; ask with `strict` for the exact words alone."
   hidden: "`hidden`: how many components the user does not see now — a closed menu, a tab not shown, a folded part —: they show once what holds them is opened."
 errors:
   unknown_component: "`unknown_component`: the page has no component of that id — made up, or gone with what showed it. Ids come from the page's frame or a tool's answer; `shown_of_its_kind` lists those of its kind shown now."
@@ -59,6 +60,9 @@ tools:
           items:
             type: string
           description: "Words as the page writes them — a name, a value, a state —, in the interface's language; several to widen the search."
+        strict:
+          type: boolean
+          description: "The words exactly as written, case and accents aside: no word a slip off."
       required: [queries]
     answer:
       found: "`found`: the passages holding the words, each with where it stands (`in`). Answer from them; to act on one — a row's action, an item opened —, call `act` on its `in`, naming it as the passage does (its `row`, its `item`)."
@@ -83,6 +87,9 @@ tools:
           items:
             type: string
           description: "Texts in English and in the interface's language — never the user's own words."
+        strict:
+          type: boolean
+          description: "The texts exactly as written, case and accents aside: no word a slip off."
     # Its answer by ids holds a part of the page as the frame shows it, the
     # page's own (pageOutline(), handed to the agent with each turn): the
     # same notices read both.
