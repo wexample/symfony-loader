@@ -71,6 +71,7 @@
             <div
                 v-for="row in shownRows"
                 :key="row.id"
+                :ref="(el) => setRow(row.id, el)"
                 :data-row-id="row.id"
                 class="develop-agent-tools__row"
                 :class="[

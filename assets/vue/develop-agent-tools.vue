@@ -181,12 +181,25 @@ export default {
     selectedId(id) {
       this.componentRaw = false;
       this.$nextTick(() => {
-        this.$el.querySelector(`[data-row-id="${CSS.escape(id ?? '')}"]`)?.scrollIntoView({ block: 'nearest' });
+        this.rowEls[id ?? '']?.scrollIntoView({ block: 'nearest' });
       });
     },
   },
 
+  created() {
+    // Each row of the list, by its id: brought into view as it is chosen.
+    this.rowEls = {};
+  },
+
   methods: {
+    setRow(id, el) {
+      if (el) {
+        this.rowEls[id] = el;
+      } else {
+        delete this.rowEls[id];
+      }
+    },
+
     agentTools() {
       return this.app?.services?.agentTools ?? null;
     },
