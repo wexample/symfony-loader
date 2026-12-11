@@ -135,6 +135,12 @@ export default abstract class Component extends RenderNode {
     return this.agentSaid.label || undefined;
   }
 
+  // What this one is, said where it is drawn (`agent_description`): for an
+  // agent only, beside what its contract says of every component of its kind.
+  public getAgentDescription(): string | undefined {
+    return this.options.agent_description || undefined;
+  }
+
   public getRenderNodeType(): string {
     return 'component';
   }

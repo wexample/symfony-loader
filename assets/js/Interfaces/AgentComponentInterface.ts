@@ -42,6 +42,9 @@ export interface AgentComponentProviderInterface {
   getAgentActions(): AgentActionsImplementation;
   getAgentState(): Record<string, any> | undefined;
   getAgentLabel(): string | undefined;
+  // What this one is for an agent, said where it is drawn (`agent_description`):
+  // completing what its contract says of every component of its kind.
+  getAgentDescription?(): string | undefined;
   // Whether a component it holds is shown to the user now: a folded container, a
   // closed menu say no — what they hold is then not given to the agent, who
   // is told how many components there are and opens it as the user would.
@@ -83,6 +86,10 @@ export default interface AgentComponentInterface {
   view?: string;
   label?: string;
   description?: string;
+  // What this one is, said where it is drawn (`agent_description`), beside
+  // what every component of its kind is (`description`): « searches the
+  // whole application ».
+  about?: string;
   knowledge?: string[];
   state?: Record<string, any>;
   actions: AgentToolInterface[];

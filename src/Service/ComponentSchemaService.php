@@ -50,6 +50,7 @@ class ComponentSchemaService
         'attr',
         'agent',
         'agent_contract',
+        'agent_description',
         ComponentService::OPTION_AGENT_SAID,
         'frontend',
         'slots',

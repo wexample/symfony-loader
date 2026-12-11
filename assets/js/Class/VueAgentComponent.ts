@@ -53,6 +53,12 @@ export default class VueAgentComponent implements AgentComponentProviderInterfac
     return this.instance.getAgentLabel?.();
   }
 
+  // What this one is, said where it is drawn: `agentDescription`, a prop or
+  // an attribute the vue does not declare.
+  getAgentDescription(): string | undefined {
+    return this.instance.agentDescription ?? this.instance.$attrs?.agentDescription ?? this.instance.$attrs?.['agent-description'] ?? undefined;
+  }
+
   getAgentText(): Record<string, any>[] {
     return this.instance.getAgentText?.() ?? [];
   }

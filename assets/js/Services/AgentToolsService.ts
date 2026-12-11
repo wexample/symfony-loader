@@ -32,6 +32,8 @@ type AgentPageGlance = {
   type?: string;
   id: string;
   label?: string;
+  // What this one is, said where it is drawn, beside its kind's description.
+  about?: string;
   // In the frame, a component's actions by name, each with the arguments it
   // takes — `{"open": ["tab"], "tabs": []}`, an optional one marked `?` —:
   // what each does, find_components says.
@@ -701,6 +703,7 @@ export default class AgentToolsService extends AppService {
       ...(isRegion ? { zone: node.zone } : { type: node.type }),
       id: node.id,
       ...(node.label ? { label: node.label } : {}),
+      ...(!isRegion && 'about' in node && node.about ? { about: node.about } : {}),
       ...(actions.length ? { actions: Object.fromEntries(actions) } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
       ...('described' in node && node.described ? { described: true as const } : {}),

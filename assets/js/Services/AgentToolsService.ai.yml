@@ -87,6 +87,7 @@ tools:
     # page's own (pageOutline(), handed to the agent with each turn): the
     # same notices read both.
     answer:
+      about: "`about`: what this component is here, as the page says it — over what its kind does in general: read it before choosing a component."
       zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
       more: "`more`: how many components a component holds, left out of this frame — find_components with its id shows them."
       described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: find_components with that region's id gives them."
