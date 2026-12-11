@@ -51,7 +51,8 @@ type AgentPageGlance = {
   // What it holds at a glance: a table's columns, a dock's panels.
   overview?: Record<string, any>;
   // In the frame, a component's actions by name, each with the arguments it
-  // takes — `{"open": ["tab"], "tabs": []}`, an optional one marked `?` —:
+  // takes — `{"open": ["tab"], "sort": ["column", "direction?"]}`, one it may
+  // leave out marked `?`, its value then after `=` (`"where?=null"`) —:
   // what each does, find_components says.
   actions?: Record<string, string[]>;
   seen?: false;
@@ -928,16 +929,24 @@ export default class AgentToolsService extends AppService {
     }
   }
 
-  // The arguments an action needs, as the frame shows them beside its name —
-  // `["tab"]`, `["column"]` —, for a model to fill them at its first call: it
-  // reads an action's name, never its schema. Those it may leave out are not
-  // shown: listed, they were filled for the sake of it — a `where` looked up
-  // before reading rows that needed none, a `"where?": ""` —; an action's
-  // own description says them.
+  // The arguments an action takes, as the frame shows them beside its name,
+  // for a model to fill them at its first call — it reads an action's name,
+  // never its schema: those it needs as they are (`"column"`), one it may
+  // leave out marked so (`"direction?"`), with what it is then when its
+  // schema says (`"where?=null"`, `"global?=false"`) — left out, a known
+  // value, never one to fill for the sake of it.
   private static argumentsOf(action: AgentToolDefinition): string[] {
     const required: string[] = action.inputSchema?.required ?? [];
 
-    return Object.keys(action.inputSchema?.properties ?? {}).filter((name) => required.includes(name));
+    return Object.entries(action.inputSchema?.properties ?? {}).map(([name, property]: [string, any]) => {
+      if (required.includes(name)) {
+        return name;
+      }
+
+      return property && 'default' in property
+        ? `${name}?=${typeof property.default === 'string' ? property.default : JSON.stringify(property.default)}`
+        : `${name}?`;
+    });
   }
 
   // How many components stand in these nodes, at any depth — the regions not
