@@ -123,8 +123,9 @@ export default class AgentCursor {
   }
 
   // Showing what it talks about: encircling a zone, underlining a line of
-  // text, framing a paragraph.
-  async show(kind: AgentHandShowKind, el: Element, options: { label?: string | null } = {}): Promise<void> {
+  // text, framing a paragraph, marking the side of what is too tall — chosen
+  // from what it is when unsaid (null).
+  async show(kind: AgentHandShowKind | null, el: Element, options: { label?: string | null } = {}): Promise<void> {
     this.acts++;
     await this.hand.show(kind, el, options);
   }

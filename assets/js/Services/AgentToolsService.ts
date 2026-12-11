@@ -25,9 +25,9 @@ export const TOOL_FIND_TEXT = 'find_text';
 const AGENT_PAGE_LINKS = 20;
 export const TOOL_SHOW = 'show';
 
-// How the hand shows something (js-pointer's AgentHand): framed unless said.
-const SHOW_KINDS: AgentHandShowKind[] = ['frame', 'circle', 'underline'];
-const SHOW_KIND_DEFAULT: AgentHandShowKind = 'frame';
+// How the hand shows something (js-pointer's AgentHand), when said; unsaid,
+// the hand chooses from what it is on screen.
+const SHOW_KINDS: AgentHandShowKind[] = ['frame', 'circle', 'underline', 'side'];
 
 // How long a scroll to what is shown may take before the hand goes anyway.
 const SCROLL_SETTLE_MS = 700;
@@ -1000,14 +1000,15 @@ export default class AgentToolsService extends AppService {
     return this.page();
   }
 
-  // Shown to the user by the agent's hand — framed, circled or underlined
-  // (`how`), a few words beside it —, nothing changed: a component, a region
+  // Shown to the user by the agent's hand — framed, circled, underlined or
+  // marked along its side (`how`, else chosen from what it is), a few words
+  // beside it —, nothing changed: a component, a region
   // by its id as the frame gives it, or a part of a component by its own id
   // (a row). What holds it makes way for it first, the outermost first; it
   // is brought into view, then the hand shows it.
   private async show(targetId: string, how: unknown, label: string | null, context: AgentCallContext = {}): Promise<AgentPageComponent | AgentPageGlance | { id: string; in: string }> {
     const page = this.page();
-    const kind: AgentHandShowKind = SHOW_KINDS.includes(how as AgentHandShowKind) ? how as AgentHandShowKind : SHOW_KIND_DEFAULT;
+    const kind: AgentHandShowKind | null = SHOW_KINDS.includes(how as AgentHandShowKind) ? how as AgentHandShowKind : null;
     const target = this.showTarget(page, targetId);
 
     if (target.component) {
@@ -1053,7 +1054,7 @@ export default class AgentToolsService extends AppService {
   }
 
   // Scrolled to, when the user does not see it whole: the hand shows only
-  // what is on screen.
+  // what is on screen. Taller than the window, its top is brought in.
   private static async bringIntoView(el: HTMLElement): Promise<void> {
     const box = el.getBoundingClientRect();
 
@@ -1061,7 +1062,7 @@ export default class AgentToolsService extends AppService {
       return;
     }
 
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.scrollIntoView({ behavior: 'smooth', block: box.height > window.innerHeight ? 'start' : 'center' });
 
     await new Promise<void>((resolve) => {
       const done = () => resolve();

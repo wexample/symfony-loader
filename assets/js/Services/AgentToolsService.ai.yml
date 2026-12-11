@@ -104,7 +104,7 @@ tools:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
 
   show:
-    description: "Shows the user something on the page with your hand — framed, circled or underlined —, without changing it: a component, a region, or a row or an item by its own id (find_text gives it)."
+    description: "Shows the user something on the page with your hand, without changing it: a component, a region, a row or an item by its own id (find_text gives it), a table's column by its header (`<table id>/column:<its name>`)."
     # It may unfold what holds it: the page changes, as the outline says.
     annotations:
       idempotentHint: true
@@ -112,11 +112,11 @@ tools:
       properties:
         target:
           type: string
-          description: "Its id — a component's, a region's, a row's or an item's —, as the page's frame or a tool gave it."
+          description: "Its id — a component's, a region's, a row's, an item's or a column's —, as the page's frame or a tool gave it."
         how:
           type: string
-          enum: [frame, circle, underline]
-          description: "Framed — the default —, circled, or underlined: a line of text."
+          enum: [frame, circle, underline, side]
+          description: "Only when the user asks for one: framed, circled, underlined, or marked along its side. Left out, the hand chooses from what it is."
         label:
           type: string
           description: "What you show, in a few words in the page's language: written beside your hand."
