@@ -42,16 +42,8 @@
         </div>
         {#- Where the agent's hand goes for the action hovered in the panel. -#}
         <div v-if="handle" class="develop-agent-tools-frame develop-agent-tools-frame--handle" :style="handle.style"></div>
-        {#- A component an action just ran on, framed a moment (Flash). -#}
-        <div
-            v-for="flash in flashes"
-            :key="flash.key"
-            class="develop-agent-tools-frame develop-agent-tools-frame--flash"
-            :class="flash.ending ? 'develop-agent-tools-frame--flash-ending' : ''"
-            :style="flash.style"
-        >
-            <span class="develop-agent-tools-frame__tag">{{ 'flash.tag' | vue_key }}</span>
-        </div>
+        {#- A component an action runs on (Flash) is framed in the agent's own
+            frame layers, following it (AgentFrameLayer, `agent-frame--flash`). -#}
         </div>
     </teleport>
 

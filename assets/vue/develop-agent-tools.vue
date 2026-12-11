@@ -12,6 +12,7 @@
 // The page stays usable: frames let clicks through, but their tags. To pick
 // a component by pointing at it, the picker: the next click on the page selects
 // what is under it instead of pressing it (Escape leaves it).
+import AgentFrameLayer from '../js/Class/AgentFrameLayer';
 import AgentPage from '../js/Class/AgentPage';
 
 const FRAMES_REFRESH_MS = 600;
@@ -19,8 +20,8 @@ const FRAMES_REFRESH_MS = 600;
 // How long the page is left to settle before it is read again.
 const REFRESH_SETTLE_MS = 150;
 
-// How long a component an action ran on stays framed (Flash), and where the
-// choice is kept from one page to the next.
+// How long a component an action ran on takes to fade once it ended (Flash),
+// and where the choice is kept from one page to the next.
 const FLASH_MS = 900;
 
 const FLASH_KEY = 'wexample.develop.agent-tools.flash';
@@ -67,7 +68,6 @@ export default {
       // A component framed a moment as an action runs on it, whatever the
       // panel shows — or the panel closed: the agent's acts seen as they come.
       flashShown: localStorage.getItem(FLASH_KEY) === '1',
-      flashes: [],
       // The last call flashed, by its id: each flashed once.
       flashedCall: 0,
       // The calls whose targets are framed while they run.
@@ -112,6 +112,14 @@ export default {
       this.stale = true;
       this.refreshWhenSeen();
     });
+    // A component an action runs on, framed as the agent's frames are — in
+    // their layers, following it — with a frame of its own kind: no tag.
+    this.flashes = [];
+    this.flashFrames = new AgentFrameLayer((el) => {
+      const host = this.agentTools()?.pointer.frames.hostOf(el);
+
+      return host === document.body ? null : host;
+    }, 'agent-frame--flash');
     // What was called before the panel came is not flashed.
     this.flashedCall = Math.max(0, ...(this.agentTools()?.calls ?? []).map((call) => call.id));
     this.readCalls();
@@ -144,6 +152,7 @@ export default {
     window.removeEventListener('scroll', this.onViewportChange, true);
     window.removeEventListener('resize', this.onViewportChange);
     window.clearInterval(this.framesTimer);
+    this.flashes.forEach((flash) => this.flashFrames.hide(flash.el));
   },
 
   watch: {
@@ -320,26 +329,17 @@ export default {
         }
       }
 
-      // Ended: framed again where they stand now — opened, it grew —, or
-      // first framed from the answer; then gone.
+      // Ended: first framed from the answer when nothing was framed as it ran;
+      // then faded — the frames follow what they frame meanwhile.
       for (const call of calls.filter((candidate) => !candidate.pending && this.flashPending.has(candidate.id))) {
         this.flashPending.delete(call.id);
-        const flashes = this.flashes.filter((flash) => flash.key.startsWith(`${call.id}:`));
 
-        if (flashes.length) {
-          flashes.forEach((flash) => {
-            flash.style = this.flashStyle(flash.target, flash.action) ?? flash.style;
-          });
-        } else if (call.error === undefined) {
+        if (!this.flashes.some((flash) => flash.call === call.id) && call.error === undefined) {
           this.flashTargets(call, this.listedIn(call.value), true);
         }
 
-        this.flashes.filter((flash) => flash.key.startsWith(`${call.id}:`)).forEach((flash) => {
-          flash.ending = true;
-        });
-        window.setTimeout(() => {
-          this.flashes = this.flashes.filter((flash) => !flash.key.startsWith(`${call.id}:`));
-        }, FLASH_MS);
+        this.flashes.filter((flash) => flash.call === call.id).forEach((flash) => this.flashFrames.fade(flash.el, FLASH_MS));
+        this.flashes = this.flashes.filter((flash) => flash.call !== call.id);
       }
     },
 
@@ -350,11 +350,12 @@ export default {
         this.flashPending.add(call.id);
       }
 
-      targets.forEach((target, index) => {
-        const style = this.flashStyle(target, action);
+      targets.forEach((target) => {
+        const el = this.flashElement(target, action);
 
-        if (style) {
-          this.flashes.push({ key: `${call.id}:${index}`, target, action, tag: action ?? call.name, style, ending: false });
+        if (el) {
+          this.flashFrames.show(el);
+          this.flashes.push({ call: call.id, el });
         }
       });
     },
@@ -379,25 +380,23 @@ export default {
     // A target's element: a region marked in the page, or a component — folded
     // to nothing, a side menu closed, the handle of the action run on it: the
     // button the agent's hand goes to.
-    flashStyle(target, action = null) {
-      const area = (el) => {
+    flashElement(target, action = null) {
+      const seen = (el) => {
         const rect = el?.getBoundingClientRect();
 
-        return rect && rect.width && rect.height ? rect : null;
+        return rect && rect.width && rect.height ? el : null;
       };
-      let rect = null;
 
       if (target.zone) {
-        rect = area([...document.querySelectorAll(`[data-agent-zone="${CSS.escape(target.zone)}"]`)]
+        return seen([...document.querySelectorAll(`[data-agent-zone="${CSS.escape(target.zone)}"]`)]
           .find((el) => !target.label || el.getAttribute('data-agent-zone-label') === target.label));
-      } else {
-        const page = this.agentTools()?.page();
-        const component = page?.get(target.id);
-        rect = area(component?.getAgentFrameElement?.() ?? component?.el)
-          ?? (component && action ? area(page.actionHandle(component, action).el) : null);
       }
 
-      return rect ? { top: `${rect.top}px`, left: `${rect.left}px`, width: `${rect.width}px`, height: `${rect.height}px` } : null;
+      const page = this.agentTools()?.page();
+      const component = page?.get(target.id);
+
+      return seen(component?.getAgentFrameElement?.() ?? component?.el)
+        ?? (component && action ? seen(page.actionHandle(component, action).el) : null);
     },
 
     callSaid(args) {

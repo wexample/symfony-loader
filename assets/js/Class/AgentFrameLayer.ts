@@ -13,7 +13,9 @@
 // A frame follows its element through scrolling, resizing and the element's
 // own changes of size. It stands round the part of the element that can be
 // seen: an element scrolled out of its container has no frame floating over
-// the page. Its look is the design system's (`.agent-frame`).
+// the page. Its look is the design system's (`.agent-frame`), a layer drawing
+// another kind of frame adding its own class (`frameClass`): the component
+// an action runs on, in the develop tools (`.agent-frame--flash`).
 export default class AgentFrameLayer {
   private readonly frames = new Map<HTMLElement, { frame: HTMLElement; root: HTMLElement; count: number }>();
 
@@ -23,7 +25,10 @@ export default class AgentFrameLayer {
 
   private resizeObserver: ResizeObserver | null = null;
 
-  constructor(private readonly hostOfElement: (el: HTMLElement) => HTMLElement | null = () => null) {
+  constructor(
+    private readonly hostOfElement: (el: HTMLElement) => HTMLElement | null = () => null,
+    private readonly frameClass: string = '',
+  ) {
   }
 
   // The layer of the page an element stands on: an overlay's element, or the
@@ -43,12 +48,13 @@ export default class AgentFrameLayer {
 
     if (entry) {
       entry.count++;
+      entry.frame.classList.remove('agent-frame--ending');
       return;
     }
 
     const root = this.ensureRoot(this.hostOf(el));
     const frame = document.createElement('div');
-    frame.className = 'agent-frame';
+    frame.className = this.frameClass ? `agent-frame ${this.frameClass}` : 'agent-frame';
     root.appendChild(frame);
     this.frames.set(el, { frame, root, count: 1 });
     this.resizeObserver?.observe(el);
@@ -74,6 +80,19 @@ export default class AgentFrameLayer {
     if (!this.frames.size) {
       this.unlisten();
     }
+  }
+
+  // Taken back slowly: the frame wears its ending (`agent-frame--ending`)
+  // for `ms`, following its element still, then goes.
+  fade(el: HTMLElement | null | undefined, ms: number): void {
+    const entry = el ? this.frames.get(el) : undefined;
+
+    if (!entry) {
+      return;
+    }
+
+    entry.frame.classList.add('agent-frame--ending');
+    window.setTimeout(() => this.hide(el), ms);
   }
 
   // The layer of a host, made the first time it is needed — and again once
