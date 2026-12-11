@@ -109,7 +109,7 @@ export default class AgentPresence {
     // beating, and a flat compact button.
     el.innerHTML = '<div class="agent-presence--edge" aria-hidden="true"></div>'
       + '<div class="capsule capsule--floating agent-presence--pill" role="status">'
-      + '<span class="led led--accent led--pulse"><span class="led--dot" aria-hidden="true"></span><span class="led--label"></span></span>'
+      + '<span class="led led--agent led--pulse"><span class="led--dot" aria-hidden="true"></span><span class="led--label"></span></span>'
       + '<button type="button" class="button button--flat button--compact agent-presence--stop"></button>'
       + '</div>';
     el.querySelector('.led--label')!.textContent = labels.working;
