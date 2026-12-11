@@ -103,18 +103,24 @@ tools:
     errors:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
 
-  point:
-    description: "Points the user to components, regions, or a row or an item by its own id (find_text gives it), without changing them."
+  show:
+    description: "Shows the user something on the page with your hand — framed, circled or underlined —, without changing it: a component, a region, or a row or an item by its own id (find_text gives it)."
+    # It may unfold what holds it: the page changes, as the outline says.
     annotations:
       idempotentHint: true
     input_schema:
       properties:
-        components:
-          type: array
-          items:
-            type: string
-          description: "Their ids — components', regions', rows' or items' —, as the page's frame or a tool gave them."
-      required: [components]
+        target:
+          type: string
+          description: "Its id — a component's, a region's, a row's or an item's —, as the page's frame or a tool gave it."
+        how:
+          type: string
+          enum: [frame, circle, underline]
+          description: "Framed — the default —, circled, or underlined: a line of text."
+        label:
+          type: string
+          description: "What you show, in a few words in the page's language: written beside your hand."
+      required: [target]
 
   navigate:
     description: "Opens a page of this application by its route — only the routes listed in `route`, never another address."

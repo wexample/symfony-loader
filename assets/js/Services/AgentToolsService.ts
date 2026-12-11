@@ -5,6 +5,7 @@ import AgentNavigation from '../Class/AgentNavigation';
 import AgentFrameLayer from '../Class/AgentFrameLayer';
 import AgentPointer from '../Class/AgentPointer';
 import AgentCursor from '../Class/AgentCursor';
+import type { AgentHandShowKind } from '@wexample/js-pointer/Common/AgentHand';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent, type AgentPageOutlineNode } from '../Class/AgentPage';
@@ -22,7 +23,14 @@ export const TOOL_FIND_TEXT = 'find_text';
 
 // How many plain links of a page an agent is told, the first ones.
 const AGENT_PAGE_LINKS = 20;
-export const TOOL_POINT = 'point';
+export const TOOL_SHOW = 'show';
+
+// How the hand shows something (js-pointer's AgentHand): framed unless said.
+const SHOW_KINDS: AgentHandShowKind[] = ['frame', 'circle', 'underline'];
+const SHOW_KIND_DEFAULT: AgentHandShowKind = 'frame';
+
+// How long a scroll to what is shown may take before the hand goes anyway.
+const SCROLL_SETTLE_MS = 700;
 export const TOOL_NAVIGATE = 'navigate';
 
 // A node of the page at a glance: a region (`zone`) or a component (`type`),
@@ -308,8 +316,8 @@ export default class AgentToolsService extends AppService {
     });
 
     this.register(this, {
-      name: TOOL_POINT,
-      execute: (args, context) => this.point(args.components ?? [], context),
+      name: TOOL_SHOW,
+      execute: (args, context) => this.show(String(args.target ?? ''), args.how, args.label ?? null, context),
     });
 
     // Straight to a page, its address read on the page — a link, a menu
@@ -992,55 +1000,74 @@ export default class AgentToolsService extends AppService {
     return this.page();
   }
 
-  // Each container holding a component, the outermost first, makes way for it;
-  // then the page brings the first into view, and frames them all for the
-  // agent that asked.
-  private async point(componentIds: string[], context: AgentCallContext = {}): Promise<(AgentPageComponent | AgentPageGlance | { id: string; in: string })[]> {
+  // Shown to the user by the agent's hand — framed, circled or underlined
+  // (`how`), a few words beside it —, nothing changed: a component, a region
+  // by its id as the frame gives it, or a part of a component by its own id
+  // (a row). What holds it makes way for it first, the outermost first; it
+  // is brought into view, then the hand shows it.
+  private async show(targetId: string, how: unknown, label: string | null, context: AgentCallContext = {}): Promise<AgentPageComponent | AgentPageGlance | { id: string; in: string }> {
     const page = this.page();
-    // A component, or a region by its id as the frame gives it: pointed at
-    // as a component is, nothing in it to make way for.
-    const targets = componentIds.map((id) => {
-      const component = page.get(id);
+    const kind: AgentHandShowKind = SHOW_KINDS.includes(how as AgentHandShowKind) ? how as AgentHandShowKind : SHOW_KIND_DEFAULT;
+    const target = this.showTarget(page, targetId);
 
-      if (component && page.describe(component)) {
-        return { component, region: null, el: component.getAgentFrameElement() };
-      }
-
-      // A part of a component — a row —: where the component says it stands.
-      const part = page.partOf(id);
-      const partEl = part ? part.component.getAgentPartElement?.(part.part) ?? null : null;
-
-      if (part && partEl) {
-        return { component: part.component, region: null, el: partEl, part: id };
-      }
-
-      const region = page.readZone(id);
-      const el = region ? page.zoneElement(id) : null;
-
-      if (!region || !el) {
-        throw this.unknownComponent(page, id);
-      }
-
-      return { component: null, region, el };
-    });
-
-    for (const { component } of targets) {
-      if (component) {
-        for (const ancestor of page.ancestors(component).reverse()) {
-          await ancestor.revealAgentChild(component);
-        }
+    if (target.component) {
+      for (const ancestor of page.ancestors(target.component).reverse()) {
+        await ancestor.revealAgentChild(target.component);
       }
     }
 
-    // Shown, not touched: framed and brought into view, no hand — the hand
-    // means the agent acts.
-    this.pointer.point(targets.map(({ el }) => el), context);
+    await AgentToolsService.bringIntoView(target.el);
+    await this.cursor.show(kind, target.el, { label });
 
-    return targets.map((target) => ('part' in target
+    return target.part
       ? { id: target.part, in: page.idOf(target.component!) }
       : target.component
         ? { ...page.toPageComponent(target.component), path: page.path(target.component) }
-        : AgentToolsService.frameOf(target.region, true, 2)!));
+        : AgentToolsService.frameOf(target.region, true, 2)!;
+  }
+
+  // What an id shown names: a component, a part of one, or a region.
+  private showTarget(page: AgentPage, id: string): { component: AgentComponentProviderInterface | null; region: any; el: HTMLElement; part?: string } {
+    const component = page.get(id);
+    const el = component && page.describe(component) ? component.getAgentFrameElement() : null;
+
+    if (component && el) {
+      return { component, region: null, el };
+    }
+
+    const part = page.partOf(id);
+    const partEl = part ? part.component.getAgentPartElement?.(part.part) ?? null : null;
+
+    if (part && partEl) {
+      return { component: part.component, region: null, el: partEl, part: id };
+    }
+
+    const region = page.readZone(id);
+    const regionEl = region ? page.zoneElement(id) : null;
+
+    if (!region || !regionEl) {
+      throw this.unknownComponent(page, id);
+    }
+
+    return { component: null, region, el: regionEl };
+  }
+
+  // Scrolled to, when the user does not see it whole: the hand shows only
+  // what is on screen.
+  private static async bringIntoView(el: HTMLElement): Promise<void> {
+    const box = el.getBoundingClientRect();
+
+    if (box.top >= 0 && box.bottom <= window.innerHeight) {
+      return;
+    }
+
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    await new Promise<void>((resolve) => {
+      const done = () => resolve();
+      window.addEventListener('scrollend', done, { once: true, capture: true });
+      setTimeout(done, SCROLL_SETTLE_MS);
+    });
   }
 
   // What the application lets the page offer (`wexample_symfony_loader.agent_tools`):
