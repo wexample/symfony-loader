@@ -384,11 +384,16 @@ export default class AgentToolsService extends AppService {
     }
 
     if (along) {
+      // A region focused is shown as find_components reads it: its words of
+      // its own included.
+      const last = along[along.length - 1];
+      const whole = ('zone' in last ? page.readZone(last.id) : null) ?? last;
+
       return {
         title: document.title,
         address,
         focused: focused!.id,
-        outline: nodes.map((node) => (node === along[0] ? AgentToolsService.frameAlong(along) : AgentToolsService.folded(node))),
+        outline: nodes.map((node) => (node === along[0] ? AgentToolsService.frameAlong(along, whole) : AgentToolsService.folded(node))),
       };
     }
 
@@ -422,12 +427,13 @@ export default class AgentToolsService extends AppService {
   }
 
   // The way down to what is focused, each node with the next one alone —
-  // the others counted (`more`) —, and the focused one whole.
-  private static frameAlong(path: AgentPageOutlineNode[]): AgentPageGlance {
+  // the others counted (`more`) —, and the focused one whole (`whole`: as
+  // read, for a region).
+  private static frameAlong(path: AgentPageOutlineNode[], whole: AgentPageOutlineNode): AgentPageGlance {
     const [node, ...rest] = path;
 
     if (!rest.length) {
-      return AgentToolsService.frameOf(node, true, FOCUS_WHOLE)!;
+      return AgentToolsService.frameOf(whole, true, FOCUS_WHOLE)!;
     }
 
     const others = (node.children ?? []).filter((child) => child !== rest[0]);
@@ -436,7 +442,7 @@ export default class AgentToolsService extends AppService {
     return {
       ...AgentToolsService.frameOf({ ...node, children: [] }, true, 0)!,
       ...(more ? { more } : {}),
-      children: [AgentToolsService.frameAlong(rest)],
+      children: [AgentToolsService.frameAlong(rest, whole)],
     };
   }
 
@@ -908,7 +914,7 @@ export default class AgentToolsService extends AppService {
       ...(actions.length ? { actions: Object.fromEntries(actions) } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
       ...('described' in node && node.described ? { described: true as const } : {}),
-      // A region read whole (find_components on its id); a component's contract
+      // A region read whole (find_components on its id, or focused); a component's contract
       // is never in a frame.
       ...(isRegion && node.description ? { description: node.description } : {}),
       ...(node.hidden ? { hidden: node.hidden } : {}),

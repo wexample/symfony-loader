@@ -72,7 +72,7 @@ tools:
       queries_required: "`queries_required`: nothing was looked for — give words in `queries`."
 
   find_components:
-    description: "Finds components: the controls of the page — buttons, fields, menus, tabs, tables, lists —, not what they show. By ids, as the frame gives them: each with its state and actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one. A name or a value the page shows — a row, an item, a figure — is find_text's."
+    description: "Finds components: the controls of the page — buttons, fields, menus, tabs, tables, lists, figures. By ids, as the frame gives them: each with its state — its value: a field's, a figure's, properties' — and its actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one. A row or an item, shown by a table or a list, is not a component: find_text's."
     annotations:
       readOnlyHint: true
     input_schema:
