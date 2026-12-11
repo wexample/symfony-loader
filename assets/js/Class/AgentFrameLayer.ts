@@ -15,7 +15,7 @@
 // seen: an element scrolled out of its container has no frame floating over
 // the page. Its look is the design system's (`.agent-frame`), a layer drawing
 // another kind of frame adding its own class (`frameClass`): the component
-// an action runs on, in the develop tools (`.agent-frame--flash`).
+// a call acts on (`.agent-frame--component`).
 export default class AgentFrameLayer {
   private readonly frames = new Map<HTMLElement, { frame: HTMLElement; root: HTMLElement; count: number }>();
 

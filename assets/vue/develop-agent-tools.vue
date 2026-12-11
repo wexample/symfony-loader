@@ -119,7 +119,7 @@ export default {
       const host = this.agentTools()?.pointer.frames.hostOf(el);
 
       return host === document.body ? null : host;
-    }, 'agent-frame--flash');
+    }, 'agent-frame--component');
     // What was called before the panel came is not flashed.
     this.flashedCall = Math.max(0, ...(this.agentTools()?.calls ?? []).map((call) => call.id));
     this.readCalls();

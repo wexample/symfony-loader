@@ -2,6 +2,7 @@ import { domReadText } from '@wexample/js-helpers/Helper/Dom';
 import AgentHeldResults from '../Class/AgentHeldResults';
 import BrowserTab from '../Class/BrowserTab';
 import AgentNavigation from '../Class/AgentNavigation';
+import AgentFrameLayer from '../Class/AgentFrameLayer';
 import AgentPointer from '../Class/AgentPointer';
 import AgentCursor from '../Class/AgentCursor';
 import AgentPresence from '../Class/AgentPresence';
@@ -102,6 +103,12 @@ export default class AgentToolsService extends AppService {
   // overlay's, or the page's.
   public readonly pointer: AgentPointer = new AgentPointer((el) => this.app.services.overlay?.layerOf(el) ?? null);
 
+  // The components an agent's call acts on — named by its arguments —,
+  // framed while it runs and faded once it ended (`agent-frame--component`):
+  // whoever reads the page sees where the agent works, besides what its hand
+  // points at or presses (`pointer`).
+  public readonly componentFrames: AgentFrameLayer = new AgentFrameLayer((el) => this.app.services.overlay?.layerOf(el) ?? null, 'agent-frame--component');
+
   public readonly events: AgentUserEvents = new AgentUserEvents();
 
   // That an agent is at work, over the whole window (AgentPresence): held by
@@ -154,6 +161,9 @@ export default class AgentToolsService extends AppService {
   // How long after an agent's action left the page — or pressed what opens a
   // veil — the page is still taken to act on its behalf.
   private static readonly AGENT_ACTION_SETTLE_MS = 3000;
+
+  // How long the frame of a component a call acted on takes to fade.
+  private static readonly COMPONENT_FRAME_FADE_MS = 900;
 
   private entries: AgentToolEntry[] = [];
 
@@ -563,6 +573,9 @@ export default class AgentToolsService extends AppService {
 
     this.acting += 1;
     this.presence.hold(`call:${callId}`);
+    // Read before the call, as the rest: one leaving the page takes them with it.
+    const acted = this.componentElementsNamedIn(args);
+    acted.forEach((el) => this.componentFrames.show(el));
 
     try {
       const value = await this.call(name, args, context);
@@ -584,10 +597,25 @@ export default class AgentToolsService extends AppService {
     } finally {
       this.acting -= 1;
       this.presence.release(`call:${callId}`);
+      acted.forEach((el) => this.componentFrames.fade(el, AgentToolsService.COMPONENT_FRAME_FADE_MS));
       if (!readOnly) {
         this.events.ignoreFor(AgentToolsService.AGENT_ACTION_SETTLE_MS);
       }
     }
+  }
+
+  // The elements of the components a call's arguments name (`component`,
+  // `components`, `ids`): each one's frame (`getAgentFrameElement`), else
+  // its element.
+  private componentElementsNamedIn(args: Record<string, any>): HTMLElement[] {
+    const page = this.page();
+    const ids = [args?.component, ...(Array.isArray(args?.components) ? args.components : []), ...(Array.isArray(args?.ids) ? args.ids : [])];
+
+    return ids
+      .filter((id): id is string => typeof id === 'string' && id !== '')
+      .map((id) => page.get(id))
+      .map((component) => component?.getAgentFrameElement?.() ?? component?.el)
+      .filter((el): el is HTMLElement => el instanceof HTMLElement);
   }
 
   // The user takes the page back: what the agent asks of it is refused until
