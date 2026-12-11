@@ -116,7 +116,7 @@ export default class AgentToolsService extends AppService {
   // overlay's, or the page's.
   // Where the agent works (`focus`): the id of what it focuses, and the page
   // it was on — another page, and it is gone.
-  private focused: { id: string; address: string } | null = null;
+  private focused: { id: string; address: string; el: HTMLElement | null } | null = null;
 
   public readonly pointer: AgentPointer = new AgentPointer((el) => this.app.services.overlay?.layerOf(el) ?? null);
 
@@ -125,6 +125,10 @@ export default class AgentToolsService extends AppService {
   // whoever reads the page sees where the agent works, besides what its hand
   // points at or presses (`pointer`).
   public readonly componentFrames: AgentFrameLayer = new AgentFrameLayer((el) => this.app.services.overlay?.layerOf(el) ?? null, 'agent-frame--component');
+
+  // Where the agent works (`focus`), framed for the user while it does: what
+  // it is about, seen as it goes.
+  public readonly focusFrames: AgentFrameLayer = new AgentFrameLayer((el) => this.app.services.overlay?.layerOf(el) ?? null, 'agent-frame--focus');
 
   public readonly events: AgentUserEvents = new AgentUserEvents();
 
@@ -365,7 +369,7 @@ export default class AgentToolsService extends AppService {
     const along = focused && focused.address === address ? AgentToolsService.pathTo(nodes, focused.id) : null;
 
     if (focused && !along) {
-      this.focused = null;
+      this.setFocus(null);
     }
 
     if (along) {
@@ -442,25 +446,37 @@ export default class AgentToolsService extends AppService {
   // a region, made visible — what holds it opened. Null: the whole page.
   private async focus(targetId: string | null): Promise<Record<string, any>> {
     if (!targetId) {
-      this.focused = null;
+      this.setFocus(null);
 
       return { focused: null };
     }
 
     const page = this.page();
     const component = page.get(targetId);
+    let el: HTMLElement | null;
 
     if (component && page.describe(component)) {
       for (const ancestor of page.ancestors(component).reverse()) {
         await ancestor.revealAgentChild(component);
       }
-    } else if (!page.readZone(targetId)) {
+
+      el = component.getAgentFrameElement();
+    } else if (page.readZone(targetId)) {
+      el = page.zoneElement(targetId);
+    } else {
       throw this.unknownComponent(page, targetId);
     }
 
-    this.focused = { id: targetId, address: `${location.pathname}${location.search}` };
+    this.setFocus({ id: targetId, address: `${location.pathname}${location.search}`, el });
 
     return { focused: targetId };
+  }
+
+  // The focus moved, or dropped: its frame with it.
+  private setFocus(focused: { id: string; address: string; el: HTMLElement | null } | null): void {
+    this.focusFrames.hide(this.focused?.el);
+    this.focused = focused;
+    this.focusFrames.show(focused?.el);
   }
 
   // A page by its route, among those the server opens to an agent
