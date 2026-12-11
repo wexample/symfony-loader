@@ -23,6 +23,9 @@ export default class AgentPresence {
   // into it (AgentCursor.returnHome).
   private hiddenListeners: Set<(origin: { x: number; y: number } | null) => void> = new Set();
 
+  // Told as it comes: what shows only while the agent works.
+  private shownListeners: Set<() => void> = new Set();
+
   constructor(
     private readonly labels: () => { working: string; stop: string },
     private readonly onStop: () => void,
@@ -70,9 +73,21 @@ export default class AgentPresence {
 
   private show(): void {
     const el = this.el ?? this.create();
+    const coming = !el.classList.contains('agent-presence--shown');
 
     // Drawn first, then shown: the class change is what fades it in.
     requestAnimationFrame(() => el.classList.add('agent-presence--shown'));
+
+    if (coming) {
+      this.shownListeners.forEach((listener) => listener());
+    }
+  }
+
+  // Told each time it comes. Returns the way to stop being told.
+  onShown(listener: () => void): () => void {
+    this.shownListeners.add(listener);
+
+    return () => this.shownListeners.delete(listener);
   }
 
   // Told each time it goes, with where its pill stood. Returns the way to

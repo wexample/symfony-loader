@@ -155,6 +155,16 @@ export default class AgentToolsService extends AppService {
   // The presence going, the hand goes back into it.
   private readonly cursorHome = this.presence.onHidden((origin) => void this.cursor.returnHome(origin));
 
+  // Where the agent works is framed while it works — thinking or acting, as
+  // its presence says —, not left on the page once it is done: the focus is
+  // kept, seen again as soon as the agent is back at it.
+  private readonly focusShown = this.presence.onShown(() => this.frameFocus(true));
+
+  private readonly focusHidden = this.presence.onHidden(() => this.frameFocus(false));
+
+  // The element whose focus frame is drawn now.
+  private focusFramed: HTMLElement | null = null;
+
   // Stopped by the user: every call refused until they speak again
   // (`resume()`, a chat sending their next message).
   private stopped: boolean = false;
@@ -474,9 +484,22 @@ export default class AgentToolsService extends AppService {
 
   // The focus moved, or dropped: its frame with it.
   private setFocus(focused: { id: string; address: string; el: HTMLElement | null } | null): void {
-    this.focusFrames.hide(this.focused?.el);
     this.focused = focused;
-    this.focusFrames.show(focused?.el);
+    this.frameFocus(this.presence.shown);
+  }
+
+  // The focus framed, or not: drawn round what is focused while the agent
+  // works, taken away otherwise.
+  private frameFocus(shown: boolean): void {
+    const el = shown ? this.focused?.el ?? null : null;
+
+    if (el === this.focusFramed) {
+      return;
+    }
+
+    this.focusFrames.hide(this.focusFramed);
+    this.focusFramed = el;
+    this.focusFrames.show(el);
   }
 
   // A page by its route, among those the server opens to an agent
