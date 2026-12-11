@@ -1,4 +1,4 @@
-import AgentHand, { type AgentHandShowKind } from '@wexample/js-pointer/Common/AgentHand';
+import AgentHand, { type AgentHandShowKind, type AgentHandShowMoveOptions } from '@wexample/js-pointer/Common/AgentHand';
 import Pointer, { type PointerButton } from '@wexample/js-pointer/Common/Pointer';
 import PointerSettings from '@wexample/js-pointer/Common/PointerSettings';
 
@@ -128,6 +128,13 @@ export default class AgentCursor {
   async show(kind: AgentHandShowKind | null, el: Element, options: { label?: string | null } = {}): Promise<void> {
     this.acts++;
     await this.hand.show(kind, el, options);
+  }
+
+  // Showing a move: what goes gone round, an arrow to where it goes, that
+  // gone round too — framed or circled alike.
+  async showMove(from: Element, to: Element, options: AgentHandShowMoveOptions = {}): Promise<void> {
+    this.acts++;
+    await this.hand.showMove(from, to, options);
   }
 
   // What the agent is doing, in a few words, beside the hand; none takes it
