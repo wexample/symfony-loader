@@ -37,400 +37,400 @@ fr:
       message: Réessayez dans un instant, et signalez-le si cela se reproduit.
 
 zh:
-  exit: 返回主页
+  exit: 返回首页
   code:
     401:
       title: 请登录
-      message: 此页面仅供已登录用户访问。请登录后再试。
+      message: 此页面仅限已登录用户访问。请登录后重新打开此页面。
     403:
-      title: 您无权打开此页面
-      message: 您的账户没有访问权限。如有需要，请联系管理该应用的人。
+      title: 您无权访问此页面
+      message: 您的账户没有访问权限。如有需要，请向应用程序管理员请求。
     404:
       title: 此页面不存在
-      message: 地址错误，或所指向的内容已被删除。
+      message: 地址错误，或者所指内容已被删除。
     500:
-      title: 出现问题
-      message: 错误已被记录。请稍后再试，如果问题持续，请告知管理该应用的人。
+      title: 发生错误
+      message: 错误已记录。请稍后重试，如果问题持续，请报告。
     default:
       title: 无法显示此页面
-      message: 请稍后再试，如果问题持续，请告知管理该应用的人。
+      message: 请稍后重试，如果问题持续，请报告。
 
 ar:
   exit: 'العودة إلى الصفحة الرئيسية'
   code:
     401:
-      title: 'يرجى تسجيل الدخول'
-      message: 'هذه الصفحة مخصصة للمستخدمين المسجلين. سجل الدخول وافتحها مرة أخرى.'
+      title: 'قم بتسجيل الدخول'
+      message: 'هذه الصفحة مخصصة للأشخاص المتصلين. قم بتسجيل الدخول ثم افتحها مرة أخرى.'
     403:
-      title: 'هذه الصفحة ليست لك لفتحها'
-      message: 'حسابك ليس لديه الوصول إليها. اسأل من يدير التطبيق إذا كنت بحاجة إليها.'
+      title: 'هذه الصفحة غير متاحة لك'
+      message: 'حسابك ليس لديه الوصول إليها. اطلب ذلك من الشخص الذي يدير التطبيق إذا كنت بحاجة إليه.'
     404:
       title: 'هذه الصفحة غير موجودة'
       message: 'العنوان غير صحيح، أو ما كان يشير إليه قد تم حذفه.'
     500:
-      title: 'حدث خطأ ما'
-      message: 'تم تسجيل الخطأ. حاول مرة أخرى بعد لحظة، وقل لمن يدير التطبيق إذا استمر في الحدوث.'
+      title: 'حدث خطأ'
+      message: 'تم تسجيل الخطأ. حاول مرة أخرى بعد قليل، وأبلغ عنه إذا تكرر.'
     default:
       title: 'لا يمكن عرض هذه الصفحة'
-      message: 'حاول مرة أخرى بعد لحظة، وقل لمن يدير التطبيق إذا استمر في الحدوث.'
+      message: 'حاول مرة أخرى بعد قليل، وأبلغ عنه إذا تكرر.'
 
 hi:
-  exit: 'मुख्य पृष्ठ पर वापस जाएँ'
+  exit: 'मुखपृष्ठ पर वापस जाएं'
   code:
     401:
-      title: 'कृपया साइन इन करें'
-      message: 'यह पृष्ठ साइन इन किए गए उपयोगकर्ताओं के लिए है। साइन इन करें और फिर से खोलें।'
+      title: 'लॉग इन करें'
+      message: 'यह पृष्ठ केवल लॉग इन किए गए व्यक्तियों के लिए है। कृपया लॉग इन करें और फिर से खोलें।'
     403:
-      title: 'यह पृष्ठ खोलने के लिए आपका नहीं है'
-      message: 'आपके खाते को इसकी पहुँच नहीं है। यदि आपको इसकी आवश्यकता है, तो उस व्यक्ति से पूछें जो एप्लिकेशन का प्रबंधन करता है।'
+      title: 'यह पृष्ठ आपके लिए खुला नहीं है'
+      message: 'आपका खाता इस तक पहुँच नहीं रखता। यदि आपको इसकी आवश्यकता है, तो कृपया एप्लिकेशन के व्यवस्थापक से अनुरोध करें।'
     404:
-      title: 'यह पृष्ठ अस्तित्व में नहीं है'
-      message: 'पता गलत है, या जिस चीज़ की ओर यह इशारा करता है, उसे हटा दिया गया है।'
+      title: 'यह पृष्ठ मौजूद नहीं है'
+      message: 'पता गलत है, या जिस चीज़ को यह संदर्भित करता है, उसे हटा दिया गया है।'
     500:
-      title: 'कुछ गलत हुआ'
-      message: 'गलती को रिकॉर्ड किया गया है। कृपया कुछ देर में फिर से प्रयास करें, और यदि यह बार-बार हो रहा है तो उस व्यक्ति को बताएं जो एप्लिकेशन का प्रबंधन करता है।'
+      title: 'एक त्रुटि हुई है'
+      message: 'त्रुटि दर्ज की गई है। कृपया थोड़ी देर बाद फिर से प्रयास करें, और यदि यह दोबारा होता है तो इसकी सूचना दें।'
     default:
       title: 'यह पृष्ठ प्रदर्शित नहीं किया जा सकता'
-      message: 'कृपया कुछ देर में फिर से प्रयास करें, और यदि यह बार-बार हो रहा है तो उस व्यक्ति को बताएं जो एप्लिकेशन का प्रबंधन करता है।'
+      message: 'कृपया थोड़ी देर बाद फिर से प्रयास करें, और यदि यह दोबारा होता है तो इसकी सूचना दें।'
 
 he:
   exit: 'חזרה לדף הבית'
   code:
     401:
-      title: 'אנא התחבר'
-      message: 'דף זה מיועד למשתמשים מחוברים. התחבר ופתח אותו שוב.'
+      title: התחבר
+      message: 'דף זה שמור למשתמשים מחוברים. התחבר, ואז פתח אותו שוב.'
     403:
-      title: 'דף זה אינו שלך לפתוח'
-      message: 'לחשבון שלך אין גישה אליו. שאל את מי שמנהל את האפליקציה אם אתה צריך את זה.'
+      title: 'דף זה סגור בפניך'
+      message: 'לחשבון שלך אין גישה אליו. בקש זאת מהאדם שמנהל את האפליקציה אם אתה זקוק לכך.'
     404:
       title: 'דף זה אינו קיים'
-      message: 'הכתובת שגויה, או שהדבר שאליו היא הפנתה הוסר.'
+      message: 'הכתובת שגויה, או מה שהיא ייצגה נמחקה.'
     500:
-      title: 'משהו השתבש'
-      message: 'הטעות נרשמה. נסה שוב בעוד רגע, ואמור למי שמנהל את האפליקציה אם זה קורה שוב.'
+      title: 'אירעה שגיאה'
+      message: 'השגיאה נרשמה. נסה שוב בעוד רגע, ודווח אם זה קורה שוב.'
     default:
-      title: 'דף זה אינו יכול להציג'
-      message: 'נסה שוב בעוד רגע, ואמור למי שמנהל את האפליקציה אם זה קורה שוב.'
+      title: 'דף זה אינו יכול להיפתח'
+      message: 'נסה שוב בעוד רגע, ודווח אם זה קורה שוב.'
 
 fa:
   exit: 'بازگشت به صفحه اصلی'
   code:
     401:
-      title: 'لطفاً وارد شوید'
-      message: 'این صفحه مخصوص کاربران وارد شده است. وارد شوید و دوباره آن را باز کنید.'
+      title: 'وارد شوید'
+      message: 'این صفحه مخصوص افرادی است که وارد شده‌اند. لطفاً وارد شوید و دوباره آن را باز کنید.'
     403:
-      title: 'این صفحه متعلق به شما نیست'
-      message: 'حساب شما به آن دسترسی ندارد. اگر به آن نیاز دارید از کسی که برنامه را مدیریت می‌کند بپرسید.'
+      title: 'این صفحه برای شما باز نیست'
+      message: 'حساب شما به آن دسترسی ندارد. اگر به آن نیاز دارید، از فردی که برنامه را مدیریت می‌کند درخواست کنید.'
     404:
       title: 'این صفحه وجود ندارد'
-      message: 'آدرس اشتباه است، یا چیزی که به آن اشاره می‌کرده حذف شده است.'
+      message: 'آدرس اشتباه است یا آنچه به آن اشاره شده حذف شده است.'
     500:
-      title: 'مشکلی پیش آمده است'
-      message: 'خطا ثبت شده است. کمی بعد دوباره تلاش کنید و اگر این مشکل ادامه داشت به کسی که برنامه را مدیریت می‌کند اطلاع دهید.'
+      title: 'یک خطا رخ داده است'
+      message: 'خطا ثبت شده است. لطفاً در چند لحظه دوباره تلاش کنید و اگر تکرار شد، گزارش دهید.'
     default:
       title: 'این صفحه قابل نمایش نیست'
-      message: 'کمی بعد دوباره تلاش کنید و اگر این مشکل ادامه داشت به کسی که برنامه را مدیریت می‌کند اطلاع دهید.'
+      message: 'لطفاً در چند لحظه دوباره تلاش کنید و اگر تکرار شد، گزارش دهید.'
 
 ur:
-  exit: 'ہوم پیج پر واپس جائیں'
+  exit: 'ہوم پر واپس جائیں'
   code:
     401:
-      title: 'براہ کرم سائن ان کریں'
-      message: 'یہ صفحہ سائن ان شدہ صارفین کے لیے ہے۔ سائن ان کریں اور دوبارہ کھولیں۔'
+      title: 'لاگ ان کریں'
+      message: 'یہ صفحہ صرف لاگ ان شدہ افراد کے لیے مخصوص ہے۔ لاگ ان کریں، پھر دوبارہ کھولیں۔'
     403:
-      title: 'یہ صفحہ آپ کے لیے نہیں ہے'
-      message: 'آپ کے اکاؤنٹ کو اس تک رسائی حاصل نہیں ہے۔ اگر آپ کو ضرورت ہے تو ایپلیکیشن کے منتظم سے پوچھیں۔'
+      title: 'یہ صفحہ آپ کے لیے کھلا نہیں ہے'
+      message: 'آپ کے اکاؤنٹ کو اس تک رسائی حاصل نہیں ہے۔ اگر آپ کو ضرورت ہے تو درخواست کے منتظم سے پوچھیں۔'
     404:
       title: 'یہ صفحہ موجود نہیں ہے'
-      message: 'پتہ غلط ہے، یا جس چیز کی طرف اشارہ کیا گیا تھا وہ ہٹا دی گئی ہے۔'
+      message: 'ایڈریس غلط ہے، یا جس چیز کی یہ نشاندہی کرتا ہے وہ حذف کر دی گئی ہے۔'
     500:
-      title: 'کچھ غلط ہو گیا'
-      message: 'غلطی کو ریکارڈ کر لیا گیا ہے۔ ابھی دوبارہ کوشش کریں، اور اگر یہ دوبارہ ہو تو ایپلیکیشن کے منتظم کو بتائیں۔'
+      title: 'ایک خرابی پیش آئی ہے'
+      message: 'خرابی ریکارڈ کر لی گئی ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں، اور اگر یہ دوبارہ ہو تو اس کی اطلاع دیں۔'
     default:
-      title: 'یہ صفحہ نہیں دکھایا جا سکتا'
-      message: 'ابھی دوبارہ کوشش کریں، اور اگر یہ دوبارہ ہو تو ایپلیکیشن کے منتظم کو بتائیں۔'
+      title: 'یہ صفحہ دکھایا نہیں جا سکتا'
+      message: 'تھوڑی دیر بعد دوبارہ کوشش کریں، اور اگر یہ دوبارہ ہو تو اس کی اطلاع دیں۔'
 
 ja:
-  exit: ホームページに戻る
+  exit: ホームに戻る
   code:
     401:
-      title: サインインしてください
-      message: このページはサインインしたユーザー専用です。サインインして再度開いてください。
+      title: ログインしてください
+      message: このページはログインしているユーザー専用です。ログインしてから、再度開いてください。
     403:
-      title: このページはあなたが開くものではありません
-      message: あなたのアカウントではアクセスできません。必要であればアプリケーションの管理者に確認してください。
+      title: このページは表示できません
+      message: あなたのアカウントではアクセスできません。必要な場合は、アプリケーションの管理者に問い合わせてください。
     404:
       title: このページは存在しません
-      message: アドレスが間違っているか、指し示されているものが削除されました。
+      message: アドレスが誤っているか、指定されたものが削除されています。
     500:
-      title: 何かが問題です
-      message: エラーが記録されました。少し待ってから再試行し、問題が続く場合はアプリケーションの管理者に知らせてください。
+      title: エラーが発生しました
+      message: エラーが記録されました。しばらくしてから再試行し、再発した場合は報告してください。
     default:
-      title: このページは表示できません
-      message: 少し待ってから再試行し、問題が続く場合はアプリケーションの管理者に知らせてください。
+      title: このページを表示できません
+      message: しばらくしてから再試行し、再発した場合は報告してください。
 
 ko:
-  exit: '홈 페이지로 돌아가기'
+  exit: '홈으로 돌아가기'
   code:
     401:
-      title: '로그인 해주세요'
-      message: '이 페이지는 로그인한 사용자만 사용할 수 있습니다. 로그인 후 다시 열어주세요.'
+      title: 로그인
+      message: '이 페이지는 로그인한 사용자만 접근할 수 있습니다. 로그인한 후 다시 열어보세요.'
     403:
-      title: '이 페이지를 열 수 없습니다'
-      message: '귀하의 계정은 이 페이지에 접근할 수 없습니다. 필요하시면 애플리케이션 관리자를 문의하세요.'
+      title: '이 페이지에 접근할 수 없습니다'
+      message: '귀하의 계정은 이 페이지에 접근할 수 없습니다. 필요하신 경우 애플리케이션 관리者에게 요청하세요.'
     404:
       title: '이 페이지는 존재하지 않습니다'
-      message: '주소가 잘못되었거나, 해당 내용이 제거되었습니다.'
+      message: '주소가 잘못되었거나, 해당 항목이 삭제되었습니다.'
     500:
-      title: '문제가 발생했습니다'
-      message: '오류가 기록되었습니다. 잠시 후 다시 시도해 보시고, 계속 문제가 발생하면 애플리케이션 관리자에게 알려주세요.'
+      title: '오류가 발생했습니다'
+      message: '오류가 기록되었습니다. 잠시 후 다시 시도하시고, 재발 시 신고해 주세요.'
     default:
       title: '이 페이지를 표시할 수 없습니다'
-      message: '잠시 후 다시 시도해 보시고, 계속 문제가 발생하면 애플리케이션 관리자에게 알려주세요.'
+      message: '잠시 후 다시 시도하시고, 재발 시 신고해 주세요.'
 
 bn:
-  exit: 'মূল পৃষ্ঠায় ফিরে যান'
+  exit: 'হোম পেজে ফিরে যান'
   code:
     401:
-      title: 'দয়া করে সাইন ইন করুন'
-      message: 'এই পৃষ্ঠা সাইন ইন করা ব্যবহারকারীদের জন্য। সাইন ইন করুন এবং আবার এটি খুলুন।'
+      title: 'লগইন করুন'
+      message: 'এই পৃষ্ঠা শুধু লগইন করা ব্যক্তিদের জন্য। লগইন করুন এবং তারপর আবার এটি খুলুন।'
     403:
-      title: 'এই পৃষ্ঠা আপনার জন্য নয়'
-      message: 'আপনার অ্যাকাউন্টে এর অ্যাক্সেস নেই। যদি আপনাকে এটি প্রয়োজন হয় তবে অ্যাপ্লিকেশনটি পরিচালনা করে এমন ব্যক্তির কাছে জিজ্ঞাসা করুন।'
+      title: 'এই পৃষ্ঠা আপনার জন্য খোলা নেই'
+      message: 'আপনার অ্যাকাউন্টে এখানে প্রবেশ করার অনুমতি নেই। প্রয়োজন হলে অ্যাপ্লিকেশনটি পরিচালনা করা ব্যক্তির কাছে আবেদন করুন।'
     404:
       title: 'এই পৃষ্ঠা বিদ্যমান নেই'
-      message: 'ঠিকানা ভুল, অথবা যা এটি নির্দেশ করেছিল তা মুছে ফেলা হয়েছে।'
+      message: 'ঠিকানা ভুল, অথবা এটি নির্দেশিত বিষয়বস্তু মুছে ফেলা হয়েছে।'
     500:
-      title: 'কিছু ভুল হয়েছে'
-      message: 'ত্রুটিটি রেকর্ড করা হয়েছে। একটু পরে আবার চেষ্টা করুন, এবং যদি এটি ঘটতেই থাকে তবে অ্যাপ্লিকেশনটি পরিচালনা করে এমন ব্যক্তির কাছে জানান।'
+      title: 'একটি ত্রুটি ঘটেছে'
+      message: 'ত্রুটিটি রেকর্ড করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন, এবং যদি এটি পুনরায় ঘটে তবে জানান।'
     default:
-      title: 'এই পৃষ্ঠা দেখানো যাচ্ছে না'
-      message: 'অ sedikit পরে আবার চেষ্টা করুন, এবং যদি এটি ঘটতেই থাকে তবে অ্যাপ্লিকেশনটি পরিচালনা করে এমন ব্যক্তির কাছে জানান।'
+      title: 'এই পৃষ্ঠা প্রদর্শিত হতে পারে না'
+      message: 'কিছুক্ষণ পর আবার চেষ্টা করুন, এবং যদি এটি পুনরায় ঘটে তবে জানান।'
 
 th:
   exit: กลับไปที่หน้าแรก
   code:
     401:
       title: กรุณาเข้าสู่ระบบ
-      message: 'หน้านี้สำหรับผู้ใช้ที่เข้าสู่ระบบแล้ว กรุณาเข้าสู่ระบบแล้วเปิดใหม่อีกครั้ง'
+      message: 'หน้านี้สงวนไว้สำหรับผู้ที่เข้าสู่ระบบแล้ว กรุณาเข้าสู่ระบบแล้วเปิดอีกครั้ง.'
     403:
-      title: หน้านี้ไม่ใช่ของคุณที่จะเปิด
-      message: 'บัญชีของคุณไม่มีสิทธิ์เข้าถึงมัน ถามผู้ที่จัดการแอปพลิเคชันหากคุณต้องการ'
+      title: หน้านี้ไม่สามารถเข้าถึงได้
+      message: 'บัญชีของคุณไม่มีสิทธิ์เข้าถึง หากต้องการ กรุณาขอให้ผู้ดูแลแอปพลิเคชันช่วยเหลือ.'
     404:
       title: หน้านี้ไม่มีอยู่จริง
-      message: 'ที่อยู่ไม่ถูกต้อง หรือสิ่งที่ชี้ไปได้ถูกลบออกแล้ว'
+      message: 'ที่อยู่ไม่ถูกต้อง หรือสิ่งที่มันชี้ไปได้ถูกลบไปแล้ว.'
     500:
-      title: เกิดข้อผิดพลาดบางอย่าง
-      message: 'ข้อผิดพลาดได้ถูกบันทึกไว้ กรุณาลองอีกครั้งในอีกสักครู่ และบอกผู้ที่จัดการแอปพลิเคชันหากมันยังเกิดขึ้นต่อไป'
+      title: เกิดข้อผิดพลาดขึ้น
+      message: 'ข้อผิดพลาดได้ถูกบันทึกแล้ว กรุณาลองใหม่ในอีกสักครู่ และรายงานหากเกิดขึ้นอีกครั้ง.'
     default:
-      title: หน้านี้ไม่สามารถแสดงได้
-      message: 'ลองอีกครั้งในอีกสักครู่ และบอกผู้ที่จัดการแอปพลิเคชันหากมันยังเกิดขึ้นต่อไป.'
+      title: ไม่สามารถแสดงหน้านี้ได้
+      message: 'กรุณาลองใหม่ในอีกสักครู่ และรายงานหากเกิดขึ้นอีกครั้ง.'
 
 de:
-  exit: 'Zur Startseite zurück'
+  exit: 'Zurück zur Startseite'
   code:
     401:
-      title: 'Bitte melden Sie sich an'
-      message: 'Diese Seite ist nur für angemeldete Benutzer. Melden Sie sich an und öffnen Sie sie erneut.'
+      title: 'Bitte einloggen'
+      message: 'Diese Seite ist nur für eingeloggte Benutzer zugänglich. Melden Sie sich an und öffnen Sie sie erneut.'
     403:
-      title: 'Diese Seite gehört Ihnen nicht'
-      message: 'Ihr Konto hat keinen Zugriff darauf. Fragen Sie denjenigen, der die Anwendung verwaltet, wenn Sie es benötigen.'
+      title: 'Zugriff auf diese Seite verweigert'
+      message: 'Ihr Konto hat keinen Zugriff darauf. Fragen Sie die Person, die die Anwendung verwaltet, falls Sie es benötigen.'
     404:
       title: 'Diese Seite existiert nicht'
-      message: 'Die Adresse ist falsch oder der Inhalt wurde entfernt.'
+      message: 'Die Adresse ist falsch oder das, worauf sie verwies, wurde gelöscht.'
     500:
-      title: 'Etwas ist schiefgelaufen'
-      message: 'Der Fehler wurde protokolliert. Versuchen Sie es in einem Moment erneut und informieren Sie denjenigen, der die Anwendung verwaltet, wenn es weiterhin auftritt.'
+      title: 'Ein Fehler ist aufgetreten'
+      message: 'Der Fehler wurde protokolliert. Versuchen Sie es in einem Moment erneut und melden Sie es, wenn es erneut auftritt.'
     default:
       title: 'Diese Seite kann nicht angezeigt werden'
-      message: 'Versuchen Sie es in einem Moment erneut und informieren Sie denjenigen, der die Anwendung verwaltet, wenn es weiterhin auftritt.'
+      message: 'Versuchen Sie es in einem Moment erneut und melden Sie es, wenn es erneut auftritt.'
 
 fi:
-  exit: 'Takaisin etusivulle'
+  exit: 'Palaa etusivulle'
   code:
     401:
-      title: 'Ole hyvä ja kirjaudu sisään'
-      message: 'Tämä sivu on tarkoitettu kirjautuneille käyttäjille. Kirjaudu sisään ja avaa se uudelleen.'
+      title: 'Kirjaudu sisään'
+      message: 'Tämä sivu on vain kirjautuneille käyttäjille. Kirjaudu sisään ja avaa se uudelleen.'
     403:
-      title: 'Tätä sivua ei ole sinun avattavaksi'
-      message: 'Tililläsi ei ole pääsyä siihen. Kysy sovelluksen ylläpitäjältä, jos tarvitset sitä.'
+      title: 'Tälle sivulle ei ole pääsyä'
+      message: 'Tilisi ei pääse tälle sivulle. Kysy henkilöltä, joka hallinnoi sovellusta, jos tarvitset pääsyä.'
     404:
       title: 'Tätä sivua ei ole olemassa'
-      message: 'Osoite on väärä tai siihen viitattu on poistettu.'
+      message: 'Osoite on virheellinen tai se, mitä se tarkoitti, on poistettu.'
     500:
-      title: 'Jokin meni pieleen'
-      message: 'Virhe on kirjattu. Yritä uudelleen hetken kuluttua ja kerro sovelluksen ylläpitäjälle, jos se toistuu.'
+      title: 'Tapahtui virhe'
+      message: 'Virhe on kirjattu. Yritä hetken kuluttua uudelleen ja ilmoita siitä, jos se toistuu.'
     default:
-      title: 'Tätä sivua ei voida näyttää'
-      message: 'Yritä uudelleen hetken kuluttua ja kerro sovelluksen ylläpitäjälle, jos se toistuu.'
+      title: 'Tätä sivua ei voi näyttää'
+      message: 'Yritä hetken kuluttua uudelleen ja ilmoita siitä, jos se toistuu.'
 
 ru:
-  exit: 'Вернуться на главную страницу'
+  exit: 'Вернуться на главную'
   code:
     401:
-      title: 'Пожалуйста, войдите в систему'
-      message: 'Эта страница доступна только для вошедших пользователей. Войдите и откройте её снова.'
+      title: 'Войдите в систему'
+      message: 'Эта страница доступна только для авторизованных пользователей. Войдите в систему и откройте её снова.'
     403:
-      title: 'Эта страница недоступна'
-      message: 'У вашей учетной записи нет доступа к ней. Попросите управляющего приложением, если она вам нужна.'
+      title: 'Эта страница вам недоступна'
+      message: 'У вашей учётной записи нет доступа к ней. Попросите администратора приложения, если она вам нужна.'
     404:
       title: 'Эта страница не существует'
-      message: 'Адрес неверен или то, на что он указывал, было удалено.'
+      message: 'Адрес неверен или ресурс был удалён.'
     500:
-      title: 'Что-то пошло не так'
-      message: 'Ошибка была зафиксирована. Попробуйте снова через мгновение и сообщите управляющему приложением, если это повторится.'
+      title: 'Произошла ошибка'
+      message: 'Ошибка была зафиксирована. Попробуйте ещё раз через некоторое время и сообщите об этом, если ошибка повторится.'
     default:
-      title: 'Эту страницу нельзя отобразить'
-      message: 'Попробуйте снова через мгновение и сообщите управляющему приложением, если это повторится.'
+      title: 'Эта страница не может быть отображена'
+      message: 'Попробуйте ещё раз через некоторое время и сообщите об этом, если ошибка повторится.'
 
 pl:
   exit: 'Powrót do strony głównej'
   code:
     401:
       title: 'Zaloguj się'
-      message: 'Ta strona jest przeznaczona dla zalogowanych użytkowników. Zaloguj się i otwórz ją ponownie.'
+      message: 'Ta strona jest zarezerwowana dla zalogowanych użytkowników. Zaloguj się, a następnie otwórz ją ponownie.'
     403:
-      title: 'Ta strona nie jest do otwarcia przez Ciebie'
-      message: 'Twoje konto nie ma dostępu do tej strony. Zapytaj osobę zarządzającą aplikacją, jeśli jej potrzebujesz.'
+      title: 'Ta strona nie jest dla Ciebie dostępna'
+      message: 'Twoje konto nie ma do niej dostępu. Poproś osobę, która zarządza aplikacją, jeśli tego potrzebujesz.'
     404:
       title: 'Ta strona nie istnieje'
-      message: 'Adres jest nieprawidłowy lub to, do czego prowadził, zostało usunięte.'
+      message: 'Adres jest nieprawidłowy lub to, co on wskazywał, zostało usunięte.'
     500:
-      title: 'Coś poszło nie tak'
-      message: 'Błąd został zapisany. Spróbuj ponownie za chwilę i powiedz osobie zarządzającej aplikacją, jeśli to się powtarza.'
+      title: 'Wystąpił błąd'
+      message: 'Błąd został zapisany. Spróbuj ponownie za chwilę i zgłoś to, jeśli problem się powtórzy.'
     default:
       title: 'Ta strona nie może być wyświetlona'
-      message: 'Spróbuj ponownie za chwilę i powiedz osobie zarządzającej aplikacją, jeśli to się powtarza.'
+      message: 'Spróbuj ponownie za chwilę i zgłoś to, jeśli problem się powtórzy.'
 
 es:
   exit: 'Volver a la página de inicio'
   code:
     401:
-      title: 'Por favor, inicia sesión'
-      message: 'Esta página es solo para usuarios registrados. Inicia sesión y ábrela de nuevo.'
+      title: 'Iniciar sesión'
+      message: 'Esta página está reservada para usuarios conectados. Inicie sesión y luego ábrela de nuevo.'
     403:
-      title: 'Esta página no te pertenece'
-      message: 'Tu cuenta no tiene acceso. Pregunta a quien administre la aplicación si la necesitas.'
+      title: 'Esta página no está disponible para usted'
+      message: 'Su cuenta no tiene acceso. Pídalo a la persona que administra la aplicación si lo necesita.'
     404:
       title: 'Esta página no existe'
-      message: 'La dirección es incorrecta, o lo que apuntaba ha sido eliminado.'
+      message: 'La dirección es incorrecta o lo que designaba ha sido eliminado.'
     500:
-      title: 'Algo salió mal'
-      message: 'El error ha sido registrado. Intenta de nuevo en un momento, y avisa a quien administre la aplicación si sigue ocurriendo.'
+      title: 'Ha ocurrido un error'
+      message: 'El error ha sido registrado. Inténtelo de nuevo en un momento, y repórtelo si vuelve a ocurrir.'
     default:
       title: 'Esta página no se puede mostrar'
-      message: 'Intenta de nuevo en un momento, y avisa a quien administre la aplicación si sigue ocurriendo.'
+      message: 'Inténtelo de nuevo en un momento, y repórtelo si vuelve a ocurrir.'
 
 it:
-  exit: 'Torna alla home page'
+  exit: 'Torna alla home'
   code:
     401:
-      title: 'Accedi per favore'
-      message: 'Questa pagina è riservata agli utenti autenticati. Accedi e aprila di nuovo.'
+      title: Accedi
+      message: 'Questa pagina è riservata agli utenti connessi. Accedi e poi riprova ad aprirla.'
     403:
-      title: 'Questa pagina non è tua da aprire'
-      message: "Il tuo account non ha accesso a questa pagina. Chiedi a chi gestisce l'applicazione se ne hai bisogno."
+      title: 'Accesso negato a questa pagina'
+      message: "Il tuo account non ha accesso a questa pagina. Chiedilo alla persona che gestisce l'applicazione se ne hai bisogno."
     404:
       title: 'Questa pagina non esiste'
-      message: "L'indirizzo è errato o ciò a cui puntava è stato rimosso."
+      message: "L'indirizzo è errato, oppure ciò che indicava è stato rimosso."
     500:
-      title: 'Qualcosa è andato storto'
-      message: "L'errore è stato registrato. Riprova tra un momento e avvisa chi gestisce l'applicazione se continua a verificarsi."
+      title: 'Si è verificato un errore'
+      message: "L'errore è stato registrato. Riprova tra un momento e segnalalo se si ripresenta."
     default:
-      title: 'Questa pagina non può essere mostrata'
-      message: "Riprova tra un momento e avvisa chi gestisce l'applicazione se continua a verificarsi."
+      title: 'Impossibile visualizzare questa pagina'
+      message: 'Riprova tra un momento e segnalalo se si ripresenta.'
 
 pt_BR:
   exit: 'Voltar para a página inicial'
   code:
     401:
-      title: 'Por favor, faça login'
-      message: 'Esta página é para usuários conectados. Faça login e abra novamente.'
+      title: Conecte-se
+      message: 'Esta página é reservada para usuários conectados. Conecte-se e abra-a novamente.'
     403:
-      title: 'Esta página não é sua para abrir'
-      message: 'Sua conta não tem acesso a ela. Pergunte a quem gerencia o aplicativo se você precisar.'
+      title: 'Esta página não está acessível para você'
+      message: 'Sua conta não tem acesso. Pergunte à pessoa que administra o aplicativo se você precisar.'
     404:
       title: 'Esta página não existe'
-      message: 'O endereço está errado ou o que ele apontava foi removido.'
+      message: 'O endereço está incorreto, ou o que ele designava foi removido.'
     500:
-      title: 'Algo deu errado'
-      message: 'O erro foi registrado. Tente novamente em um momento e avise a quem gerencia o aplicativo se continuar acontecendo.'
+      title: 'Ocorreu um erro'
+      message: 'O erro foi registrado. Tente novamente em instantes e relate se isso acontecer novamente.'
     default:
       title: 'Esta página não pode ser exibida'
-      message: 'Tente novamente em um momento e avise a quem gerencia o aplicativo se continuar acontecendo.'
+      message: 'Tente novamente em instantes e relate se isso acontecer novamente.'
 
 tr:
-  exit: 'Ana sayfaya geri dön'
+  exit: 'Ana sayfaya dön'
   code:
     401:
-      title: 'Lütfen oturum açın'
-      message: 'Bu sayfa, oturum açmış kullanıcılar içindir. Oturum açın ve tekrar açmayı deneyin.'
+      title: 'Giriş yapın'
+      message: 'Bu sayfa yalnızca giriş yapanlar için ayrılmıştır. Giriş yapın ve ardından tekrar açın.'
     403:
-      title: 'Bu sayfayı açmaya yetkiniz yok'
-      message: 'Hesabınızın buna erişimi yok. Gerekirse uygulamayı yöneten kişiye danışın.'
+      title: 'Bu sayfaya erişiminiz yok'
+      message: 'Hesabınızın buraya erişimi yok. Gerekirse uygulamanın yöneticisinden isteyin.'
     404:
       title: 'Bu sayfa mevcut değil'
-      message: 'Adres yanlış ya da yönlendirdiği içerik kaldırılmış.'
+      message: 'Adres hatalı veya gösterdiği içerik silinmiş.'
     500:
-      title: 'Bir şeyler yanlış gitti'
-      message: 'Hata kaydedildi. Birazdan tekrar deneyin ve sorun devam ederse uygulamayı yöneten kişiye bildirin.'
+      title: 'Bir hata oluştu'
+      message: 'Hata kaydedildi. Biraz sonra tekrar deneyin ve tekrar ederse bildirin.'
     default:
-      title: 'Bu sayfa gösterilemiyor'
-      message: 'Birazdan tekrar deneyin ve sorun devam ederse uygulamayı yöneten kişiye bildirin.'
+      title: 'Bu sayfa görüntülenemiyor'
+      message: 'Biraz sonra tekrar deneyin ve tekrar ederse bildirin.'
 
 vi:
-  exit: 'Quay lại trang chủ'
+  exit: 'Trở về trang chính'
   code:
     401:
-      title: 'Vui lòng đăng nhập'
-      message: 'Trang này chỉ dành cho người dùng đã đăng nhập. Hãy đăng nhập và mở lại trang.'
+      title: 'Đăng nhập'
+      message: 'Trang này chỉ dành cho người đã đăng nhập. Vui lòng đăng nhập và mở lại trang.'
     403:
-      title: 'Trang này không phải của bạn để mở'
-      message: 'Tài khoản của bạn không có quyền truy cập vào trang này. Hãy hỏi người quản lý ứng dụng nếu bạn cần truy cập.'
+      title: 'Bạn không có quyền truy cập trang này'
+      message: 'Tài khoản của bạn không có quyền truy cập. Hãy hỏi người quản lý ứng dụng nếu bạn cần.'
     404:
       title: 'Trang này không tồn tại'
-      message: 'Địa chỉ không đúng, hoặc nội dung mà nó chỉ đến đã bị xóa.'
+      message: 'Địa chỉ không chính xác, hoặc nội dung đã bị xóa.'
     500:
       title: 'Đã xảy ra lỗi'
-      message: 'Lỗi đã được ghi lại. Hãy thử lại trong giây lát, và thông báo cho người quản lý ứng dụng nếu lỗi vẫn tiếp diễn.'
+      message: 'Lỗi đã được ghi lại. Vui lòng thử lại sau một chút, và báo cáo nếu điều này xảy ra lại.'
     default:
-      title: 'Trang này không thể hiển thị'
-      message: 'Hãy thử lại trong giây lát, và thông báo cho người quản lý ứng dụng nếu lỗi vẫn tiếp diễn.'
+      title: 'Không thể hiển thị trang này'
+      message: 'Vui lòng thử lại sau một chút, và báo cáo nếu điều này xảy ra lại.'
 
 id:
-  exit: 'Kembali ke halaman utama'
+  exit: 'Kembali ke beranda'
   code:
     401:
       title: 'Silakan masuk'
-      message: 'Halaman ini hanya untuk pengguna yang sudah masuk. Masuk dan buka lagi.'
+      message: 'Halaman ini hanya untuk pengguna yang sudah masuk. Silakan masuk, lalu buka lagi halaman ini.'
     403:
-      title: 'Halaman ini bukan milikmu untuk dibuka'
-      message: 'Akunmu tidak memiliki akses ke halaman ini. Tanyakan kepada pengelola aplikasi jika kamu membutuhkannya.'
+      title: 'Halaman ini tidak dapat diakses'
+      message: 'Akun Anda tidak memiliki akses. Tanyakan kepada orang yang mengelola aplikasi jika Anda membutuhkannya.'
     404:
       title: 'Halaman ini tidak ada'
-      message: 'Alamatnya salah, atau konten yang dituju telah dihapus.'
+      message: 'Alamatnya salah, atau apa yang dituju telah dihapus.'
     500:
       title: 'Terjadi kesalahan'
-      message: 'Kesalahan telah dicatat. Coba lagi sebentar, dan beri tahu pengelola aplikasi jika masalah ini terus terjadi.'
+      message: 'Kesalahan telah dicatat. Coba lagi dalam beberapa saat, dan laporkan jika hal ini terulang.'
     default:
       title: 'Halaman ini tidak dapat ditampilkan'
-      message: 'Coba lagi sebentar, dan beri tahu pengelola aplikasi jika masalah ini terus terjadi.'
+      message: 'Coba lagi dalam beberapa saat, dan laporkan jika hal ini terulang.'
 
 nl:
   exit: 'Terug naar de startpagina'
   code:
     401:
-      title: 'Gelieve in te loggen'
-      message: 'Deze pagina is alleen voor ingelogde gebruikers. Log in en open het opnieuw.'
+      title: 'Log in'
+      message: 'Deze pagina is gereserveerd voor ingelogde gebruikers. Log in en open het opnieuw.'
     403:
-      title: 'Deze pagina is niet van jou om te openen'
-      message: 'Je account heeft hier geen toegang toe. Vraag degene die de applicatie beheert als je het nodig hebt.'
+      title: 'Deze pagina is niet voor u toegankelijk'
+      message: 'Uw account heeft hier geen toegang toe. Vraag het aan de persoon die de applicatie beheert als u het nodig heeft.'
     404:
       title: 'Deze pagina bestaat niet'
-      message: 'Het adres is onjuist, of waar het naar verwees is verwijderd.'
+      message: 'Het adres is onjuist, of wat het aanduidde is verwijderd.'
     500:
-      title: 'Er is iets misgegaan'
-      message: 'De fout is geregistreerd. Probeer het over een moment opnieuw, en vertel degene die de applicatie beheert als het blijft gebeuren.'
+      title: 'Er is een fout opgetreden'
+      message: 'De fout is geregistreerd. Probeer het over een moment opnieuw en meld het als het weer gebeurt.'
     default:
       title: 'Deze pagina kan niet worden weergegeven'
-      message: 'Probeer het over een moment opnieuw, en vertel degene die de applicatie beheert als het blijft gebeuren.'
+      message: 'Probeer het over een moment opnieuw en meld het als het weer gebeurt.'

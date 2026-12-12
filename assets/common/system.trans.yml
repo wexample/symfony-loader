@@ -67,7 +67,7 @@ en:
         message: 'Some changes could not be saved. @action:retry(Retry)'
 
 ar:
-  skip_to_main: 'تخطي إلى المحتوى الرئيسي'
+  skip_to_main: 'الانتقال إلى المحتوى الرئيسي'
   date:
     relative:
       now: الآن
@@ -82,38 +82,41 @@ ar:
         week_other: 'منذ %count% أسابيع'
         month_one: 'منذ شهر واحد'
         month_other: 'منذ %count% أشهر'
-        year_one: 'منذ سنة واحدة'
-        year_other: 'منذ %count% سنوات'
+        year_one: 'منذ عام واحد'
+        year_other: 'منذ %count% أعوام'
       future:
-        minute_one: 'بعد دقيقة واحدة'
-        minute_other: 'بعد %count% دقائق'
-        hour_one: 'بعد ساعة واحدة'
-        hour_other: 'بعد %count% ساعات'
-        day_one: 'بعد يوم واحد'
-        day_other: 'بعد %count% أيام'
-        week_one: 'بعد أسبوع واحد'
-        week_other: 'بعد %count% أسابيع'
-        month_one: 'بعد شهر واحد'
-        month_other: 'بعد %count% أشهر'
-        year_one: 'بعد سنة واحدة'
-        year_other: 'بعد %count% سنوات'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
+        minute_one: 'في دقيقة واحدة'
+        minute_other: 'في %count% دقائق'
+        hour_one: 'في ساعة واحدة'
+        hour_other: 'في %count% ساعات'
+        day_one: 'في يوم واحد'
+        day_other: 'في %count% أيام'
+        week_one: 'في أسبوع واحد'
+        week_other: 'في %count% أسابيع'
+        month_one: 'في شهر واحد'
+        month_other: 'في %count% أشهر'
+        year_one: 'في عام واحد'
+        year_other: 'في %count% أعوام'
     week:
-      label: "الأسبوع %week%"
-      range: "الأسبوع %week% · %range%"
+      label: 'الأسبوع %week%'
+      range: 'الأسبوع %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'الوكيل في العمل'
+        stop: إيقاف
     confirm:
       title: تأكيد
     embed:
       confirm:
-        form_leave: 'هل أنت متأكد أنك ترغب في مغادرة هذا النموذج؟'
+        form_leave: 'هل أنت متأكد أنك تريد مغادرة هذا النموذج؟'
     banner:
       connection_offline:
         message: 'الاتصال بالإنترنت غير متوفر.'
       connection_online:
-        message: 'تم استعادة اتصال الإنترنت.'
+        message: 'تم استعادة الاتصال بالإنترنت.'
       live_update_reconnecting:
-        message: 'تم فقد الاتصال الحي. يتم إعادة الاتصال...'
+        message: 'تم فقدان الاتصال المباشر. إعادة الاتصال…'
       live_update_reconnected:
         message: 'تم استعادة الاتصال.'
       pending_writes_saving:
@@ -124,53 +127,56 @@ ar:
         message: 'تعذّر حفظ بعض التغييرات. @action:retry(إعادة المحاولة)'
 
 bn:
-  skip_to_main: 'মুখ্য বিষয়বস্তুতে চলে যান'
+  skip_to_main: 'মূল সামগ্রীতে যান'
   date:
     relative:
-      now: এখনই
+      now: এখন
       past:
-        minute_one: '১ মিনিট আগে'
+        minute_one: '1 মিনিট আগে'
         minute_other: '%count% মিনিট আগে'
-        hour_one: '১ ঘণ্টা আগে'
-        hour_other: '%count% ঘণ্টা আগে'
-        day_one: '১ দিন আগে'
+        hour_one: '1 ঘন্টা আগে'
+        hour_other: '%count% ঘন্টা আগে'
+        day_one: '1 দিন আগে'
         day_other: '%count% দিন আগে'
-        week_one: '১ সপ্তাহ আগে'
+        week_one: '1 সপ্তাহ আগে'
         week_other: '%count% সপ্তাহ আগে'
-        month_one: '১ মাস আগে'
+        month_one: '1 মাস আগে'
         month_other: '%count% মাস আগে'
-        year_one: '১ বছর আগে'
+        year_one: '1 বছর আগে'
         year_other: '%count% বছর আগে'
       future:
-        minute_one: '১ মিনিটের মধ্যে'
+        minute_one: '1 মিনিটের মধ্যে'
         minute_other: '%count% মিনিটের মধ্যে'
-        hour_one: '১ ঘণ্টার মধ্যে'
-        hour_other: '%count% ঘণ্টার মধ্যে'
-        day_one: '১ দিনের মধ্যে'
+        hour_one: '1 ঘন্টা পরে'
+        hour_other: '%count% ঘন্টা পরে'
+        day_one: '1 দিনের মধ্যে'
         day_other: '%count% দিনের মধ্যে'
-        week_one: '১ সপ্তাহের মধ্যে'
+        week_one: '1 সপ্তাহের মধ্যে'
         week_other: '%count% সপ্তাহের মধ্যে'
-        month_one: '১ মাসের মধ্যে'
+        month_one: '1 মাসের মধ্যে'
         month_other: '%count% মাসের মধ্যে'
-        year_one: '১ বছরের মধ্যে'
+        year_one: '1 বছরের মধ্যে'
         year_other: '%count% বছরের মধ্যে'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "সপ্তাহ %week%"
-      range: "সপ্তাহ %week% · %range%"
+      label: 'সপ্তাহ %week%'
+      range: 'সপ্তাহ %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'এজেন্ট কাজ করছে'
+        stop: 'বিরতি দিন'
     confirm:
       title: নিশ্চিতকরণ
     embed:
       confirm:
-        form_leave: 'আপনি কি সত্যিই এই ফর্মটি ছাড়তে চান?'
+        form_leave: 'আপনি কি সত্যিই এই ফর্মটি ছেড়ে যেতে চান?'
     banner:
       connection_offline:
         message: 'ইন্টারনেট সংযোগ অপ্রাপ্য।'
       connection_online:
         message: 'ইন্টারনেট সংযোগ পুনরুদ্ধার হয়েছে।'
       live_update_reconnecting:
-        message: 'লাইভ সংযোগ হারানো হয়েছে। পুনরায় সংযোগ করা হচ্ছে...'
+        message: 'লাইভ সংযোগ হারিয়ে গেছে। পুনঃসংযোগ হচ্ছে...'
       live_update_reconnected:
         message: 'সংযোগ পুনরুদ্ধার হয়েছে।'
       pending_writes_saving:
@@ -186,10 +192,10 @@ de:
     relative:
       now: 'Gerade eben'
       past:
-        minute_one: 'Vor 1 Min.'
-        minute_other: 'Vor %count% Min.'
-        hour_one: 'Vor 1 Std.'
-        hour_other: 'Vor %count% Std.'
+        minute_one: 'Vor 1 Min'
+        minute_other: 'Vor %count% Min'
+        hour_one: 'Vor 1 Std'
+        hour_other: 'Vor %count% Std'
         day_one: 'Vor 1 Tag'
         day_other: 'Vor %count% Tagen'
         week_one: 'Vor 1 Woche'
@@ -199,23 +205,26 @@ de:
         year_one: 'Vor 1 Jahr'
         year_other: 'Vor %count% Jahren'
       future:
-        minute_one: 'in 1 Min.'
-        minute_other: 'in %count% Min.'
-        hour_one: 'in 1 Std.'
-        hour_other: 'in %count% Std.'
-        day_one: 'in 1 Tag'
-        day_other: 'in %count% Tagen'
-        week_one: 'in 1 Woche'
-        week_other: 'in %count% Wochen'
-        month_one: 'in 1 Monat'
-        month_other: 'in %count% Monaten'
-        year_one: 'in 1 Jahr'
-        year_other: 'in %count% Jahren'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
+        minute_one: 'In 1 Min'
+        minute_other: 'In %count% Min'
+        hour_one: 'In 1 Std'
+        hour_other: 'In %count% Std'
+        day_one: 'In 1 Tag'
+        day_other: 'In %count% Tagen'
+        week_one: 'In 1 Woche'
+        week_other: 'In %count% Wochen'
+        month_one: 'In 1 Monat'
+        month_other: 'In %count% Monaten'
+        year_one: 'In 1 Jahr'
+        year_other: 'In %count% Jahren'
     week:
-      label: "Woche %week%"
-      range: "Woche %week% · %range%"
+      label: 'Woche %week%'
+      range: 'Woche %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agent im Einsatz'
+        stop: Stoppen
     confirm:
       title: Bestätigung
     embed:
@@ -223,11 +232,11 @@ de:
         form_leave: 'Sind Sie sicher, dass Sie dieses Formular verlassen möchten?'
     banner:
       connection_offline:
-        message: 'Internetverbindung ist nicht verfügbar.'
+        message: 'Die Internetverbindung ist nicht verfügbar.'
       connection_online:
         message: 'Internetverbindung wiederhergestellt.'
       live_update_reconnecting:
-        message: 'Live-Verbindung verloren. Versuche erneut zu verbinden...'
+        message: 'Live-Verbindung verloren. Wiederverbindung…'
       live_update_reconnected:
         message: 'Verbindung wiederhergestellt.'
       pending_writes_saving:
@@ -243,18 +252,18 @@ es:
     relative:
       now: 'Ahora mismo'
       past:
-        minute_one: 'hace 1 min'
-        minute_other: 'hace %count% min'
-        hour_one: 'hace 1 h'
-        hour_other: 'hace %count% h'
-        day_one: 'hace 1 día'
-        day_other: 'hace %count% días'
-        week_one: 'hace 1 semana'
-        week_other: 'hace %count% semanas'
-        month_one: 'hace 1 mes'
-        month_other: 'hace %count% meses'
-        year_one: 'hace 1 año'
-        year_other: 'hace %count% años'
+        minute_one: 'Hace 1 min'
+        minute_other: 'Hace %count% min'
+        hour_one: 'Hace 1 h'
+        hour_other: 'Hace %count% h'
+        day_one: 'Hace 1 día'
+        day_other: 'Hace %count% días'
+        week_one: 'Hace 1 semana'
+        week_other: 'Hace %count% semanas'
+        month_one: 'Hace 1 mes'
+        month_other: 'Hace %count% meses'
+        year_one: 'Hace 1 año'
+        year_other: 'Hace %count% años'
       future:
         minute_one: 'en 1 min'
         minute_other: 'en %count% min'
@@ -268,37 +277,40 @@ es:
         month_other: 'en %count% meses'
         year_one: 'en 1 año'
         year_other: 'en %count% años'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Semana %week%"
-      range: "Semana %week% · %range%"
+      label: 'Semana %week%'
+      range: 'Semana %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agente trabajando'
+        stop: Detener
     confirm:
       title: Confirmación
     embed:
       confirm:
-        form_leave: '¿Está seguro de que desea abandonar este formulario?'
+        form_leave: '¿Está seguro de que desea salir de este formulario?'
     banner:
       connection_offline:
         message: 'La conexión a Internet no está disponible.'
       connection_online:
-        message: 'Conexión a Internet restaurada.'
+        message: 'Conexión a Internet restablecida.'
       live_update_reconnecting:
-        message: 'Conexión en vivo perdida. Reconectando...'
+        message: 'Conexión en vivo perdida. Reconectando…'
       live_update_reconnected:
-        message: 'Conexión restaurada.'
+        message: 'Conexión restablecida.'
       pending_writes_saving:
-        message: 'Guardando…'
+        message: Guardando…
       pending_writes_saved:
         message: 'Todos los cambios se han guardado.'
       pending_writes_failed:
         message: 'No se han podido guardar algunos cambios. @action:retry(Reintentar)'
 
 fa:
-  skip_to_main: 'پرش به محتوای اصلی'
+  skip_to_main: 'به محتوای اصلی بروید'
   date:
     relative:
-      now: 'همین حالا'
+      now: 'لحظه‌ای پیش'
       past:
         minute_one: '1 دقیقه پیش'
         minute_other: '%count% دقیقه پیش'
@@ -325,11 +337,14 @@ fa:
         month_other: 'در %count% ماه'
         year_one: 'در 1 سال'
         year_other: 'در %count% سال'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "هفتهٔ %week%"
-      range: "هفتهٔ %week% · %range%"
+      label: 'هفتهٔ %week%'
+      range: 'هفتهٔ %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'عامل در حال کار'
+        stop: 'متوقف کردن'
     confirm:
       title: تأیید
     embed:
@@ -341,7 +356,7 @@ fa:
       connection_online:
         message: 'اتصال اینترنت برقرار شد.'
       live_update_reconnecting:
-        message: 'اتصال زنده قطع شده است. در حال اتصال مجدد...'
+        message: 'اتصال زنده قطع شده است. در حال reconnect...'
       live_update_reconnected:
         message: 'اتصال برقرار شد.'
       pending_writes_saving:
@@ -355,7 +370,7 @@ fi:
   skip_to_main: 'Siirry pääsisältöön'
   date:
     relative:
-      now: 'Juuri nyt'
+      now: Heti
       past:
         minute_one: '1 min sitten'
         minute_other: '%count% min sitten'
@@ -374,19 +389,22 @@ fi:
         minute_other: '%count% min kuluttua'
         hour_one: '1 h kuluttua'
         hour_other: '%count% h kuluttua'
-        day_one: '1 päivä kuluttua'
+        day_one: '1 päivän kuluttua'
         day_other: '%count% päivää kuluttua'
-        week_one: '1 viikko kuluttua'
+        week_one: '1 viikon kuluttua'
         week_other: '%count% viikkoa kuluttua'
-        month_one: '1 kuukausi kuluttua'
+        month_one: '1 kuukauden kuluttua'
         month_other: '%count% kuukautta kuluttua'
-        year_one: '1 vuosi kuluttua'
+        year_one: '1 vuoden kuluttua'
         year_other: '%count% vuotta kuluttua'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Viikko %week%"
-      range: "Viikko %week% · %range%"
+      label: 'Viikko %week%'
+      range: 'Viikko %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agentti työskentelee'
+        stop: Lopeta
     confirm:
       title: Vahvistus
     embed:
@@ -398,11 +416,11 @@ fi:
       connection_online:
         message: 'Internet-yhteys palautettu.'
       live_update_reconnecting:
-        message: 'Reaaliaikayhteys katkaistu. Yhdistetään uudelleen...'
+        message: 'Live-yhteys katkaistu. Yhdistetään uudelleen…'
       live_update_reconnected:
         message: 'Yhteys palautettu.'
       pending_writes_saving:
-        message: 'Tallennetaan…'
+        message: Tallennetaan…
       pending_writes_saved:
         message: 'Kaikki muutokset tallennettu.'
       pending_writes_failed:
@@ -470,57 +488,60 @@ fr:
         message: 'Certaines modifications n''ont pas pu être enregistrées. @action:retry(Réessayer)'
 
 he:
-  skip_to_main: 'דלג לתוכן העיקרי'
+  skip_to_main: 'דלג לתוכן הראשי'
   date:
     relative:
-      now: עכשיו
+      now: 'רגע זה'
       past:
-        minute_one: 'לפני דקה'
+        minute_one: 'לפני דקה אחת'
         minute_other: 'לפני %count% דקות'
-        hour_one: 'לפני שעה'
+        hour_one: 'לפני שעה אחת'
         hour_other: 'לפני %count% שעות'
-        day_one: 'לפני יום'
+        day_one: 'לפני יום אחד'
         day_other: 'לפני %count% ימים'
-        week_one: 'לפני שבוע'
+        week_one: 'לפני שבוע אחד'
         week_other: 'לפני %count% שבועות'
-        month_one: 'לפני חודש'
+        month_one: 'לפני חודש אחד'
         month_other: 'לפני %count% חודשים'
-        year_one: 'לפני שנה'
+        year_one: 'לפני שנה אחת'
         year_other: 'לפני %count% שנים'
       future:
-        minute_one: 'בעוד דקה'
+        minute_one: 'בעוד דקה אחת'
         minute_other: 'בעוד %count% דקות'
-        hour_one: 'בעוד שעה'
+        hour_one: 'בעוד שעה אחת'
         hour_other: 'בעוד %count% שעות'
-        day_one: 'בעוד יום'
+        day_one: 'בעוד יום אחד'
         day_other: 'בעוד %count% ימים'
-        week_one: 'בעוד שבוע'
+        week_one: 'בעוד שבוע אחד'
         week_other: 'בעוד %count% שבועות'
-        month_one: 'בעוד חודש'
+        month_one: 'בעוד חודש אחד'
         month_other: 'בעוד %count% חודשים'
-        year_one: 'בעוד שנה'
+        year_one: 'בעוד שנה אחת'
         year_other: 'בעוד %count% שנים'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "שבוע %week%"
-      range: "שבוע %week% · %range%"
+      label: 'שבוע %week%'
+      range: 'שבוע %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'סוכן בעבודה'
+        stop: עצור
     confirm:
       title: אישור
     embed:
       confirm:
-        form_leave: 'האם אתה בטוח שברצונך לעזוב את הטופס הזה?'
+        form_leave: 'אתה בטוח שאתה רוצה לעזוב את הטופס הזה?'
     banner:
       connection_offline:
-        message: 'אין חיבור לאינטרנט.'
+        message: 'חיבור האינטרנט אינו זמין.'
       connection_online:
         message: 'חיבור האינטרנט שוחזר.'
       live_update_reconnecting:
-        message: 'החיבור חי אבד. מתחבר מחדש...'
+        message: 'חיבור חי אבד. מתבצעת חיבור מחדש…'
       live_update_reconnected:
         message: 'החיבור שוחזר.'
       pending_writes_saving:
-        message: 'שומר…'
+        message: שומר…
       pending_writes_saved:
         message: 'כל השינויים נשמרו.'
       pending_writes_failed:
@@ -540,7 +561,7 @@ hi:
         day_other: '%count% दिन पहले'
         week_one: '1 सप्ताह पहले'
         week_other: '%count% सप्ताह पहले'
-        month_one: '1 माह पहले'
+        month_one: '1 महीने पहले'
         month_other: '%count% महीने पहले'
         year_one: '1 वर्ष पहले'
         year_other: '%count% वर्ष पहले'
@@ -557,25 +578,28 @@ hi:
         month_other: '%count% महीने में'
         year_one: '1 वर्ष में'
         year_other: '%count% वर्ष में'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "सप्ताह %week%"
-      range: "सप्ताह %week% · %range%"
+      label: 'सप्ताह %week%'
+      range: 'सप्ताह %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'एजेंट काम कर रहा है'
+        stop: रोकें
     confirm:
       title: पुष्टि
     embed:
       confirm:
-        form_leave: 'क्या आप सच में इस फॉर्म को छोड़ना चाहते हैं?'
+        form_leave: 'क्या आप इस फ़ॉर्म से बाहर निकलना चाहते हैं?'
     banner:
       connection_offline:
-        message: 'इंटरनेट कनेक्शन उपलब्ध नहीं है।'
+        message: 'इंटरनेट कनेक्शन अनुपलब्ध है।'
       connection_online:
-        message: 'इंटरनेट कनेक्शन बहाल हो गया है।'
+        message: 'इंटरनेट कनेक्शन पुनर्स्थापित हो गया है।'
       live_update_reconnecting:
-        message: 'सीधा कनेक्शन खो गया। पुनः कनेक्ट हो रहा है...'
+        message: 'लाइव कनेक्शन खो गया। पुनः कनेक्ट हो रहा है…'
       live_update_reconnected:
-        message: 'कनेक्शन बहाल हो गया।'
+        message: 'कनेक्शन पुनर्स्थापित हो गया।'
       pending_writes_saving:
         message: 'सहेजा जा रहा है…'
       pending_writes_saved:
@@ -584,13 +608,13 @@ hi:
         message: 'कुछ बदलाव सहेजे नहीं जा सके। @action:retry(फिर से प्रयास करें)'
 
 id:
-  skip_to_main: 'Lanjutkan ke konten utama'
+  skip_to_main: 'Lewati ke konten utama'
   date:
     relative:
-      now: 'Baru saja'
+      now: Sekarang
       past:
-        minute_one: '1 menit yang lalu'
-        minute_other: '%count% menit yang lalu'
+        minute_one: '1 mnt yang lalu'
+        minute_other: '%count% mnt yang lalu'
         hour_one: '1 jam yang lalu'
         hour_other: '%count% jam yang lalu'
         day_one: '1 hari yang lalu'
@@ -602,8 +626,8 @@ id:
         year_one: '1 tahun yang lalu'
         year_other: '%count% tahun yang lalu'
       future:
-        minute_one: 'dalam 1 menit'
-        minute_other: 'dalam %count% menit'
+        minute_one: 'dalam 1 mnt'
+        minute_other: 'dalam %count% mnt'
         hour_one: 'dalam 1 jam'
         hour_other: 'dalam %count% jam'
         day_one: 'dalam 1 hari'
@@ -614,27 +638,30 @@ id:
         month_other: 'dalam %count% bulan'
         year_one: 'dalam 1 tahun'
         year_other: 'dalam %count% tahun'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Minggu %week%"
-      range: "Minggu %week% · %range%"
+      label: 'Minggu %week%'
+      range: 'Minggu %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agen sedang bekerja'
+        stop: Hentikan
     confirm:
       title: Konfirmasi
     embed:
       confirm:
-        form_leave: 'Apakah Anda yakin ingin meninggalkan formulir ini?'
+        form_leave: 'Anda yakin ingin meninggalkan formulir ini?'
     banner:
       connection_offline:
-        message: 'Koneksi internet tidak tersedia.'
+        message: 'Koneksi Internet tidak tersedia.'
       connection_online:
-        message: 'Koneksi internet telah pulih.'
+        message: 'Koneksi Internet pulih.'
       live_update_reconnecting:
-        message: 'Koneksi langsung terputus. Menghubungkan kembali...'
+        message: 'Koneksi langsung terputus. Menghubungkan kembali…'
       live_update_reconnected:
-        message: 'Koneksi telah dipulihkan.'
+        message: 'Koneksi pulih.'
       pending_writes_saving:
-        message: 'Menyimpan…'
+        message: Menyimpan…
       pending_writes_saved:
         message: 'Semua perubahan tersimpan.'
       pending_writes_failed:
@@ -659,23 +686,26 @@ it:
         year_one: '1 anno fa'
         year_other: '%count% anni fa'
       future:
-        minute_one: 'tra 1 min'
-        minute_other: 'tra %count% min'
-        hour_one: 'tra 1 h'
-        hour_other: 'tra %count% h'
-        day_one: 'tra 1 giorno'
-        day_other: 'tra %count% giorni'
-        week_one: 'tra 1 settimana'
-        week_other: 'tra %count% settimane'
-        month_one: 'tra 1 mese'
-        month_other: 'tra %count% mesi'
-        year_one: 'tra 1 anno'
-        year_other: 'tra %count% anni'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
+        minute_one: 'fra 1 min'
+        minute_other: 'fra %count% min'
+        hour_one: 'fra 1 h'
+        hour_other: 'fra %count% h'
+        day_one: 'fra 1 giorno'
+        day_other: 'fra %count% giorni'
+        week_one: 'fra 1 settimana'
+        week_other: 'fra %count% settimane'
+        month_one: 'fra 1 mese'
+        month_other: 'fra %count% mesi'
+        year_one: 'fra 1 anno'
+        year_other: 'fra %count% anni'
     week:
-      label: "Settimana %week%"
-      range: "Settimana %week% · %range%"
+      label: 'Settimana %week%'
+      range: 'Settimana %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agente al lavoro'
+        stop: Fermare
     confirm:
       title: Conferma
     embed:
@@ -683,22 +713,22 @@ it:
         form_leave: 'Sei sicuro di voler lasciare questo modulo?'
     banner:
       connection_offline:
-        message: 'Connessione internet non disponibile.'
+        message: 'La connessione Internet non è disponibile.'
       connection_online:
-        message: 'Connessione internet ripristinata.'
+        message: 'Connessione Internet ripristinata.'
       live_update_reconnecting:
-        message: 'Connessione live persa. Riconnessione...'
+        message: 'Connessione live persa. Riconnessione…'
       live_update_reconnected:
         message: 'Connessione ripristinata.'
       pending_writes_saving:
-        message: 'Salvataggio…'
+        message: Salvataggio…
       pending_writes_saved:
         message: 'Tutte le modifiche sono state salvate.'
       pending_writes_failed:
         message: 'Alcune modifiche non sono state salvate. @action:retry(Riprova)'
 
 ja:
-  skip_to_main: メインコンテンツにスキップ
+  skip_to_main: メインコンテンツに移動
   date:
     relative:
       now: たった今
@@ -728,34 +758,37 @@ ja:
         month_other: '%count% ヶ月後'
         year_one: '1 年後'
         year_other: '%count% 年後'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "第%week%週"
-      range: "第%week%週 · %range%"
+      label: 第%week%週
+      range: '第%week%週 · %range%'
   frontend:
+    agent:
+      presence:
+        working: 稼働中のエージェント
+        stop: 停止
     confirm:
       title: 確認
     embed:
       confirm:
-        form_leave: このフォームを離れてもいいですか？
+        form_leave: このフォームを離れてもよろしいですか？
     banner:
       connection_offline:
         message: インターネット接続が利用できません。
       connection_online:
         message: インターネット接続が復旧しました。
       live_update_reconnecting:
-        message: ライブ接続が失われました。再接続中...
+        message: ライブ接続が失われました。再接続中…
       live_update_reconnected:
         message: 接続が復旧しました。
       pending_writes_saving:
-        message: '保存中…'
+        message: 保存中…
       pending_writes_saved:
-        message: 'すべての変更を保存しました。'
+        message: すべての変更を保存しました。
       pending_writes_failed:
         message: '一部の変更を保存できませんでした。@action:retry(再試行)'
 
 ko:
-  skip_to_main: '주 내용으로 건너뛰기'
+  skip_to_main: '주요 콘텐츠로 건너뛰기'
   date:
     relative:
       now: 방금
@@ -785,11 +818,14 @@ ko:
         month_other: '%count%개월 후'
         year_one: '1년 후'
         year_other: '%count%년 후'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "%week%주차"
-      range: "%week%주차 · %range%"
+      label: '%week%주차'
+      range: '%week%주차 · %range%'
   frontend:
+    agent:
+      presence:
+        working: '작업 중인 에이전트'
+        stop: 중지
     confirm:
       title: 확인
     embed:
@@ -797,11 +833,11 @@ ko:
         form_leave: '이 양식을 정말로 떠나시겠습니까?'
     banner:
       connection_offline:
-        message: '인터넷 연결을 사용할 수 없습니다.'
+        message: '인터넷 연결이 불가능합니다.'
       connection_online:
         message: '인터넷 연결이 복구되었습니다.'
       live_update_reconnecting:
-        message: '실시간 연결이 끊어졌습니다. 재연결 중...'
+        message: '실시간 연결이 끊겼습니다. 재연결 중…'
       live_update_reconnected:
         message: '연결이 복구되었습니다.'
       pending_writes_saving:
@@ -815,7 +851,7 @@ nl:
   skip_to_main: 'Overslaan naar de hoofdinhoud'
   date:
     relative:
-      now: Zojuist
+      now: 'Net nu'
       past:
         minute_one: '1 min geleden'
         minute_other: '%count% min geleden'
@@ -828,7 +864,7 @@ nl:
         month_one: '1 maand geleden'
         month_other: '%count% maanden geleden'
         year_one: '1 jaar geleden'
-        year_other: '%count% jaren geleden'
+        year_other: '%count% jaar geleden'
       future:
         minute_one: 'over 1 min'
         minute_other: 'over %count% min'
@@ -841,38 +877,41 @@ nl:
         month_one: 'over 1 maand'
         month_other: 'over %count% maanden'
         year_one: 'over 1 jaar'
-        year_other: 'over %count% jaren'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
+        year_other: 'over %count% jaar'
     week:
-      label: "Week %week%"
-      range: "Week %week% · %range%"
+      label: 'Week %week%'
+      range: 'Week %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agent aan het werk'
+        stop: Stoppen
     confirm:
       title: Bevestiging
     embed:
       confirm:
-        form_leave: 'Weet je zeker dat je dit formulier wilt verlaten?'
+        form_leave: 'Weet u zeker dat u dit formulier wilt verlaten?'
     banner:
       connection_offline:
-        message: 'Internetverbinding is niet beschikbaar.'
+        message: 'De internetverbinding is niet beschikbaar.'
       connection_online:
         message: 'Internetverbinding hersteld.'
       live_update_reconnecting:
-        message: 'Liveverbinding verloren. Herverbinden...'
+        message: 'Live verbinding verloren. Herverbinden…'
       live_update_reconnected:
         message: 'Verbinding hersteld.'
       pending_writes_saving:
-        message: 'Opslaan…'
+        message: Opslaan…
       pending_writes_saved:
         message: 'Alle wijzigingen zijn opgeslagen.'
       pending_writes_failed:
         message: 'Sommige wijzigingen konden niet worden opgeslagen. @action:retry(Opnieuw proberen)'
 
 pl:
-  skip_to_main: 'Przejdź do głównej treści'
+  skip_to_main: 'Przejdź do treści głównej'
   date:
     relative:
-      now: 'Właśnie teraz'
+      now: Teraz
       past:
         minute_one: '1 min temu'
         minute_other: '%count% min temu'
@@ -899,11 +938,14 @@ pl:
         month_other: 'za %count% miesięcy'
         year_one: 'za 1 rok'
         year_other: 'za %count% lat'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Tydzień %week%"
-      range: "Tydzień %week% · %range%"
+      label: 'Tydzień %week%'
+      range: 'Tydzień %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agent w pracy'
+        stop: Zatrzymaj
     confirm:
       title: Potwierdzenie
     embed:
@@ -911,15 +953,15 @@ pl:
         form_leave: 'Czy na pewno chcesz opuścić ten formularz?'
     banner:
       connection_offline:
-        message: 'Brak połączenia z internetem.'
+        message: 'Połączenie internetowe jest niedostępne.'
       connection_online:
-        message: 'Połączenie z internetem przywrócone.'
+        message: 'Połączenie internetowe przywrócone.'
       live_update_reconnecting:
-        message: 'Utracono połączenie na żywo. Próba ponownego połączenia...'
+        message: 'Połączenie na żywo zostało utracone. Łączenie ponownie…'
       live_update_reconnected:
-        message: 'Połączenie przywrócone.'
+        message: 'Połączenie zostało przywrócone.'
       pending_writes_saving:
-        message: 'Zapisywanie…'
+        message: Zapisywanie…
       pending_writes_saved:
         message: 'Wszystkie zmiany zostały zapisane.'
       pending_writes_failed:
@@ -929,7 +971,7 @@ pt_BR:
   skip_to_main: 'Ir para o conteúdo principal'
   date:
     relative:
-      now: 'Agora há pouco'
+      now: 'Agora mesmo'
       past:
         minute_one: 'Há 1 min'
         minute_other: 'Há %count% min'
@@ -956,11 +998,14 @@ pt_BR:
         month_other: 'em %count% meses'
         year_one: 'em 1 ano'
         year_other: 'em %count% anos'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Semana %week%"
-      range: "Semana %week% · %range%"
+      label: 'Semana %week%'
+      range: 'Semana %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Agente trabalhando'
+        stop: Parar
     confirm:
       title: Confirmação
     embed:
@@ -968,15 +1013,15 @@ pt_BR:
         form_leave: 'Você tem certeza de que deseja sair deste formulário?'
     banner:
       connection_offline:
-        message: 'Conexão com a Internet indisponível.'
+        message: 'A conexão com a Internet está indisponível.'
       connection_online:
-        message: 'Conexão com a Internet restaurada.'
+        message: 'Conexão com a Internet restabelecida.'
       live_update_reconnecting:
-        message: 'Conexão ao vivo perdida. Reconectando...'
+        message: 'Conexão ao vivo perdida. Reconectando…'
       live_update_reconnected:
-        message: 'Conexão restaurada.'
+        message: 'Conexão restabelecida.'
       pending_writes_saving:
-        message: 'Salvando…'
+        message: Salvando…
       pending_writes_saved:
         message: 'Todas as alterações foram salvas.'
       pending_writes_failed:
@@ -988,10 +1033,10 @@ ru:
     relative:
       now: 'Только что'
       past:
-        minute_one: '1 мин назад'
-        minute_other: '%count% мин назад'
-        hour_one: '1 ч назад'
-        hour_other: '%count% ч назад'
+        minute_one: '1 минута назад'
+        minute_other: '%count% минут назад'
+        hour_one: '1 час назад'
+        hour_other: '%count% часов назад'
         day_one: '1 день назад'
         day_other: '%count% дней назад'
         week_one: '1 неделя назад'
@@ -1001,10 +1046,10 @@ ru:
         year_one: '1 год назад'
         year_other: '%count% лет назад'
       future:
-        minute_one: 'через 1 мин'
-        minute_other: 'через %count% мин'
-        hour_one: 'через 1 ч'
-        hour_other: 'через %count% ч'
+        minute_one: 'через 1 минуту'
+        minute_other: 'через %count% минут'
+        hour_one: 'через 1 час'
+        hour_other: 'через %count% часов'
         day_one: 'через 1 день'
         day_other: 'через %count% дней'
         week_one: 'через 1 неделю'
@@ -1013,11 +1058,14 @@ ru:
         month_other: 'через %count% месяцев'
         year_one: 'через 1 год'
         year_other: 'через %count% лет'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Неделя %week%"
-      range: "Неделя %week% · %range%"
+      label: 'Неделя %week%'
+      range: 'Неделя %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Агент на работе'
+        stop: Остановить
     confirm:
       title: Подтверждение
     embed:
@@ -1025,15 +1073,15 @@ ru:
         form_leave: 'Вы уверены, что хотите покинуть эту форму?'
     banner:
       connection_offline:
-        message: 'Нет интернет-соединения.'
+        message: 'Подключение к Интернету недоступно.'
       connection_online:
-        message: 'Соединение с интернетом восстановлено.'
+        message: 'Подключение к Интернету восстановлено.'
       live_update_reconnecting:
-        message: 'Потеряно живое соединение. Повторное подключение...'
+        message: 'Потеряно живое подключение. Повторное подключение…'
       live_update_reconnected:
-        message: 'Соединение восстановлено.'
+        message: 'Подключение восстановлено.'
       pending_writes_saving:
-        message: 'Сохранение…'
+        message: Сохранение…
       pending_writes_saved:
         message: 'Все изменения сохранены.'
       pending_writes_failed:
@@ -1043,69 +1091,72 @@ th:
   skip_to_main: ข้ามไปยังเนื้อหาหลัก
   date:
     relative:
-      now: เมื่อสักครู่นี้
+      now: เมื่อสักครู่
       past:
         minute_one: 'เมื่อ 1 นาทีที่แล้ว'
-        minute_other: 'เมื่อ%count% นาทีที่แล้ว'
+        minute_other: 'เมื่อ %count% นาทีที่แล้ว'
         hour_one: 'เมื่อ 1 ชั่วโมงที่แล้ว'
-        hour_other: 'เมื่อ%count% ชั่วโมงที่แล้ว'
+        hour_other: 'เมื่อ %count% ชั่วโมงที่แล้ว'
         day_one: 'เมื่อ 1 วันที่แล้ว'
-        day_other: 'เมื่อ%count% วันที่แล้ว'
+        day_other: 'เมื่อ %count% วันที่แล้ว'
         week_one: 'เมื่อ 1 สัปดาห์ที่แล้ว'
-        week_other: 'เมื่อ%count% สัปดาห์ที่แล้ว'
+        week_other: 'เมื่อ %count% สัปดาห์ที่แล้ว'
         month_one: 'เมื่อ 1 เดือนที่แล้ว'
-        month_other: 'เมื่อ%count% เดือนที่แล้ว'
+        month_other: 'เมื่อ %count% เดือนที่แล้ว'
         year_one: 'เมื่อ 1 ปีที่แล้ว'
-        year_other: 'เมื่อ%count% ปีที่แล้ว'
+        year_other: 'เมื่อ %count% ปีที่แล้ว'
       future:
-        minute_one: 'ใน 1 นาที'
-        minute_other: 'ใน%count% นาที'
-        hour_one: 'ใน 1 ชั่วโมง'
-        hour_other: 'ใน%count% ชั่วโมง'
-        day_one: 'ใน 1 วัน'
-        day_other: 'ใน%count% วัน'
-        week_one: 'ใน 1 สัปดาห์'
-        week_other: 'ใน%count% สัปดาห์'
-        month_one: 'ใน 1 เดือน'
-        month_other: 'ใน%count% เดือน'
-        year_one: 'ใน 1 ปี'
-        year_other: 'ใน%count% ปี'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
+        minute_one: 'อีก 1 นาที'
+        minute_other: 'อีก %count% นาที'
+        hour_one: 'อีก 1 ชั่วโมง'
+        hour_other: 'อีก %count% ชั่วโมง'
+        day_one: 'อีก 1 วัน'
+        day_other: 'อีก %count% วัน'
+        week_one: 'อีก 1 สัปดาห์'
+        week_other: 'อีก %count% สัปดาห์'
+        month_one: 'อีก 1 เดือน'
+        month_other: 'อีก %count% เดือน'
+        year_one: 'อีก 1 ปี'
+        year_other: 'อีก %count% ปี'
     week:
-      label: "สัปดาห์ที่ %week%"
-      range: "สัปดาห์ที่ %week% · %range%"
+      label: 'สัปดาห์ที่ %week%'
+      range: 'สัปดาห์ที่ %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: ตัวแทนกำลังทำงาน
+        stop: หยุด
     confirm:
       title: การยืนยัน
     embed:
       confirm:
-        form_leave: 'คุณแน่ใจหรือว่าต้องการออกจากแบบฟอร์มนี้?'
+        form_leave: 'คุณแน่ใจหรือไม่ว่าต้องการออกจากแบบฟอร์มนี้?'
     banner:
       connection_offline:
-        message: การเชื่อมต่ออินเทอร์เน็ตไม่พร้อมใช้งาน
+        message: การเชื่อมต่ออินเทอร์เน็ตไม่สามารถใช้งานได้
       connection_online:
-        message: การเชื่อมต่ออินเทอร์เน็ตกลับมาใช้งานได้แล้ว
+        message: การเชื่อมต่ออินเทอร์เน็ตถูกกู้คืนแล้ว
       live_update_reconnecting:
-        message: 'การเชื่อมต่อสดหายไป กำลังเชื่อมต่ออีกครั้ง...'
+        message: 'การเชื่อมต่อแบบสดถูกตัด ขณะนี้กำลังเชื่อมต่อใหม่…'
       live_update_reconnected:
-        message: การเชื่อมต่อกลับมาใช้งานได้แล้ว.
+        message: การเชื่อมต่อถูกกู้คืนแล้ว.
       pending_writes_saving:
-        message: 'กำลังบันทึก…'
+        message: กำลังบันทึก…
       pending_writes_saved:
-        message: 'บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว'
+        message: บันทึกการเปลี่ยนแปลงทั้งหมดแล้ว
       pending_writes_failed:
         message: 'ไม่สามารถบันทึกการเปลี่ยนแปลงบางส่วนได้ @action:retry(ลองอีกครั้ง)'
 
 tr:
-  skip_to_main: 'Ana içeriğe atla'
+  skip_to_main: 'Ana içeriğe git'
   date:
     relative:
-      now: Şimdi
+      now: 'Şu anda'
       past:
         minute_one: '1 dk önce'
         minute_other: '%count% dk önce'
-        hour_one: '1 s önce'
-        hour_other: '%count% s önce'
+        hour_one: '1 sa önce'
+        hour_other: '%count% sa önce'
         day_one: '1 gün önce'
         day_other: '%count% gün önce'
         week_one: '1 hafta önce'
@@ -1117,8 +1168,8 @@ tr:
       future:
         minute_one: '1 dk içinde'
         minute_other: '%count% dk içinde'
-        hour_one: '1 s içinde'
-        hour_other: '%count% s içinde'
+        hour_one: '1 sa içinde'
+        hour_other: '%count% sa içinde'
         day_one: '1 gün içinde'
         day_other: '%count% gün içinde'
         week_one: '1 hafta içinde'
@@ -1127,11 +1178,14 @@ tr:
         month_other: '%count% ay içinde'
         year_one: '1 yıl içinde'
         year_other: '%count% yıl içinde'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "%week%. hafta"
-      range: "%week%. hafta · %range%"
+      label: '%week%. hafta'
+      range: '%week%. hafta · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Çalışan agent'
+        stop: Durdur
     confirm:
       title: Onay
     embed:
@@ -1141,13 +1195,13 @@ tr:
       connection_offline:
         message: 'İnternet bağlantısı mevcut değil.'
       connection_online:
-        message: 'İnternet bağlantısı geri geldi.'
+        message: 'İnternet bağlantısı sağlandı.'
       live_update_reconnecting:
-        message: 'Canlı bağlantı kesildi. Yeniden bağlanıyor...'
+        message: 'Canlı bağlantı kaybedildi. Yeniden bağlanılıyor…'
       live_update_reconnected:
-        message: 'Bağlantı geri geldi.'
+        message: 'Bağlantı yeniden sağlandı.'
       pending_writes_saving:
-        message: 'Kaydediliyor…'
+        message: Kaydediliyor…
       pending_writes_saved:
         message: 'Tüm değişiklikler kaydedildi.'
       pending_writes_failed:
@@ -1174,7 +1228,7 @@ ur:
       future:
         minute_one: '1 منٹ میں'
         minute_other: '%count% منٹ میں'
-        hour_one: '1 گھنٹہ میں'
+        hour_one: '1 گھنٹے میں'
         hour_other: '%count% گھنٹوں میں'
         day_one: '1 دن میں'
         day_other: '%count% دنوں میں'
@@ -1184,11 +1238,14 @@ ur:
         month_other: '%count% مہینوں میں'
         year_one: '1 سال میں'
         year_other: '%count% سالوں میں'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "ہفتہ %week%"
-      range: "ہفتہ %week% · %range%"
+      label: 'ہفتہ %week%'
+      range: 'ہفتہ %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'ایجنٹ کام کر رہا ہے'
+        stop: روکیں
     confirm:
       title: تصدیق
     embed:
@@ -1198,11 +1255,11 @@ ur:
       connection_offline:
         message: 'انٹرنیٹ کنکشن دستیاب نہیں ہے۔'
       connection_online:
-        message: 'انٹرنیٹ کنکشن بحال ہو گیا ہے۔'
+        message: 'انٹرنیٹ کنکشن بحال ہو گیا۔'
       live_update_reconnecting:
-        message: 'لائیو کنکشن کھو گیا ہے۔ دوبارہ جڑنے کی کوشش کی جا رہی ہے...'
+        message: 'لائیو کنکشن منقطع ہو گیا۔ دوبارہ جڑ رہا ہے…'
       live_update_reconnected:
-        message: 'کنکشن بحال ہو گیا ہے۔'
+        message: 'کنکشن بحال ہو گیا۔'
       pending_writes_saving:
         message: 'محفوظ کیا جا رہا ہے…'
       pending_writes_saved:
@@ -1211,23 +1268,23 @@ ur:
         message: 'کچھ تبدیلیاں محفوظ نہیں ہو سکیں۔ @action:retry(دوبارہ کوشش کریں)'
 
 vi:
-  skip_to_main: 'Chuyển đến nội dung chính'
+  skip_to_main: 'Bỏ qua nội dung chính'
   date:
     relative:
       now: 'Vừa xong'
       past:
-        minute_one: '1 phút trước'
-        minute_other: '%count% phút trước'
-        hour_one: '1 giờ trước'
-        hour_other: '%count% giờ trước'
-        day_one: '1 ngày trước'
-        day_other: '%count% ngày trước'
-        week_one: '1 tuần trước'
-        week_other: '%count% tuần trước'
-        month_one: '1 tháng trước'
-        month_other: '%count% tháng trước'
-        year_one: '1 năm trước'
-        year_other: '%count% năm trước'
+        minute_one: 'Cách đây 1 phút'
+        minute_other: 'Cách đây %count% phút'
+        hour_one: 'Cách đây 1 giờ'
+        hour_other: 'Cách đây %count% giờ'
+        day_one: 'Cách đây 1 ngày'
+        day_other: 'Cách đây %count% ngày'
+        week_one: 'Cách đây 1 tuần'
+        week_other: 'Cách đây %count% tuần'
+        month_one: 'Cách đây 1 tháng'
+        month_other: 'Cách đây %count% tháng'
+        year_one: 'Cách đây 1 năm'
+        year_other: 'Cách đây %count% năm'
       future:
         minute_one: 'trong 1 phút'
         minute_other: 'trong %count% phút'
@@ -1241,11 +1298,14 @@ vi:
         month_other: 'trong %count% tháng'
         year_one: 'trong 1 năm'
         year_other: 'trong %count% năm'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "Tuần %week%"
-      range: "Tuần %week% · %range%"
+      label: 'Tuần %week%'
+      range: 'Tuần %week% · %range%'
   frontend:
+    agent:
+      presence:
+        working: 'Đại lý đang làm việc'
+        stop: 'Dừng lại'
     confirm:
       title: 'Xác nhận'
     embed:
@@ -1257,7 +1317,7 @@ vi:
       connection_online:
         message: 'Kết nối Internet đã được khôi phục.'
       live_update_reconnecting:
-        message: 'Mất kết nối trực tiếp. Đang kết nối lại...'
+        message: 'Kết nối trực tiếp đã mất. Đang kết nối lại…'
       live_update_reconnected:
         message: 'Kết nối đã được khôi phục.'
       pending_writes_saving:
@@ -1298,11 +1358,14 @@ zh:
         month_other: '%count%个月后'
         year_one: 1年后
         year_other: '%count%年后'
-    # ISO week, as php-date and js-date format it: `%week%` its number,
     week:
-      label: "第%week%周"
-      range: "第%week%周 · %range%"
+      label: 第%week%周
+      range: '第%week%周 · %range%'
   frontend:
+    agent:
+      presence:
+        working: 代理正在工作
+        stop: 停止
     confirm:
       title: 确认
     embed:
@@ -1314,12 +1377,12 @@ zh:
       connection_online:
         message: 互联网连接已恢复。
       live_update_reconnecting:
-        message: 实时连接丢失。正在重新连接...
+        message: 直播连接丢失。正在重新连接…
       live_update_reconnected:
         message: 连接已恢复。
       pending_writes_saving:
-        message: '正在保存…'
+        message: 正在保存…
       pending_writes_saved:
-        message: '所有更改已保存。'
+        message: 所有更改已保存。
       pending_writes_failed:
         message: '部分更改未能保存。@action:retry(重试)'

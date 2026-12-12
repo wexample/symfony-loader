@@ -16,14 +16,14 @@ en:
     agent_events: 'User events'
 
 ar:
-  close: اغلاق
-  symfony: 'ملف تعريف Symfony'
+  close: إغلاق
+  symfony: 'Profiler Symfony'
   dock:
-    bottom: "في الأسفل"
-    right: "على اليمين"
-    floating: "عائم"
+    bottom: 'في الأسفل'
+    right: 'على اليمين'
+    floating: عائم
   tab:
-    assets: 'الموارد'
+    assets: الموارد
     ssr: SSR
     responsive: متجاوب
     usages: الاستخدامات
@@ -36,47 +36,47 @@ bn:
   close: 'বন্ধ করুন'
   symfony: 'Symfony প্রফাইলার'
   dock:
-    bottom: "নিচে"
-    right: "ডানে"
-    floating: "ভাসমান"
+    bottom: নিচে
+    right: ডানে
+    floating: ভাসমান
   tab:
-    assets: অ্যাসেটস
+    assets: সম্পদ
     ssr: SSR
     responsive: রেসপন্সিভ
     usages: ব্যবহার
     routes: রুটস
-    translations: অনুবাদগুলি
+    translations: অনুবাদ
     agent_tools: 'এজেন্ট টুলস'
     agent_events: 'ব্যবহারকারীর ইভেন্ট'
 
 de:
   close: Schließen
-  symfony: Symfony-Profil
+  symfony: 'Symfony Profiler'
   dock:
-    bottom: "Unten andocken"
-    right: "Rechts andocken"
-    floating: "Schwebend"
+    bottom: 'Unten andocken'
+    right: 'Rechts andocken'
+    floating: Schwebend
   tab:
-    assets: Assets
+    assets: Ressourcen
     ssr: SSR
     responsive: Responsive
     usages: Verwendungen
     routes: Routen
     translations: Übersetzungen
-    agent_tools: 'Agenten-Tools'
-    agent_events: 'Benutzerereignisse'
+    agent_tools: Agenten-Tools
+    agent_events: Benutzerereignisse
 
 es:
   close: Cerrar
-  symfony: 'Profiler de Symfony'
+  symfony: 'Profiler Symfony'
   dock:
-    bottom: "Abajo"
-    right: "A la derecha"
-    floating: "Flotante"
+    bottom: Abajo
+    right: 'A la derecha'
+    floating: Flotante
   tab:
-    assets: 'Recursos'
+    assets: Recursos
     ssr: SSR
-    responsive: 'Adaptable'
+    responsive: Adaptable
     usages: Usos
     routes: Rutas
     translations: Traducciones
@@ -85,13 +85,13 @@ es:
 
 fa:
   close: بستن
-  symfony: 'پروفایلر Symfony'
+  symfony: 'پروفایلر سیمفونی'
   dock:
-    bottom: "پایین"
-    right: "راست"
-    floating: "شناور"
+    bottom: پایین
+    right: راست
+    floating: شناور
   tab:
-    assets: 'منابع'
+    assets: منابع
     ssr: SSR
     responsive: واکنش‌گرا
     usages: استفاده‌ها
@@ -102,15 +102,15 @@ fa:
 
 fi:
   close: Sulje
-  symfony: Symfony-profiili
+  symfony: 'Symfony Profiler'
   dock:
-    bottom: "Alhaalla"
-    right: "Oikealla"
-    floating: "Kelluva"
+    bottom: Alhaalla
+    right: Oikealla
+    floating: Kelluva
   tab:
     assets: Resurssit
     ssr: SSR
-    responsive: 'Responsiivisuus'
+    responsive: Responsiivisuus
     usages: Käytöt
     routes: Reitit
     translations: Käännökset
@@ -136,13 +136,13 @@ fr:
 
 he:
   close: סגור
-  symfony: 'פרופילר של סימפוני'
+  symfony: 'פרופילר סימפוני'
   dock:
-    bottom: "למטה"
-    right: "מימין"
-    floating: "צף"
+    bottom: למטה
+    right: מימין
+    floating: צף
   tab:
-    assets: 'משאבים'
+    assets: נכסים
     ssr: SSR
     responsive: רספונסיבי
     usages: שימושים
@@ -172,11 +172,11 @@ id:
   close: Tutup
   symfony: 'Profiler Symfony'
   dock:
-    bottom: "Di bawah"
-    right: "Di kanan"
-    floating: "Mengambang"
+    bottom: 'Di bawah'
+    right: 'Di kanan'
+    floating: Mengambang
   tab:
-    assets: Aset
+    assets: 'Sumber Daya'
     ssr: SSR
     responsive: Responsif
     usages: Penggunaan
@@ -204,30 +204,30 @@ it:
 
 ja:
   close: 閉じる
-  symfony: 'Symfony プロファイラ'
+  symfony: 'Symfony プロファイラー'
   dock:
-    bottom: "下に固定"
-    right: "右に固定"
-    floating: "フローティング"
+    bottom: 下に固定
+    right: 右に固定
+    floating: フローティング
   tab:
-    assets: アセット
+    assets: リソース
     ssr: SSR
     responsive: レスポンシブ
     usages: 使用状況
     routes: ルート
     translations: 翻訳
-    agent_tools: 'エージェントツール'
-    agent_events: 'ユーザーイベント'
+    agent_tools: エージェントツール
+    agent_events: ユーザーイベント
 
 ko:
   close: 닫기
   symfony: 'Symfony 프로파일러'
   dock:
-    bottom: "아래"
-    right: "오른쪽"
-    floating: "떠 있음"
+    bottom: 아래
+    right: 오른쪽
+    floating: '떠 있음'
   tab:
-    assets: '에셋'
+    assets: 리소스
     ssr: SSR
     responsive: 반응형
     usages: 사용량
@@ -238,20 +238,20 @@ ko:
 
 nl:
   close: Sluiten
-  symfony: Symfony-profiler
+  symfony: 'Profiler Symfony'
   dock:
-    bottom: "Onderaan"
-    right: "Rechts"
-    floating: "Zwevend"
+    bottom: Onderaan
+    right: Rechts
+    floating: Zwevend
   tab:
     assets: Middelen
     ssr: SSR
-    responsive: 'Responsive'
+    responsive: Responsive
     usages: Gebruik
     routes: Routes
     translations: Vertalingen
-    agent_tools: 'Agenttools'
-    agent_events: 'Gebruikersgebeurtenissen'
+    agent_tools: Agenttools
+    agent_events: Gebruikersgebeurtenissen
 
 pl:
   close: Zamknij
@@ -306,30 +306,30 @@ ru:
 
 th:
   close: ปิด
-  symfony: 'โปรไฟล์ Symfony'
+  symfony: 'Profiler Symfony'
   dock:
-    bottom: "ด้านล่าง"
-    right: "ด้านขวา"
-    floating: "ลอย"
+    bottom: ด้านล่าง
+    right: ด้านขวา
+    floating: ลอย
   tab:
-    assets: แอสเซท
+    assets: ทรัพยากร
     ssr: SSR
     responsive: รองรับการแสดงผล
     usages: การใช้งาน
     routes: เส้นทาง
     translations: การแปล
-    agent_tools: 'เครื่องมือเอเจนต์'
-    agent_events: 'เหตุการณ์ของผู้ใช้'
+    agent_tools: เครื่องมือเอเจนต์
+    agent_events: เหตุการณ์ของผู้ใช้
 
 tr:
   close: Kapat
-  symfony: 'Symfony profili'
+  symfony: 'Symfony Profiler'
   dock:
-    bottom: "Altta"
-    right: "Sağda"
-    floating: "Yüzen"
+    bottom: Altta
+    right: Sağda
+    floating: Yüzen
   tab:
-    assets: 'Kaynaklar'
+    assets: Kaynaklar
     ssr: SSR
     responsive: 'Duyarlı tasarım'
     usages: Kullanımlar
@@ -359,16 +359,16 @@ vi:
   close: Đóng
   symfony: 'Profiler Symfony'
   dock:
-    bottom: "Ở dưới"
-    right: "Bên phải"
-    floating: "Nổi"
+    bottom: 'Ở dưới'
+    right: 'Bên phải'
+    floating: Nổi
   tab:
     assets: 'Tài nguyên'
     ssr: SSR
-    responsive: 'Responsive'
+    responsive: Responsive
     usages: 'Sử dụng'
     routes: 'Đường dẫn'
-    translations: 'Dịch thuật'
+    translations: 'Bản dịch'
     agent_tools: 'Công cụ tác tử'
     agent_events: 'Sự kiện người dùng'
 
