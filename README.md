@@ -1,6 +1,6 @@
 # symfony_loader
 
-Version: 35.0.1
+Version: 36.0.0
 
 A dynamic rendering system for Symfony
 
