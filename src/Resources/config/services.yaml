@@ -1,7 +1,8 @@
 parameters:
     loader.debug: false
     loader.environment: '%env(APP_ENV)%'
-    loader.layout_bases: {}
+    # loader.layout_bases is the extension's: set there, merged with what a
+    # bundle loaded before this one added — a default here would wipe it.
     loader.date_locale: ~
     
     # Loader colors

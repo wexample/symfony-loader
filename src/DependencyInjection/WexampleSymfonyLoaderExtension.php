@@ -106,6 +106,8 @@ class WexampleSymfonyLoaderExtension extends AbstractWexampleSymfonyExtension
             $container->setParameter('loader.usages.color_scheme', $colorSchemeConfig);
         }
 
+        // What a bundle loaded before this one added (mergeLoaderLayoutBasesParameter),
+        // then this one's configuration: the order of the bundles does not matter.
         $layoutBases = $container->hasParameter('loader.layout_bases')
             ? (array) $container->getParameter('loader.layout_bases')
             : [];
