@@ -180,7 +180,28 @@ export default class Form extends Component implements FieldRegistryInterface {
         }
       });
     });
+
+    this.syncSections();
   };
+
+  /**
+   * A part of the form (`data-form-section`, symfony-forms' `section`) hidden
+   * with all its rows, and parts side by side (`form--zones`) with all their
+   * parts — as `dynamic-form` draws the same form.
+   */
+  private syncSections(): void {
+    this.el.querySelectorAll<HTMLElement>('[data-form-section]').forEach((section) => {
+      const rows = Array.from(section.querySelectorAll<HTMLElement>(':scope > .form--group'));
+
+      section.hidden = rows.length > 0 && rows.every((row) => row.hidden);
+    });
+
+    this.el.querySelectorAll<HTMLElement>('.form--zones').forEach((zones) => {
+      const sections = Array.from(zones.querySelectorAll<HTMLElement>(':scope > [data-form-section]'));
+
+      zones.hidden = sections.length > 0 && sections.every((section) => section.hidden);
+    });
+  }
 
   public registerField(field: FieldControllerInterface): void {
     if (field.fieldName) {
