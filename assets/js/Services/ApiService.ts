@@ -1,11 +1,17 @@
 import AppService from '../Class/AppService';
 import AbstractApiEntitiesClient from "@wexample/js-api-entity/Common/AbstractApiEntitiesClient";
 import InvariantViolationError from '../Errors/InvariantViolationError';
+import type { ComputingWatcher } from '@wexample/js-api/Common/AbstractApiClient';
 
 export type RenderNodeApiType = {
   getApiClient(): AbstractApiEntitiesClient;
 };
 
+// The application's api client (App.createApiClient()). A read the api
+// answers "being computed" into an entity (symfony-api's X-Computed-Entity) is
+// waited for on that entity's live updates — the one way records are listened
+// to (LiveUpdatesService, connectToEntity) —, asked again as soon as it is
+// updated.
 export default class ApiService extends AppService {
   public static serviceName: string = 'api';
   private client: AbstractApiEntitiesClient | null = null;
@@ -16,6 +22,7 @@ export default class ApiService extends AppService {
         async hookLoadLayoutRenderData() {
           if (!this.client) {
             this.client = this.app.createApiClient?.() ?? null;
+            this.client?.setComputingWatcher(this.computingWatcher());
           }
         },
       },
@@ -45,5 +52,37 @@ export default class ApiService extends AppService {
 
   setClient(client: AbstractApiEntitiesClient): void {
     this.client = client;
+    client.setComputingWatcher(this.computingWatcher());
+  }
+
+  // Resolved at the entity's first update; let go when the wait ends anyway.
+  private computingWatcher(): ComputingWatcher {
+    return ({ entityName, id }, signal) => new Promise((resolve, reject) => {
+      const live = this.app.services.liveUpdates;
+
+      if (!live) {
+        reject(new Error('No live updates to listen to.'));
+
+        return;
+      }
+
+      const owner = {};
+      const letGo = () => live.disconnectOwner(owner);
+      signal.addEventListener('abort', letGo, { once: true });
+
+      live.connectToEntity({
+        entityName,
+        id,
+        owner,
+        onMessage: () => {
+          letGo();
+          resolve(undefined);
+        },
+      }).then(() => {
+        if (signal.aborted) {
+          letGo();
+        }
+      }, reject);
+    });
   }
 }
