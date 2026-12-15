@@ -121,11 +121,22 @@ class ComponentSchemaServiceTest extends TestCase
 
     public function testAVueModelValueIsTheValueItHolds(): void
     {
-        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'modelValue' => true]);
+        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'modelValue' => 'yes']);
 
         $this->expectException(ComponentParametersException::class);
 
-        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'modelValue' => 'yes']);
+        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'modelValue' => 3]);
+    }
+
+    // A switch's v-model: on or off, never what it posts.
+    public function testAVueModelHoldingYesOrNoIsWhetherItIsChecked(): void
+    {
+        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'modelValue' => true]);
+
+        $this->expectException(ComponentParametersException::class);
+        $this->expectExceptionMessageMatches('/checked/');
+
+        $this->service->checkVue($this->twig, '@Fixtures/components/pill/pill', ['label' => 'Run', 'modelValue' => false]);
     }
 
     // As a page names it: the component's folder, its files named after it.

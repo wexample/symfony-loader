@@ -63,6 +63,8 @@ class ComponentSchemaService
     // What a vue holds through `v-model`, the value the schema names.
     private const string VUE_MODEL_VALUE = 'model_value';
 
+    private const string CHECKED = 'checked';
+
     /**
      * A vue's props named otherwise than the schema names the same thing:
      * a field read and never written is `readonly` to a vue, `frozen` to the
@@ -130,6 +132,9 @@ class ComponentSchemaService
             }
 
             $name = is_string($name) ? $this->snakeCase($name) : $name;
+            // A model holding yes or no is a switch's, a box's: whether it is
+            // on (`checked`), the norm's `value` what it posts while it is.
+            $name = self::VUE_MODEL_VALUE === $name && is_bool($value) ? self::CHECKED : $name;
             $parameters[self::VUE_NAMES[$name] ?? $name] = $value;
         }
 
