@@ -27,6 +27,15 @@ export const FORM_FIELD_UNREGISTER = 'form-field:unregister';
 export const FORM_FIELD_COLLECT = 'form-field:collect';
 
 /**
+ * A field changed, told to whoever stands in its form: it bubbles from the
+ * field's own element with what it now holds (FormFieldChangeHelper, the
+ * `FormFieldChange` it carries). The same event from a field drawn by the
+ * server and from a vue's: another field of the form — or what holds the
+ * form — listens for it on the form, and reacts by changing itself alone.
+ */
+export const FORM_FIELD_CHANGE = 'form-field:change';
+
+/**
  * The same handshake between a field and what extends it — a button at its
  * end, a strip under it —, drawn inside it by another hand.
  *
