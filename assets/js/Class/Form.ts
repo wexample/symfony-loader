@@ -45,6 +45,7 @@ export default class Form extends Component implements FieldRegistryInterface {
   // said, where it leads.
   private agentAnswer: AgentFormAnswer | null = null;
   private onDirtyProxy?: EventListener;
+  private rowsObserver: MutationObserver | null = null;
 
   protected async activateListeners(): Promise<void> {
     await super.activateListeners();
@@ -66,9 +67,12 @@ export default class Form extends Component implements FieldRegistryInterface {
       this.el.addEventListener('change', this.submitOnChange);
     }
 
-    // Rows shown only for some values of another field (`data-visible-when`).
+    // Rows shown only for some values of another field (`data-visible-when`),
+    // those added later too: an item of a collection, drawn from its prototype.
     this.el.addEventListener('input', this.syncVisibleRows);
     this.el.addEventListener('change', this.syncVisibleRows);
+    this.rowsObserver = new MutationObserver(this.syncVisibleRows);
+    this.rowsObserver.observe(this.el, { childList: true, subtree: true });
     this.syncVisibleRows();
 
     this.onFieldRegisterProxy = (event: Event) => {
@@ -118,6 +122,8 @@ export default class Form extends Component implements FieldRegistryInterface {
     this.el.removeEventListener('change', this.submitOnChange);
     this.el.removeEventListener('input', this.syncVisibleRows);
     this.el.removeEventListener('change', this.syncVisibleRows);
+    this.rowsObserver?.disconnect();
+    this.rowsObserver = null;
 
     if (this.onFieldRegisterProxy) {
       this.el.removeEventListener(FORM_FIELD_REGISTER, this.onFieldRegisterProxy);
@@ -134,10 +140,15 @@ export default class Form extends Component implements FieldRegistryInterface {
    * The value the form holds for one of its fields, by the name the
    * definition gives it — the last part of the name it is sent under
    * (`slot[scope]` for `scope`): a radio's checked one, a box's when checked.
+   * `group`: the group of fields it is read in, `null` for the form's own.
    */
-  public readFieldValue(name: string): string {
+  public readFieldValue(name: string, group?: Element | null): string {
     const controls = [...this.el.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]')]
-      .filter((control) => control.name === name || control.name.endsWith(`[${name}]`));
+      .filter((control) => control.name === name || control.name.endsWith(`[${name}]`))
+      // Asked of a group (`data-form-group`, symfony-forms' GroupInputType)
+      // — or of the form outside any, `null` —: the field of that group
+      // alone, never its namesake of another item.
+      .filter((control) => group === undefined || control.closest('[data-form-group]') === group);
     const chosen = controls.find((control) => !(control instanceof HTMLInputElement) || !['radio', 'checkbox'].includes(control.type) || control.checked);
 
     return chosen?.value ?? '';
@@ -159,11 +170,9 @@ export default class Form extends Component implements FieldRegistryInterface {
         return;
       }
 
-      const shown = when.in.includes(this.readFieldValue(when.field));
-
-      if (shown === !row.hidden) {
-        return;
-      }
+      // The other field is one of the row's own group — the same item of a
+      // collection —, or of the form when the row stands in none.
+      const shown = when.in.includes(this.readFieldValue(when.field, row.closest('[data-form-group]')));
 
       row.hidden = !shown;
       row.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[name]').forEach((control) => {
@@ -171,12 +180,19 @@ export default class Form extends Component implements FieldRegistryInterface {
           return;
         }
 
-        if (shown) {
-          control.value = control.dataset.keptValue ?? control.value;
+        // Whatever the row was before: a row added hidden — an item of a
+        // collection, from its prototype — holds its values like any other.
+        if (!shown) {
+          if (control.value !== '') {
+            control.dataset.keptValue = control.value;
+            control.value = '';
+          }
+        } else if (control.dataset.keptValue !== undefined) {
+          if (control.value === '') {
+            control.value = control.dataset.keptValue;
+          }
+
           delete control.dataset.keptValue;
-        } else {
-          control.dataset.keptValue = control.value;
-          control.value = '';
         }
       });
     });
