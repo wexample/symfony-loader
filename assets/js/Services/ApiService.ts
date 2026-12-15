@@ -2,6 +2,7 @@ import AppService from '../Class/AppService';
 import AbstractApiEntitiesClient from "@wexample/js-api-entity/Common/AbstractApiEntitiesClient";
 import InvariantViolationError from '../Errors/InvariantViolationError';
 import type { ComputingWatcher } from '@wexample/js-api/Common/AbstractApiClient';
+import RequestActivityService from './RequestActivityService';
 
 export type RenderNodeApiType = {
   getApiClient(): AbstractApiEntitiesClient;
@@ -11,9 +12,10 @@ export type RenderNodeApiType = {
 // answers "being computed" into an entity (symfony-api's X-Computed-Entity) is
 // waited for on that entity's live updates — the one way records are listened
 // to (LiveUpdatesService, connectToEntity) —, asked again as soon as it is
-// updated.
+// updated. What it sends is counted while on its way (RequestActivityService).
 export default class ApiService extends AppService {
   public static serviceName: string = 'api';
+  public static dependencies: typeof AppService[] = [RequestActivityService];
   private client: AbstractApiEntitiesClient | null = null;
 
   registerHooks() {
@@ -23,6 +25,7 @@ export default class ApiService extends AppService {
           if (!this.client) {
             this.client = this.app.createApiClient?.() ?? null;
             this.client?.setComputingWatcher(this.computingWatcher());
+            this.client?.setActivityListener(this.activityListener());
           }
         },
       },
@@ -53,6 +56,11 @@ export default class ApiService extends AppService {
   setClient(client: AbstractApiEntitiesClient): void {
     this.client = client;
     client.setComputingWatcher(this.computingWatcher());
+    client.setActivityListener(this.activityListener());
+  }
+
+  private activityListener() {
+    return (this.app.getService(RequestActivityService) as RequestActivityService).listener();
   }
 
   // Resolved at the entity's first update; let go when the wait ends anyway.

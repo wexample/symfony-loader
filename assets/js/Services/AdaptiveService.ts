@@ -7,9 +7,10 @@ import RenderDataInterface from '../Interfaces/RenderData/RenderDataInterface';
 import RequestOptionsInterface from '../Interfaces/RequestOptions/RequestOptionsInterface';
 import ComponentsService from './ComponentsService';
 import ErrorService from './ErrorService';
+import RequestActivityService from './RequestActivityService';
 
 export default class AdaptiveService extends AppService {
-  public static dependencies: typeof AppService[] = [ComponentsService, ErrorService];
+  public static dependencies: typeof AppService[] = [ComponentsService, ErrorService, RequestActivityService];
   public static serviceName: string = 'adaptive';
 
   private adaptiveClient: AdaptiveClient | null = null;
@@ -24,6 +25,8 @@ export default class AdaptiveService extends AppService {
           });
         },
       });
+      // A page asked in the background is traffic too.
+      this.adaptiveClient.setActivityListener((this.app.getService(RequestActivityService) as RequestActivityService).listener());
     }
     return this.adaptiveClient;
   }
