@@ -1,34 +1,5 @@
 import AbstractMixin from '@wexample/js-helpers/Helper/AbstractMixin';
-
-// One observer for every component waiting to be seen, as the lazy loader
-// keeps one for its placeholders — and its margin: started a little before it
-// shows, the component is ready by the time it does.
-let observer: IntersectionObserver | null = null;
-const waiting = new WeakMap<Element, () => void>();
-
-function observe(el: Element, onVisible: () => void): void {
-  observer ??= new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          observer?.unobserve(entry.target);
-          const callback = waiting.get(entry.target);
-          waiting.delete(entry.target);
-          callback?.();
-        }
-      }
-    },
-    { rootMargin: '50px' }
-  );
-
-  waiting.set(el, onVisible);
-  observer.observe(el);
-}
-
-function forget(el: Element): void {
-  waiting.delete(el);
-  observer?.unobserve(el);
-}
+import { visibilityWait } from '../../Helper/VisibilityHelper';
 
 /**
  * A component whose script waits to be seen: its html is in the page from the
@@ -52,6 +23,7 @@ export default class LazyActivationMixin extends AbstractMixin {
 
       target.lazyActivated = null;
       target.lazyActivation = null;
+      target.lazyForget = null;
 
       target.activateListeners = async () => {
         if (target.options?.lazy === false || typeof IntersectionObserver === 'undefined') {
@@ -61,16 +33,15 @@ export default class LazyActivationMixin extends AbstractMixin {
         }
 
         target.lazyActivated = false;
-        observe(target.el, () => {
+        target.lazyForget = visibilityWait(target.el, () => {
           target.lazyActivated = true;
           target.lazyActivation = activate();
         });
       };
 
       target.deactivateListeners = async () => {
-        if (target.el) {
-          forget(target.el);
-        }
+        target.lazyForget?.();
+        target.lazyForget = null;
 
         if (target.lazyActivated) {
           // Taken down once it is up, never halfway.
