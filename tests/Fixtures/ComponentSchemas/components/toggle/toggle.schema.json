@@ -6,7 +6,8 @@
   "properties": {
     "type": { "const": "toggle" },
     "name": { "type": "string" },
-    "value": { "type": "boolean" }
+    "value": { "type": "boolean" },
+    "frozen": { "type": "boolean" }
   },
   "required": ["type", "name"],
   "additionalProperties": false

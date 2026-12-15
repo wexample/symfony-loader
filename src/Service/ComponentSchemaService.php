@@ -64,6 +64,16 @@ class ComponentSchemaService
     private const string VUE_MODEL_VALUE = 'model_value';
 
     /**
+     * A vue's props named otherwise than the schema names the same thing:
+     * a field read and never written is `readonly` to a vue, `frozen` to the
+     * norm (`field_base.schema.json`).
+     */
+    private const array VUE_NAMES = [
+        self::VUE_MODEL_VALUE => self::VALUE,
+        'readonly' => 'frozen',
+    ];
+
+    /**
      * What a vue is told about drawing itself, not about what it is: whether
      * it translates its own labels (`translate`, false when the page already
      * did). No schema names it.
@@ -120,7 +130,7 @@ class ComponentSchemaService
             }
 
             $name = is_string($name) ? $this->snakeCase($name) : $name;
-            $parameters[self::VUE_MODEL_VALUE === $name ? self::VALUE : $name] = $value;
+            $parameters[self::VUE_NAMES[$name] ?? $name] = $value;
         }
 
         $this->checkData($twig, $view, $this->parametersOf($parameters));

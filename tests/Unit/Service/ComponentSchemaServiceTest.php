@@ -129,6 +129,15 @@ class ComponentSchemaServiceTest extends TestCase
     }
 
     // As a page names it: the component's folder, its files named after it.
+    public function testAVueReadOnlyFieldIsTheFrozenOneOfTheNorm(): void
+    {
+        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'readonly' => true]);
+
+        $this->expectException(ComponentParametersException::class);
+
+        $this->service->checkVue($this->twig, '@Fixtures/components/toggle/toggle', ['name' => 'on', 'readonly' => 'yes']);
+    }
+
     public function testAComponentIsFoundByItsFolder(): void
     {
         $this->expectException(ComponentParametersException::class);
