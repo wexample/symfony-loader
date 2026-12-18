@@ -60,8 +60,9 @@ type AgentPageGlance = {
   state?: Record<string, any>;
   cut?: true;
   // In the frame, a component's actions by name, each with the arguments it
-  // takes — `{"open": ["tab"], "sort": ["column", "direction?"]}`, one it may
-  // leave out marked `?`, its value then after `=` (`"where?=null"`) —:
+  // takes — `{"open": ["tab"], "sort": ["column", "direction (optional)"]}`,
+  // one it may leave out said so, with its value then
+  // (`"where (optional, default null)"`) —:
   // what each does, find_components says.
   actions?: Record<string, string[]>;
   seen?: false;
@@ -958,9 +959,11 @@ export default class AgentToolsService extends AppService {
   // The arguments an action takes, as the frame shows them beside its name,
   // for a model to fill them at its first call — it reads an action's name,
   // never its schema: those it needs as they are (`"column"`), one it may
-  // leave out marked so (`"direction?"`), with what it is then when its
-  // schema says (`"where?=null"`, `"global?=false"`) — left out, a known
-  // value, never one to fill for the sake of it.
+  // leave out said so after its name (`"direction (optional)"`), with what
+  // it is then when its schema says (`"where (optional, default null)"`,
+  // `"global (optional, default false)"`) — left out, a known value, never
+  // one to fill for the sake of it. The mark stands apart from the name: a
+  // model copies a name as written, and `where?` came back as the key.
   private static argumentsOf(action: AgentToolDefinition): string[] {
     const required: string[] = action.inputSchema?.required ?? [];
 
@@ -970,8 +973,8 @@ export default class AgentToolsService extends AppService {
       }
 
       return property && 'default' in property
-        ? `${name}?=${typeof property.default === 'string' ? property.default : JSON.stringify(property.default)}`
-        : `${name}?`;
+        ? `${name} (optional, default ${typeof property.default === 'string' ? property.default : JSON.stringify(property.default)})`
+        : `${name} (optional)`;
     });
   }
 
