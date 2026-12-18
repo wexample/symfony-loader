@@ -16,6 +16,18 @@
 answer:
   near: "`near`: found a slip off what was asked — these words, not the ones written (a letter swapped, missing, added). Say which you took; ask with `strict` for the exact words alone."
   hidden: "`hidden`: how many components the user does not see now — a closed menu, a tab not shown, a folded part —: they show once what holds them is opened."
+# What a part of the page read holds — the page's own frame (pageOutline(),
+# handed to the agent with each turn), what find_components answers by ids,
+# what zoom answers: the same notices read them all.
+frame: &frame
+  overview: "`overview`: what the component holds at a glance — a table's columns, a dock's panels, tabs' tabs, a trail's pages —: what its actions take (a column, a panel, a tab) is named there, as written."
+  about: "`about`: what this component is here, as the page says it — over what its kind does in general: read it before choosing a component."
+  zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
+  more: "`more`: how many components a component holds, left out here — zoom on its id reads them all, find_components with its id the nearest."
+  described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: zoom or find_components on that region's id gives them."
+  zoomed: "`zoomed`: the part of the page you zoomed on, read whole — each component with its state; the rest of the page folded, each region by its name and how many components it holds (`more`). `null`: the whole page again."
+  zoom_lost: "`zoom_lost`: what you zoomed on is gone — the whole page is shown again."
+  cut: "`cut`: a text of this component's state too long to show whole, cut short (`…`) — its own reading action gives it whole (a field's `get`), find_text its passages."
 errors:
   unknown_component: "`unknown_component`: the page has no component of that id — made up, or gone with what showed it. Ids come from the page's frame or a tool's answer; `shown_of_its_kind` lists those of its kind shown now."
   repeated_failure: "`repeated_failure`: this exact call just failed (`failed_with`) and was not run again — change what you ask, or tell the user you cannot."
@@ -72,7 +84,7 @@ tools:
       queries_required: "`queries_required`: nothing was looked for — give words in `queries`."
 
   find_components:
-    description: "Finds components: the controls of the page — buttons, fields, menus, tabs, tables, lists, figures. By ids, as the frame gives them: each with its state — its value: a field's, a figure's, properties' — and its actions, what it holds two levels down, a region's words of its own. By texts: the components whose kind, label or state holds one. A row or an item, shown by a table or a list, is not a component: find_text's."
+    description: "Finds components: the controls of the page — buttons, fields, menus, tabs, tables, lists, figures. By ids, as the frame gives them: each with its state — its value: a field's, a figure's, properties' — and its actions, what it holds two levels down the same, a region's words of its own. By texts: the components whose kind, label or state holds one. A row or an item, shown by a table or a list, is not a component: find_text's."
     annotations:
       readOnlyHint: true
     input_schema:
@@ -90,15 +102,9 @@ tools:
         strict:
           type: boolean
           description: "The texts exactly as written, case and accents aside: no word a slip off."
-    # Its answer by ids holds a part of the page as the frame shows it, the
-    # page's own (pageOutline(), handed to the agent with each turn): the
-    # same notices read both.
+    # Its answer by ids holds a part of the page as the frame shows it.
     answer:
-      overview: "`overview`: what the component holds at a glance — a table's columns, a dock's panels, tabs' tabs, a trail's pages —: what its actions take (a column, a panel, a tab) is named there, as written."
-      about: "`about`: what this component is here, as the page says it — over what its kind does in general: read it before choosing a component."
-      zone: "`zone`: a region of the page — where things stand. It has no action of its own: one asked of it is done by what holds it, when it can — a dock opening its panel."
-      more: "`more`: how many components a component holds, left out of this frame — find_components with its id shows them."
-      described: "`described`: a region with words of its own — what it is for, an explanation —, left out of the frame: find_components with that region's id gives them."
+      <<: *frame
       components=[]: "`components` empty: no component is named so. A name or a value the page shows — a row of a table, an item of a list, a figure — is no component: find_text finds it, with where it stands and what may be done to it. The components' labels are in the interface's language: search again with its words."
     errors:
       queries_required: "`queries_required`: nothing was looked for — give texts in `queries`, or ids in `ids`."
@@ -122,8 +128,8 @@ tools:
           description: "What you show, in a few words in the page's language: written beside your hand."
       required: [target]
 
-  focus:
-    description: "Sets where you work, for the steps to come: the page's frame then shows this component or region whole — what it holds, every level, its actions —, and the rest of the page folded, each region with how many components it holds. One at a time: kept until you focus elsewhere, leave it (`target` left out), or it is gone. find_text and find_components still search the whole page."
+  zoom:
+    description: "Looks closer at a part of the page: this component or region read whole — what it holds, every level, each component with its state (a field's value, a figure's, properties') and its actions; a region with its words. The page's frame then stays on it, the rest of the page folded, for the steps to come: until you zoom elsewhere, zoom out (`target` left out), or it is gone. A table's rows, a list's items are read by its own action, or found by find_text."
     annotations:
       idempotentHint: true
     input_schema:
@@ -131,6 +137,8 @@ tools:
         target:
           type: string
           description: "Its id — a component's or a region's —, as the page's frame or a tool gave it. Left out: the whole page again."
+    answer:
+      <<: *frame
 
   navigate:
     description: "Opens a page of this application by its route — only the routes listed in `route`, never another address."

@@ -9,7 +9,8 @@ import type { AgentHandShowKind } from '@wexample/js-pointer/Common/AgentHand';
 import AgentPresence from '../Class/AgentPresence';
 import AgentUserEvents, { EVENT_AGENT, type AgentUserEventDetail } from '../Class/AgentUserEvents';
 import AgentPage, { type AgentPageComponent, type AgentPageOutlineNode } from '../Class/AgentPage';
-import { agentPageChange, agentPageCompact } from '../Helper/AgentPageHelper';
+import { agentPageChange, agentPageCompact, agentPageState } from '../Helper/AgentPageHelper';
+import type { AgentPageNode } from '../Helper/AgentPageHelper';
 import App from '../Class/App';
 import AppService from '../Class/AppService';
 import LocaleService from './LocaleService';
@@ -24,7 +25,7 @@ export const TOOL_FIND_TEXT = 'find_text';
 // How many plain links of a page an agent is told, the first ones.
 const AGENT_PAGE_LINKS = 20;
 export const TOOL_SHOW = 'show';
-export const TOOL_FOCUS = 'focus';
+export const TOOL_ZOOM = 'zoom';
 
 // How the hand shows something (js-pointer's AgentHand), when said; unsaid,
 // the hand chooses from what it is on screen.
@@ -33,9 +34,13 @@ const SHOW_KINDS: AgentHandShowKind[] = ['frame', 'circle', 'underline', 'side']
 // How long a scroll to what is shown may take before the hand goes anyway.
 const SCROLL_SETTLE_MS = 700;
 
-// How many levels down the frame shows what the agent focuses: all it holds,
-// in practice.
-const FOCUS_WHOLE = 12;
+// How many levels down what the agent zooms on is read: all it holds, in
+// practice.
+const ZOOM_WHOLE = 12;
+
+// How many levels down a component or a region asked by its id is read
+// (find_components).
+const READ_DEPTH = 2;
 export const TOOL_NAVIGATE = 'navigate';
 
 // A node of the page at a glance: a region (`zone`) or a component (`type`),
@@ -50,6 +55,10 @@ type AgentPageGlance = {
   about?: string;
   // What it holds at a glance: a table's columns, a dock's panels.
   overview?: Record<string, any>;
+  // In a part read (find_components by id, zoom): what the component is set
+  // to and shows now, a long text of it cut short (`cut`).
+  state?: Record<string, any>;
+  cut?: true;
   // In the frame, a component's actions by name, each with the arguments it
   // takes — `{"open": ["tab"], "sort": ["column", "direction?"]}`, one it may
   // leave out marked `?`, its value then after `=` (`"where?=null"`) —:
@@ -96,7 +105,7 @@ interface AgentToolEntry {
 // by whoever offers it as it mounts and taken back as it goes, and the components
 // — the components with a contract, whatever draws them — read as a page
 // (AgentPage) by the tools of the page itself: inspecting, finding, acting,
-// focusing. So the list is what the page shows at the moment it is read, and
+// zooming. So the list is what the page shows at the moment it is read, and
 // nobody keeps it by hand.
 //
 // Two components may offer a tool of the same name — the same component drawn
@@ -115,9 +124,9 @@ export default class AgentToolsService extends AppService {
 
   // Frames drawn on the layer of the page their element stands on: an
   // overlay's, or the page's.
-  // Where the agent works (`focus`): the id of what it focuses, and the page
-  // it was on — another page, and it is gone.
-  private focused: { id: string; address: string; el: HTMLElement | null } | null = null;
+  // What the agent zoomed on (`zoom`): its id, and the page it was on —
+  // another page, and it is gone.
+  private zoomed: { id: string; address: string; el: HTMLElement | null } | null = null;
 
   public readonly pointer: AgentPointer = new AgentPointer((el) => this.app.services.overlay?.layerOf(el) ?? null);
 
@@ -127,9 +136,9 @@ export default class AgentToolsService extends AppService {
   // points at or presses (`pointer`).
   public readonly componentFrames: AgentFrameLayer = new AgentFrameLayer((el) => this.app.services.overlay?.layerOf(el) ?? null, 'agent-frame--component');
 
-  // Where the agent works (`focus`), framed for the user while it does: what
-  // it is about, seen as it goes.
-  public readonly focusFrames: AgentFrameLayer = new AgentFrameLayer((el) => this.app.services.overlay?.layerOf(el) ?? null, 'agent-frame--focus');
+  // What the agent zoomed on (`zoom`), framed for the user while it works:
+  // what it is about, seen as it goes.
+  public readonly zoomFrames: AgentFrameLayer = new AgentFrameLayer((el) => this.app.services.overlay?.layerOf(el) ?? null, 'agent-frame--zoom');
 
   public readonly events: AgentUserEvents = new AgentUserEvents();
 
@@ -156,15 +165,15 @@ export default class AgentToolsService extends AppService {
   // The presence going, the hand goes back into it.
   private readonly cursorHome = this.presence.onHidden((origin) => void this.cursor.returnHome(origin));
 
-  // Where the agent works is framed while it works — thinking or acting, as
-  // its presence says —, not left on the page once it is done: the focus is
-  // kept, seen again as soon as the agent is back at it.
-  private readonly focusShown = this.presence.onShown(() => this.frameFocus(true));
+  // What the agent zoomed on is framed while it works — thinking or acting,
+  // as its presence says —, not left on the page once it is done: the zoom
+  // is kept, seen again as soon as the agent is back at it.
+  private readonly zoomShown = this.presence.onShown(() => this.frameZoom(true));
 
-  private readonly focusHidden = this.presence.onHidden(() => this.frameFocus(false));
+  private readonly zoomHidden = this.presence.onHidden(() => this.frameZoom(false));
 
-  // The element whose focus frame is drawn now.
-  private focusFramed: HTMLElement | null = null;
+  // The element whose zoom frame is drawn now.
+  private zoomFramed: HTMLElement | null = null;
 
   // Stopped by the user: every call refused until they speak again
   // (`resume()`, a chat sending their next message).
@@ -277,65 +286,7 @@ export default class AgentToolsService extends AppService {
 
         const page = this.page();
 
-        // Asked by their ids — read in the page's frame, in an action's
-        // `page` —: a component with its state and actions, a region with
-        // what it says of itself; each with what it holds two levels down,
-        // as the frame shows a part (`more` for what is further).
-        const named = ids.map((id) => {
-          const component = page.get(id);
-
-          if (component && page.describe(component)) {
-            return { component, region: null };
-          }
-
-          const region = page.readZone(id);
-
-          if (!region) {
-            throw this.unknownComponent(page, id);
-          }
-
-          return { component: null, region };
-        });
-        const components = named.flatMap(({ component }) => (component ? [component] : []));
-        const found = page.find(queries, args.strict === true).filter((component) => !ids.includes(component.id));
-
-        // As a reading of the page: what the page knows, the contracts named
-        // for the server to join (agentPageCompact).
-        const reading = agentPageCompact([
-          ...components.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) })),
-          ...found,
-        ]);
-
-        components.forEach((component, index) => {
-          const held = page.outline(component);
-          const part = AgentToolsService.frameOf({ ...page.toPageComponent(component), children: held } as AgentPageOutlineNode, true, 2);
-
-          if (part?.children?.length || part?.more) {
-            reading.components[index] = {
-              ...reading.components[index],
-              ...(part.children?.length ? { children: part.children } : {}),
-              ...(part.more ? { more: part.more } : {}),
-            };
-            // The kinds it holds named too: the server describes each kind a
-            // reading shows, and refuses one it is not told the contract of.
-            AgentToolsService.viewsIn(held, reading.contracts);
-          }
-        });
-
-        // The regions asked for, after the components: each as the frame
-        // shows a part, its description with it.
-        for (const { region } of named) {
-          if (region) {
-            const framed = AgentToolsService.frameOf(region, true, 2);
-
-            if (framed) {
-              reading.components.push(framed as any);
-              AgentToolsService.viewsIn(region.children ?? [], reading.contracts);
-            }
-          }
-        }
-
-        return reading;
+        return this.read(page, ids, READ_DEPTH, page.find(queries, args.strict === true).filter((component) => !ids.includes(component.id)));
       },
     });
 
@@ -344,11 +295,12 @@ export default class AgentToolsService extends AppService {
       execute: (args, context) => this.show(String(args.target ?? ''), args.how, args.label ?? null, context),
     });
 
-    // Where the agent works: the page's frame then shows it whole, the rest
-    // folded (pageOutline). Without a target, the whole page again.
+    // A part of the page read whole, as find_components reads it by its id,
+    // every level down; the page's frame then stays on it, the rest folded
+    // (pageOutline). Without a target, the whole page again.
     this.register(this, {
-      name: TOOL_FOCUS,
-      execute: (args) => this.focus(args.target ? String(args.target) : null),
+      name: TOOL_ZOOM,
+      execute: (args) => this.zoom(args.target ? String(args.target) : null),
     });
 
     // Straight to a page, its address read on the page — a link, a menu
@@ -366,33 +318,33 @@ export default class AgentToolsService extends AppService {
   // plain links of its text. What a chat hands whoever drives its agent with
   // each message and each answer, never asked for by the agent.
   //
-  // While the agent focuses something (`focus`), that one is shown whole —
-  // every level of it —, with the way down to it; the rest of the page
-  // folded, each region by its name and how many components it holds
-  // (`more`), its plain links left out. Gone — the page changed, or it is
-  // no longer there —, the focus is dropped and the frame says so once
-  // (`focus_lost`).
-  pageOutline(): { title: string; address: string; outline: AgentPageGlance[]; links?: { link: string; href: string }[]; focused?: string; focus_lost?: string } {
+  // While the agent zooms on something (`zoom`), that one is shown whole —
+  // every level of it, each component with its state —, with the way down
+  // to it; the rest of the page folded, each region by its name and how
+  // many components it holds (`more`), its plain links left out. Gone — the
+  // page changed, or it is no longer there —, the zoom is dropped and the
+  // frame says so once (`zoom_lost`).
+  pageOutline(): { title: string; address: string; outline: AgentPageGlance[]; links?: { link: string; href: string }[]; zoomed?: string; zoom_lost?: string } {
     const page = this.page();
     const address = `${location.pathname}${location.search}`;
     const nodes = page.outline();
-    const focused = this.focused;
-    const along = focused && focused.address === address ? AgentToolsService.pathTo(nodes, focused.id) : null;
+    const zoomed = this.zoomed;
+    const along = zoomed && zoomed.address === address ? AgentToolsService.pathTo(nodes, zoomed.id) : null;
 
-    if (focused && !along) {
-      this.setFocus(null);
+    if (zoomed && !along) {
+      this.setZoom(null);
     }
 
     if (along) {
-      // A region focused is shown as find_components reads it: its words of
-      // its own included.
+      // A region zoomed on is shown as find_components reads it: its words
+      // of its own included.
       const last = along[along.length - 1];
       const whole = ('zone' in last ? page.readZone(last.id) : null) ?? last;
 
       return {
         title: document.title,
         address,
-        focused: focused!.id,
+        zoomed: zoomed!.id,
         outline: nodes.map((node) => (node === along[0] ? AgentToolsService.frameAlong(along, whole) : AgentToolsService.folded(node))),
       };
     }
@@ -402,7 +354,7 @@ export default class AgentToolsService extends AppService {
     return {
       title: document.title,
       address,
-      ...(focused ? { focus_lost: focused.id } : {}),
+      ...(zoomed ? { zoom_lost: zoomed.id } : {}),
       outline: nodes.map((node) => AgentToolsService.frameOf(node, true, 0)).filter((node): node is AgentPageGlance => node !== null),
       ...(links.length ? { links } : {}),
     };
@@ -426,14 +378,14 @@ export default class AgentToolsService extends AppService {
     return null;
   }
 
-  // The way down to what is focused, each node with the next one alone —
-  // the others counted (`more`) —, and the focused one whole (`whole`: as
-  // read, for a region).
+  // The way down to what is zoomed on, each node with the next one alone —
+  // the others counted (`more`) —, and that one whole, each component with
+  // its state (`whole`: as read, for a region).
   private static frameAlong(path: AgentPageOutlineNode[], whole: AgentPageOutlineNode): AgentPageGlance {
     const [node, ...rest] = path;
 
     if (!rest.length) {
-      return AgentToolsService.frameOf(whole, true, FOCUS_WHOLE)!;
+      return AgentToolsService.frameOf(whole, true, ZOOM_WHOLE, true)!;
     }
 
     const others = (node.children ?? []).filter((child) => child !== rest[0]);
@@ -446,7 +398,7 @@ export default class AgentToolsService extends AppService {
     };
   }
 
-  // A node away from what is focused: its name, and how many components it
+  // A node away from what is zoomed on: its name, and how many components it
   // holds.
   private static folded(node: AgentPageOutlineNode): AgentPageGlance {
     const more = AgentToolsService.componentsIn(node.children ?? []);
@@ -459,13 +411,15 @@ export default class AgentToolsService extends AppService {
     };
   }
 
-  // Where the agent works, by an id the frame or a tool gave: a component or
-  // a region, made visible — what holds it opened. Null: the whole page.
-  private async focus(targetId: string | null): Promise<Record<string, any>> {
+  // A part of the page zoomed on, by an id the frame or a tool gave: a
+  // component or a region, made visible — what holds it opened —, and read
+  // whole in the answer, as find_components reads it by its id, every level
+  // down. Null: the whole page again.
+  private async zoom(targetId: string | null): Promise<Record<string, any>> {
     if (!targetId) {
-      this.setFocus(null);
+      this.setZoom(null);
 
-      return { focused: null };
+      return { zoomed: null };
     }
 
     const page = this.page();
@@ -484,29 +438,92 @@ export default class AgentToolsService extends AppService {
       throw this.unknownComponent(page, targetId);
     }
 
-    this.setFocus({ id: targetId, address: `${location.pathname}${location.search}`, el });
+    this.setZoom({ id: targetId, address: `${location.pathname}${location.search}`, el });
 
-    return { focused: targetId };
+    // Read once what holds it opened: what it shows now.
+    return { zoomed: targetId, ...this.read(this.page(), [targetId], ZOOM_WHOLE) };
   }
 
-  // The focus moved, or dropped: its frame with it.
-  private setFocus(focused: { id: string; address: string; el: HTMLElement | null } | null): void {
-    this.focused = focused;
-    this.frameFocus(this.presence.shown);
+  // What the page holds at these ids, read (find_components by ids, zoom):
+  // a component with its state and actions, a region with what it says of
+  // itself; each with what it holds that many levels down, as the frame
+  // shows a part, the components there with their state (`more` for what
+  // is further). After the components asked for, those found besides.
+  private read(page: AgentPage, ids: string[], depth: number, found: AgentPageComponent[] = []): { contracts: Record<string, string>; components: AgentPageNode[] } {
+    const named = ids.map((id) => {
+      const component = page.get(id);
+
+      if (component && page.describe(component)) {
+        return { component, region: null };
+      }
+
+      const region = page.readZone(id);
+
+      if (!region) {
+        throw this.unknownComponent(page, id);
+      }
+
+      return { component: null, region };
+    });
+    const components = named.flatMap(({ component }) => (component ? [component] : []));
+
+    // As a reading of the page: what the page knows, the contracts named
+    // for the server to join (agentPageCompact).
+    const reading = agentPageCompact([
+      ...components.map((component) => ({ ...page.toPageComponent(component), path: page.path(component) })),
+      ...found,
+    ]);
+
+    components.forEach((component, index) => {
+      const held = page.outline(component);
+      const part = AgentToolsService.frameOf({ ...page.toPageComponent(component), children: held } as AgentPageOutlineNode, true, depth, true);
+
+      if (part?.children?.length || part?.more) {
+        reading.components[index] = {
+          ...reading.components[index],
+          ...(part.children?.length ? { children: part.children } : {}),
+          ...(part.more ? { more: part.more } : {}),
+        };
+        // The kinds it holds named too: the server describes each kind a
+        // reading shows, and refuses one it is not told the contract of.
+        AgentToolsService.viewsIn(held, reading.contracts);
+      }
+    });
+
+    // The regions asked for, after the components: each as the frame
+    // shows a part, its description with it.
+    for (const { region } of named) {
+      if (region) {
+        const framed = AgentToolsService.frameOf(region, true, depth, true);
+
+        if (framed) {
+          reading.components.push(framed as any);
+          AgentToolsService.viewsIn(region.children ?? [], reading.contracts);
+        }
+      }
+    }
+
+    return reading;
   }
 
-  // The focus framed, or not: drawn round what is focused while the agent
+  // The zoom moved, or dropped: its frame with it.
+  private setZoom(zoomed: { id: string; address: string; el: HTMLElement | null } | null): void {
+    this.zoomed = zoomed;
+    this.frameZoom(this.presence.shown);
+  }
+
+  // The zoom framed, or not: drawn round what is zoomed on while the agent
   // works, taken away otherwise.
-  private frameFocus(shown: boolean): void {
-    const el = shown ? this.focused?.el ?? null : null;
+  private frameZoom(shown: boolean): void {
+    const el = shown ? this.zoomed?.el ?? null : null;
 
-    if (el === this.focusFramed) {
+    if (el === this.zoomFramed) {
       return;
     }
 
-    this.focusFrames.hide(this.focusFramed);
-    this.focusFramed = el;
-    this.focusFrames.show(el);
+    this.zoomFrames.hide(this.zoomFramed);
+    this.zoomFramed = el;
+    this.zoomFrames.show(el);
   }
 
   // A page by its route, among those the server opens to an agent
@@ -888,8 +905,10 @@ export default class AgentToolsService extends AppService {
   // button, a field, deeper than a region's own — counted on what holds
   // them (`more`). Null for one left out. A region saying so shows its
   // levels whole (`outlined`: its components, fields and buttons included,
-  // that many levels down — `whole` counts what is left of them).
-  private static frameOf(node: AgentPageOutlineNode, inRegion: boolean, whole: number): AgentPageGlance | null {
+  // that many levels down — `whole` counts what is left of them). A part
+  // read (`stated`: find_components by id, zoom) shows each component's
+  // state with it, a long text of it cut short (agentPageState).
+  private static frameOf(node: AgentPageOutlineNode, inRegion: boolean, whole: number, stated: boolean = false): AgentPageGlance | null {
     const isRegion = 'zone' in node;
     const held = node.children ?? [];
 
@@ -898,7 +917,7 @@ export default class AgentToolsService extends AppService {
     }
 
     const childrenWhole = isRegion ? Math.max(whole, ('outlined' in node && node.outlined) || 0) : Math.max(whole - 1, 0);
-    const framed = held.map((child) => AgentToolsService.frameOf(child, isRegion, childrenWhole));
+    const framed = held.map((child) => AgentToolsService.frameOf(child, isRegion, childrenWhole, stated));
     const children = framed.filter((child): child is AgentPageGlance => child !== null);
     // Counted on the nearest node the frame keeps: what is left out right
     // under this one, and what those hold.
@@ -911,10 +930,11 @@ export default class AgentToolsService extends AppService {
       ...(node.label ? { label: node.label } : {}),
       ...(!isRegion && 'about' in node && node.about ? { about: node.about } : {}),
       ...(!isRegion && 'overview' in node && node.overview ? { overview: node.overview } : {}),
+      ...(stated && !isRegion ? agentPageState(node.state) : {}),
       ...(actions.length ? { actions: Object.fromEntries(actions) } : {}),
       ...('seen' in node && node.seen === false ? { seen: false as const } : {}),
       ...('described' in node && node.described ? { described: true as const } : {}),
-      // A region read whole (find_components on its id, or focused); a component's contract
+      // A region read whole (find_components on its id, or zoomed on); a component's contract
       // is never in a frame.
       ...(isRegion && node.description ? { description: node.description } : {}),
       ...(node.hidden ? { hidden: node.hidden } : {}),

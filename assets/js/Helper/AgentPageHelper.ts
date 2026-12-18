@@ -23,9 +23,48 @@ export type AgentPageNode = {
   // What it holds: of a component asked for by its id (find_components), at
   // a glance — a region or a component, its id, its label.
   children?: (AgentPageNode | Record<string, any>)[];
+  // A long text of its state cut short.
+  cut?: true;
   path?: string[];
   hidden?: number;
 };
+
+// How long a text of a component's state may be in a reading.
+export const AGENT_PAGE_STATE_TEXT_MAX = 400;
+
+// A component's state as a reading shows it (find_components, zoom): left out
+// when it holds nothing; a text longer than AGENT_PAGE_STATE_TEXT_MAX cut
+// short, ended by `…`, and said so (`cut`) — what reads the component gives
+// it whole (a field's `get`), a reading stays one to go through.
+export function agentPageState(state: Record<string, any> | undefined): { state?: Record<string, any>; cut?: true } {
+  if (!state || !Object.keys(state).length) {
+    return {};
+  }
+
+  let cut = false;
+  const brief = (value: any): any => {
+    if (typeof value === 'string') {
+      if (value.length <= AGENT_PAGE_STATE_TEXT_MAX) {
+        return value;
+      }
+
+      cut = true;
+
+      return `${value.slice(0, AGENT_PAGE_STATE_TEXT_MAX)}…`;
+    }
+
+    if (Array.isArray(value)) {
+      return value.map(brief);
+    }
+
+    return value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).map(([key, held]) => [key, brief(held)]))
+      : value;
+  };
+  const read = brief(state);
+
+  return { state: read, ...(cut ? { cut: true as const } : {}) };
+}
 
 // A reading of the page as the page sends it: what it alone knows. Each
 // component by its id, its kind, its label, its state and the names of its
@@ -48,7 +87,7 @@ export function agentPageCompact(tree: AgentPageComponent[]): { contracts: Recor
       ...(component.overview ? { overview: component.overview } : {}),
       ...(component.near ? { near: component.near } : {}),
       ...(component.view && component.view !== contracts[component.type] ? { contract: component.view } : {}),
-      ...(component.state && Object.keys(component.state).length ? { state: component.state } : {}),
+      ...agentPageState(component.state),
       ...(component.actions?.length ? { actions: component.actions.map((action) => action.name) } : {}),
       ...(component.path?.length ? { path: component.path } : {}),
       ...(component.children?.length ? { children: component.children.map(visit) } : {}),

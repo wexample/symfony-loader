@@ -38,6 +38,24 @@ class AgentToolNoticeServiceTest extends TestCase
         $this->assertSame(['checked' => ['type' => 'boolean']], $results[0]['expects']);
     }
 
+    public function testAPartOfThePageReadIsReadTheSameInTheFrameAndInWhatZoomAnswers(): void
+    {
+        $part = ['zoomed' => 'body', 'components' => [['zone' => 'body', 'id' => 'body', 'children' => [
+            ['type' => 'text-field', 'id' => 'text-field:content', 'state' => ['value' => 'Lorem…'], 'cut' => true, 'more' => 3],
+        ]]]];
+
+        $said = $this->service->forAnswer(AgentPageToolsService::TOOL_ZOOM, [$part]);
+
+        $this->assertSame($said, $this->service->forFrame($part));
+        $this->assertCount(4, $said);
+        $this->assertStringStartsWith('`zone`:', $said[0]);
+        $this->assertStringStartsWith('`more`:', $said[1]);
+        $this->assertStringStartsWith('`zoomed`:', $said[2]);
+        $this->assertStringStartsWith('`cut`:', $said[3]);
+        // A frame of the whole page says nothing of a zoom.
+        $this->assertSame([], $this->service->forFrame(['outline' => [['type' => 'button', 'id' => 'button:save']]]));
+    }
+
     public function testAnyOtherAnswerIsLeftAsItIs(): void
     {
         $answered = [['checked' => true]];
