@@ -54,7 +54,9 @@ parameters:
         aqua:
           allow_switch: true
 
-    # Density: how much fits on a screen — spacing, sizes, type scale.
+    # Density: how much fits on a screen — spacing, sizes, type scale. The
+    # page's; a region of it may read at its own (the design system's
+    # `is-density-<name>`).
     loader.usages.density:
       default: default
       list:
