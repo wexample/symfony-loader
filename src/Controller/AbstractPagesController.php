@@ -4,7 +4,6 @@ namespace Wexample\SymfonyLoader\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
 use Wexample\Helpers\Helper\ClassHelper;
-use Wexample\SymfonyHelpers\Attribute\SimpleMethodResolver;
 use Wexample\SymfonyHelpers\Class\AbstractBundle;
 use Wexample\SymfonyHelpers\Controller\Traits\HasSimpleRoutesControllerTrait;
 use Wexample\SymfonyHelpers\Helper\BundleHelper;
@@ -87,14 +86,6 @@ abstract class AbstractPagesController extends AbstractLoaderController
             $parameters,
             $response,
             renderPass: $renderPass
-        );
-    }
-
-    #[SimpleMethodResolver]
-    public function resolveSimpleRoute(string $routeName): Response
-    {
-        return $this->renderPage(
-            $routeName,
         );
     }
 }
