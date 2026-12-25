@@ -48,7 +48,11 @@ export default class ChunkedUploadTransport implements UploadTransport {
       try {
         return await this.send(job, path, fields, chunk);
       } catch (error) {
-        if (job.signal?.aborted || ++attempt >= ChunkedUploadTransport.RETRIES) {
+        // A refusal is the server's answer, not a piece lost on the way: sent
+        // again it is refused again. Only a wait (408, 429) is worth another try.
+        const status = (error as { status?: number })?.status ?? 0;
+
+        if ((status >= 400 && status < 500 && status !== 408 && status !== 429) || job.signal?.aborted || ++attempt >= ChunkedUploadTransport.RETRIES) {
           throw error;
         }
       }

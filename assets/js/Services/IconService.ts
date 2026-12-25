@@ -10,8 +10,13 @@ type IconOptions = {
 export default class IconService extends AppService {
   public static serviceName: string = 'icon';
 
+  // What comes back is printed as markup, and a name may be data: the class
+  // and the name are written as text, a tag that is no tag name leaves `i`.
   private buildTag(tagName: string, className: string, content: string): string {
-    return `<${tagName} class="${className}">${content}</${tagName}>`;
+    const escape = (value: string): string => String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+    const tag = /^[A-Za-z][A-Za-z0-9-]*$/.test(tagName) ? tagName : 'i';
+
+    return `<${tag} class="${escape(className)}">${escape(content)}</${tag}>`;
   }
 
   private getBaseClass(className: string): string {
