@@ -32,6 +32,8 @@ class AppKernel extends AbstractFixtureKernel
         parent::configureRoutes($routes);
 
         $routes->import(__DIR__ . '/Controller/', 'attribute');
+        // The bundle's own address rendering a component a page left for later.
+        $routes->import(__DIR__ . '/../../../src/Controller/System/ComponentController.php', 'attribute');
 
         // What an application imports to look at its error pages, and what
         // asks this bundle's error controller for the page rather than for the

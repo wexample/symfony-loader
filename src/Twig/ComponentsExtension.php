@@ -9,6 +9,7 @@ use Wexample\PhpHtml\Helper\DomHelper;
 use Wexample\SymfonyHelpers\Helper\VariableHelper;
 use Wexample\SymfonyHelpers\Twig\AbstractExtension;
 use Wexample\SymfonyLoader\Rendering\RenderPass;
+use Wexample\SymfonyLoader\Service\ComponentLazySignatureService;
 use Wexample\SymfonyLoader\Service\ComponentService;
 use Wexample\SymfonyLoader\Twig\TokenParser\ComponentTokenParser;
 use Wexample\SymfonyLoader\Twig\TokenParser\SlotTokenParser;
@@ -17,6 +18,7 @@ class ComponentsExtension extends AbstractExtension
 {
     public function __construct(
         protected readonly ComponentService $componentService,
+        protected readonly ComponentLazySignatureService $lazySignature,
     ) {
     }
 
@@ -110,9 +112,15 @@ class ComponentsExtension extends AbstractExtension
             'data-component-lazy-path' => $path,
         ];
 
-        if (! empty($props)) {
-            $attributes['data-component-lazy-props'] = json_encode($props, JSON_THROW_ON_ERROR);
+        $propsJson = empty($props) ? '' : json_encode($props, JSON_THROW_ON_ERROR);
+
+        if ('' !== $propsJson) {
+            $attributes['data-component-lazy-props'] = $propsJson;
         }
+
+        // Sent back with the path and the props when the component is asked
+        // for: the address rendering it draws what a page signed, nothing else.
+        $attributes['data-component-lazy-signature'] = $this->lazySignature->sign($path, $propsJson);
 
         if ($trigger !== 'visible') {
             $attributes['data-component-lazy-trigger'] = $trigger;

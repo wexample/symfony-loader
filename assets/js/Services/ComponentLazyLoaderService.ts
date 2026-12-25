@@ -81,17 +81,21 @@ export default class ComponentLazyLoaderService extends AppService {
       });
   }
 
+  // The path, the props and the signature are sent as the page wrote them
+  // (component_lazy()): the server draws what a page signed, nothing else.
   async load(
     path: string,
-    props: Record<string, string> = {},
+    props: string = '',
+    signature: string = '',
     placeholder?: HTMLElement,
     parentRenderNode?: RenderNode,
   ): Promise<void> {
     const url = new URL('/_system/component/render', window.location.origin);
     url.searchParams.set('path', path);
+    url.searchParams.set('signature', signature);
 
-    for (const [key, value] of Object.entries(props)) {
-      url.searchParams.set(`props[${key}]`, value);
+    if (props) {
+      url.searchParams.set('props', props);
     }
 
     const response = await fetch(url.toString());
@@ -178,19 +182,15 @@ export default class ComponentLazyLoaderService extends AppService {
     const path = el.dataset.componentLazyPath ?? '';
     if (!path) return;
 
-    let props: Record<string, string> = {};
-    const propsRaw = el.dataset.componentLazyProps;
-    if (propsRaw) {
-      try {
-        props = JSON.parse(propsRaw);
-      } catch {
-        // Ignore invalid JSON
-      }
-    }
-
     const parentRenderNode = this.placeholderParents.get(el)
       ?? (this.app as any).layout;
 
-    await this.load(path, props, el, parentRenderNode);
+    await this.load(
+      path,
+      el.dataset.componentLazyProps ?? '',
+      el.dataset.componentLazySignature ?? '',
+      el,
+      parentRenderNode,
+    );
   }
 }

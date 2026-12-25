@@ -14,6 +14,7 @@ use Wexample\SymfonyLoader\Controller\AbstractLoaderController;
 use Wexample\SymfonyLoader\Rendering\RenderNode\AjaxLayoutRenderNode;
 use Wexample\SymfonyLoader\Rendering\RenderPass;
 use Wexample\SymfonyLoader\Service\AdaptiveRendererService;
+use Wexample\SymfonyLoader\Service\ComponentLazySignatureService;
 use Wexample\SymfonyLoader\Service\ComponentService;
 
 #[Route(path: '/_system/component', name: 'system_component_')]
@@ -22,6 +23,7 @@ class ComponentController extends AbstractLoaderController
     public function __construct(
         AdaptiveRendererService $adaptiveRendererService,
         private readonly ComponentService $componentService,
+        private readonly ComponentLazySignatureService $lazySignature,
         private readonly Environment $twig,
         private readonly KernelInterface $kernel,
     ) {
@@ -50,6 +52,18 @@ class ComponentController extends AbstractLoaderController
             );
         }
 
+        // A component a page left for later, asked for as the page wrote it:
+        // its path and its props signed (component_lazy()). Anything else —
+        // another template, other variables — is not this address's to draw.
+        $propsJson = $request->query->getString('props');
+
+        if (! $this->lazySignature->isValid($path, $propsJson, $request->query->getString('signature'))) {
+            return new JsonResponse(
+                ['ok' => false, 'error' => 'Unsigned component'],
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
         if (! $this->componentService->exists($this->twig, $path)) {
             return new JsonResponse(
                 ['ok' => false, 'error' => 'Unknown component'],
@@ -57,7 +71,7 @@ class ComponentController extends AbstractLoaderController
             );
         }
 
-        $props = $request->query->all('props');
+        $props = '' === $propsJson ? [] : json_decode($propsJson, true, flags: JSON_THROW_ON_ERROR);
 
         $renderPass = $this->adaptiveRendererService->createRenderPass('_system/component/render');
         $renderPass->setOutputType(RenderPass::OUTPUT_TYPE_RESPONSE_JSON);
