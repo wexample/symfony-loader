@@ -1,0 +1,9 @@
+{%- extends '@WexampleSymfonyLoaderBundle/layouts/default/layout.html.twig' -%}
+
+{%- block page_config -%}
+    {{ var_export(render_pass, 'value', value) }}
+{%- endblock -%}
+
+{%- block page_body -%}
+    <div>TEST PAGE</div>
+{%- endblock -%}

@@ -43,6 +43,34 @@ class HtmlPageTest extends WebTestCase
     }
 
     /**
+     * The data holds whatever an application stored: a name, a label. One
+     * opening a comment then a script, printed as it is, keeps the script
+     * element open past its own closing tag: the browser reads the rest of the
+     * document as script, and the application never starts.
+     */
+    public function testAValueOpeningACommentAndAScriptStaysInsideTheRenderData(): void
+    {
+        $html = $this->requestPage('/page/exported-value?value='.rawurlencode('<!--<script>'));
+
+        // Read as a browser reads it: what follows the data is still markup.
+        $document = \Dom\HTMLDocument::createFromString($html, \LIBXML_NOERROR);
+
+        $this->assertNotNull($document->querySelector('main.page'), 'The page was read as part of the script.');
+        $this->assertSame('<!--<script>', $this->layoutRenderData($html)['page']['vars']['value']);
+    }
+
+    /**
+     * The name of a file read from a disk is not always valid UTF-8: the one
+     * string is repaired, the page keeps its data.
+     */
+    public function testAValueThatIsNotValidUtf8LeavesTheRenderDataWhole(): void
+    {
+        $html = $this->requestPage('/page/exported-value?value='.rawurlencode("caf\xE9"));
+
+        $this->assertSame("caf\u{FFFD}", $this->layoutRenderData($html)['page']['vars']['value']);
+    }
+
+    /**
      * The usages start on the defaults of the configuration, and the front-end
      * receives the whole list so it can offer the others.
      */

@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyLoader\Tests\Fixtures\App\Controller;
 
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
@@ -37,5 +38,17 @@ final class TestLoaderController extends AbstractLoaderController
         $twig->render('@front/mails/activation.html.twig');
 
         return $this->adaptiveRender('@front/pages/test-page.html.twig');
+    }
+
+    /**
+     * A page handing the front-end a value it was given, as an application
+     * does with what it stored: a name, a label, the name of a file.
+     */
+    #[Route('/page/exported-value', name: 'symfony_loader_test_page_exported_value')]
+    public function exportedValue(Request $request): Response
+    {
+        return $this->adaptiveRender('@front/pages/exported-value.html.twig', [
+            'value' => $request->query->get('value'),
+        ]);
     }
 }
