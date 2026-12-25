@@ -8,6 +8,7 @@ use Wexample\Helpers\Helper\TextHelper;
 use Wexample\SymfonyHelpers\Attribute\SimpleMethodResolver;
 use Wexample\SymfonyHelpers\Class\AbstractBundle;
 use Wexample\SymfonyHelpers\Controller\Traits\HasSimpleRoutesControllerTrait;
+use Wexample\SymfonyHelpers\Helper\BundleHelper;
 use Wexample\SymfonyHelpers\Helper\RouteHelper;
 use Wexample\SymfonyLoader\Controller\AbstractLoaderController;
 use Wexample\SymfonyLoader\Controller\AbstractPagesController;
@@ -85,6 +86,11 @@ class PageService extends AbstractRenderNodeService
                 : null;
 
             if (! $controllerRouteName) {
+                // The name the route was given (symfony-routing's
+                // TemplateBasedRouteLoader): what the controller's namespace
+                // says after its bundle and, for a bundle's controller, the
+                // vendor and the bundle as its head.
+                $bundle = $classPath::getControllerBundle();
                 $controllerNamespaceParts = TemplateHelper::explodeControllerNamespaceSubParts(
                     $classPath,
                     $bundle
@@ -93,7 +99,13 @@ class PageService extends AbstractRenderNodeService
                     $controllerNamespaceParts = array_slice($controllerNamespaceParts, 1);
                 }
 
-                $controllerRouteName = RouteHelper::buildRouteNameFromParts($controllerNamespaceParts, '');
+                $controllerRouteName = RouteHelper::buildRouteNameFromParts(
+                    [
+                        ...($bundle ? explode('/', BundleHelper::getBundlePackageNameFromClassName($bundle)) : []),
+                        ...$controllerNamespaceParts,
+                    ],
+                    ''
+                );
             }
 
             if ($controllerRouteName !== '') {
