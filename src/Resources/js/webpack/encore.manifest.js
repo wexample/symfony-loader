@@ -235,7 +235,9 @@ function configureEncoreBase(options = {}) {
     // can hold ~1k directories, and watching them across every front
     // exhausts inotify handles (EMFILE).
     watchOptions.ignored = watchOptions.ignored ?? [
-      '**/node_modules/**',
+      // node_modules, but the @wexample packages linked there in development
+      // — their own node_modules still skipped.
+      /\/node_modules\/(?!@wexample(?:\/|$))/,
       '**/vendor/**/vendor/**',
       '**/vendor/**/tests/**',
       '**/.wex/**',
@@ -811,6 +813,21 @@ function buildEncoreConfig(options = {}) {
       });
     }
   });
+
+  // The @wexample packages are no fixed releases: in development they are the
+  // packages themselves, linked into node_modules. Webpack takes what lies
+  // under node_modules as fixed while its version stays (`managedPaths`), so a
+  // change made to one was never read again — not by the watcher, not by the
+  // cache, not even after a restart. They are read as the project's own files
+  // instead, and watched through their link.
+  config.snapshot = {
+    ...(config.snapshot || {}),
+    managedPaths: [/^(.+?[\\/]node_modules[\\/](?!@wexample[\\/])(@[^\\/]+[\\/])?[^\\/]+)/],
+  };
+  config.watchOptions = {
+    ...(config.watchOptions || {}),
+    followSymlinks: true,
+  };
 
   // Persistent build cache: enabled in production by default, disabled in dev to avoid
   // stale bundles (e.g. fosRoutes.json updates not picked up). Override with { buildCache: true/false }.
