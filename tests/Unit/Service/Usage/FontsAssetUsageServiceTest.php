@@ -56,6 +56,82 @@ class FontsAssetUsageServiceTest extends TestCase
         $this->invokeCreateAssetIfExists($service, 'build/bundle/css/view.css', $renderNode);
     }
 
+    /**
+     * Every instance of a component asks for the same files: what the
+     * manifest says of its view is asked once, not again for each of them.
+     */
+    public function testTheFilesOfAViewAreLookedUpOnceForAllItsInstances(): void
+    {
+        // Three values on the axis: three files to look for, none of them built.
+        $assetsRegistryService = $this->createMock(AssetsRegistryService::class);
+        $assetsRegistryService->expects($this->exactly(3))->method('assetExists')->willReturn(false);
+
+        $service = new FontsAssetUsageService($assetsRegistryService);
+        $renderPass = $this->renderPassWithFonts(['system', 'editorial', 'mono']);
+
+        foreach (range(1, 4) as $instance) {
+            $this->assertFalse($service->addAssetsForRenderNodeAndType(
+                $renderPass,
+                $this->renderNode(),
+                Asset::EXTENSION_CSS,
+                '@Bundle/components/badge/badge'
+            ));
+        }
+    }
+
+    /**
+     * Looked up once, and still given to each: an instance keeps its own
+     * description of the file built for its view.
+     */
+    public function testEachInstanceIsGivenTheFileBuiltForItsView(): void
+    {
+        $assetsRegistryService = $this->createStub(AssetsRegistryService::class);
+        $assetsRegistryService->method('assetExists')->willReturnCallback(
+            static fn (string $path): bool => 'build/@Bundle/css/components/badge/badge.fonts.mono.css' === $path
+        );
+        $assetsRegistryService->method('getRealPath')->willReturn('/public/build/badge.fonts.mono.css');
+        $assetsRegistryService->method('getBuiltPath')->willReturnArgument(0);
+
+        $service = new FontsAssetUsageService($assetsRegistryService);
+        $renderPass = $this->renderPassWithFonts(['system', 'editorial', 'mono']);
+
+        foreach (range(1, 2) as $instance) {
+            $renderNode = $this->renderNode();
+
+            $this->assertTrue($service->addAssetsForRenderNodeAndType(
+                $renderPass,
+                $renderNode,
+                Asset::EXTENSION_CSS,
+                '@Bundle/components/badge/badge'
+            ));
+            $this->assertCount(1, $renderNode->assets[Asset::EXTENSION_CSS]);
+            $this->assertSame(['fonts' => 'mono'], $renderNode->assets[Asset::EXTENSION_CSS][0]->usages);
+        }
+    }
+
+    /**
+     * @param string[] $values
+     */
+    private function renderPassWithFonts(array $values): RenderPass
+    {
+        $renderPass = new RenderPass('view', new AssetsRegistry(sys_get_temp_dir()));
+        $renderPass->usagesConfig = [
+            FontsAssetUsageService::getName() => ['list' => array_fill_keys($values, ['allow_switch' => true])],
+        ];
+
+        return $renderPass;
+    }
+
+    private function renderNode(): AbstractRenderNode
+    {
+        return new class () extends AbstractRenderNode {
+            public function getContextType(): string
+            {
+                return Asset::CONTEXT_COMPONENT;
+            }
+        };
+    }
+
     private function invokeCreateAssetIfExists(
         FontsAssetUsageService $service,
         string $path,

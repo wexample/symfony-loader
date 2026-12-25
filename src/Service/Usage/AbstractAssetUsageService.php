@@ -20,6 +20,22 @@ abstract class AbstractAssetUsageService
     #[WorkerSafe('Derived from the class name of the usage, fixed for the process.')]
     private ?string $usageKebab = null;
 
+    /**
+     * What builtFiles() found, by extension, directory then view.
+     *
+     * @var array<string, array<string, array<string, array<int|string, string>>>>
+     */
+    #[WorkerSafe('Read from the manifest, which the process reads once.')]
+    private array $builtFiles = [];
+
+    /**
+     * The values of the axis the files above were looked up for.
+     *
+     * @var list<int|string>|null
+     */
+    #[WorkerSafe('What the configuration lists for the axis, the same for every visitor.')]
+    private ?array $builtFilesValues = null;
+
     public function __construct(
         protected readonly AssetsRegistryService $assetsRegistryService
     ) {
@@ -61,42 +77,78 @@ abstract class AbstractAssetUsageService
         ?string $directory = null,
         ?array &$found = null
     ): bool {
-        $pathInfo = pathinfo(
-            $this->buildPublicAssetPathFromView(
-                $view,
-                $ext,
-                $directory
-            )
-        );
-
         $usage = $this->getName();
-        $usageKebab = $this->usageKebab ??= TextHelper::toKebab($usage);
         $hasAsset = false;
 
-        if (isset($renderPass->usagesConfig[$usage]['list'])) {
-            foreach ($renderPass->usagesConfig[$usage]['list'] as $usageValue => $config) {
-                // A closer view gave this value already: it is that view's.
-                if (null !== $found && isset($found[$usageValue])) {
-                    continue;
-                }
+        foreach ($this->builtFiles($renderPass, $ext, $view, $directory) as $usageValue => $assetPath) {
+            // A closer view gave this value already: it is that view's.
+            if (null !== $found && isset($found[$usageValue])) {
+                continue;
+            }
 
-                $assetPath = $pathInfo['dirname'].'/'.$pathInfo['filename'].'.'.$usageKebab.'.'.$usageValue.'.'.$pathInfo['extension'];
+            if ($asset = $this->createAssetIfExists(
+                $assetPath,
+                $renderNode
+            )) {
+                $hasAsset = true;
+                $asset->usages[$usage] = $usageValue;
 
-                if ($asset = $this->createAssetIfExists(
-                    $assetPath,
-                    $renderNode
-                )) {
-                    $hasAsset = true;
-                    $asset->usages[$usage] = $usageValue;
-
-                    if (null !== $found) {
-                        $found[$usageValue] = true;
-                    }
+                if (null !== $found) {
+                    $found[$usageValue] = true;
                 }
             }
         }
 
         return $hasAsset;
+    }
+
+    /**
+     * The files the manifest holds for a view on this axis, by value, in the
+     * order of the configuration. Kept once looked up: a table cell, a menu
+     * item, a button are drawn by the hundred, each asking for the same ones.
+     *
+     * @return array<int|string, string>
+     */
+    private function builtFiles(
+        RenderPass $renderPass,
+        string $ext,
+        string $view,
+        ?string $directory
+    ): array {
+        $usage = $this->getName();
+        $values = array_keys($renderPass->usagesConfig[$usage]['list'] ?? []);
+
+        // A pass configured with other values has other files to look for.
+        if ($this->builtFilesValues !== $values) {
+            $this->builtFiles = [];
+            $this->builtFilesValues = $values;
+        }
+
+        $files = $this->builtFiles[$ext][$directory ?? ''][$view] ?? null;
+
+        if (null === $files) {
+            $pathInfo = pathinfo(
+                $this->buildPublicAssetPathFromView(
+                    $view,
+                    $ext,
+                    $directory
+                )
+            );
+            $usageKebab = $this->usageKebab ??= TextHelper::toKebab($usage);
+            $files = [];
+
+            foreach ($values as $usageValue) {
+                $assetPath = $pathInfo['dirname'].'/'.$pathInfo['filename'].'.'.$usageKebab.'.'.$usageValue.'.'.$pathInfo['extension'];
+
+                if ($this->assetsRegistryService->assetExists($assetPath)) {
+                    $files[$usageValue] = $assetPath;
+                }
+            }
+
+            $this->builtFiles[$ext][$directory ?? ''][$view] = $files;
+        }
+
+        return $files;
     }
 
     /**
