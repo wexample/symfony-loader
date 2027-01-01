@@ -16,6 +16,12 @@ final class TestLoaderController extends AbstractLoaderController
         return $this->adaptiveRender('@front/pages/test-page.html.twig');
     }
 
+    #[Route('/page/themed', name: 'symfony_loader_test_page_themed')]
+    public function themed(): Response
+    {
+        return $this->adaptiveRender('@front/pages/themed-page.html.twig');
+    }
+
     #[Route('/page/broken', name: 'symfony_loader_test_page_broken')]
     public function broken(): Response
     {

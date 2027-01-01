@@ -58,7 +58,7 @@ class AdaptiveRendererService
                 ? (array) $this->parameterBag->get($key)
                 : ['list' => []];
             $renderPass->usagesConfig[$usageName] = $config;
-            $renderPass->setUsage(
+            $renderPass->setDefaultUsage(
                 $usageName,
                 $config['default'] ?? null
             );

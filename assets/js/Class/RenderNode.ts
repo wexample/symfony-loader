@@ -106,7 +106,14 @@ abstract class RenderNode extends AppChild implements AgentComponentProviderInte
     };
 
     this.vars = {...this.vars, ...renderData.vars};
-    this.usages = {...this.usages, ...renderData.usages};
+    // What arrives in a page already drawn — a page in a modal — takes that
+    // page's theme, whatever the layout it is drawn with on its own.
+    const layout = this.app.layout;
+    this.usages = {
+      ...this.usages,
+      ...renderData.usages,
+      ...(layout && (layout as RenderNode) !== this ? layout.usages : {}),
+    };
   }
 
   appendChildRenderNode(renderNode: RenderNode) {

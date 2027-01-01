@@ -85,6 +85,29 @@ class HtmlPageTest extends WebTestCase
     }
 
     /**
+     * A layout says its own theme (`layout_usages`): the body, the client and
+     * the stylesheets start on it, a value no file answers to left aside.
+     */
+    public function testALayoutStatesItsOwnUsages(): void
+    {
+        $html = $this->requestPage('/page/themed');
+        $data = $this->layoutRenderData($html);
+
+        $this->assertSame('light', $data['usages']['color_scheme']);
+        $this->assertSame('basic', $data['usages']['skin']);
+        $this->assertStringContainsString('usage-color-scheme-light', $html);
+    }
+
+    public function testWhatTheVisitorChoseStaysOverTheLayoutsTheme(): void
+    {
+        $this->saveUiState('color_scheme', 'dark');
+
+        $data = $this->layoutRenderData($this->requestPage('/page/themed'));
+
+        $this->assertSame('dark', $data['usages']['color_scheme']);
+    }
+
+    /**
      * The page stylesheet is linked by the server so the first paint is
      * styled; the dark variant is not the active scheme, so it is only listed
      * for the front-end and its slot stays a placeholder.

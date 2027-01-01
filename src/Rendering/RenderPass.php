@@ -75,6 +75,14 @@ class RenderPass
      */
     public array $usages = [];
 
+    /**
+     * The usages decided for this very page — by its visitor, its controller —,
+     * which no default replaces.
+     *
+     * @var array<string, true>
+     */
+    private array $usagesDecided = [];
+
     public array $registry = [
         RenderingHelper::CONTEXT_COMPONENT => [],
         RenderingHelper::CONTEXT_PAGE => [],
@@ -174,9 +182,31 @@ class RenderPass
         string $usageName,
         ?string $usageValue
     ): void {
+        if ($this->applyUsage($usageName, $usageValue)) {
+            $this->usagesDecided[$usageName] = true;
+        }
+    }
+
+    /**
+     * What an axis is when nobody decided it: the application's default, then
+     * the one of the layout drawing the page (`layout_usages`), closer to it.
+     */
+    public function setDefaultUsage(
+        string $usageName,
+        ?string $usageValue
+    ): void {
+        if (! isset($this->usagesDecided[$usageName])) {
+            $this->applyUsage($usageName, $usageValue);
+        }
+    }
+
+    private function applyUsage(
+        string $usageName,
+        ?string $usageValue
+    ): bool {
         // Not found
         if (! isset($this->usagesConfig[$usageName])) {
-            return;
+            return false;
         }
 
         // A value the axis does not declare is a value no file answers to, and
@@ -188,10 +218,12 @@ class RenderPass
         $list = $this->usagesConfig[$usageName]['list'] ?? [];
 
         if (null !== $usageValue && $list && ! isset($list[$usageValue])) {
-            return;
+            return false;
         }
 
         $this->usages[$usageName] = $usageValue;
+
+        return true;
     }
 
     public function isDebug(): bool

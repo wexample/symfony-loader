@@ -1,4 +1,10 @@
 {%- block layout_base -%}
+    {#- The theme of the layout (`layout_usages`, by axis: `{ skin: 'basic' }`),
+        in place of the application's default — what the visitor chose stays.
+        Said before the layout's node is made, which carries it to the client. -#}
+    {%- for usage_name, usage_value in layout_usages|default({}) -%}
+        {{- render_pass.setDefaultUsage(usage_name, usage_value) -}}
+    {%- endfor -%}
     {%- block layout_config -%}
         {{- layout_initial_init(render_pass) -}}
     {%- endblock -%}
